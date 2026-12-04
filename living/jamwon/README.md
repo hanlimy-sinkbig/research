@@ -1,6 +1,6 @@
 # 잠원동 생활정보
 
-메이플자이(서초구 잠원동) 주변 생활시설(미용실·세탁소·마트·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. 페이지 맨 위에서 오늘 갈 곳과 시간대를 고르면 영업시간을 지키는 가장 빠른 방문 순서와 동선을 지도에 그려 줍니다.
+메이플자이(서초구 잠원동) 주변 생활시설(자주 가는 곳·미용실·세탁소·마트·음식점·카페·베이커리·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. 페이지 맨 위에서 오늘 갈 곳과 시간대를 고르면 영업시간을 지키는 가장 빠른 방문 순서와 동선을 지도에 그려 줍니다.
 
 - 웹페이지: https://hanlimy-sinkbig.github.io/research/living/#jamwon · [생활정보 목차](../README.md)
 
@@ -18,6 +18,9 @@
 
 | 카테고리 | 문서 | 대상 | 원자료 |
 |---|---|---|---|
+| ⭐ 자주 가는 곳 | [favorites.md](favorites.md) | 0곳 | [json](data/favorites.json) · [csv](data/favorites.csv) |
+| 🍽️ 음식점 | [restaurant.md](restaurant.md) | 16곳 | [json](data/restaurant.json) · [csv](data/restaurant.csv) |
+| ☕ 카페·베이커리 | [cafe.md](cafe.md) | 12곳 | [json](data/cafe.json) · [csv](data/cafe.csv) |
 | 💇 미용실 | [hair-salons.md](hair-salons.md) | 23곳 | [json](data/hair-salons.json) · [csv](data/hair-salons.csv) |
 | 👔 세탁소 | [laundry.md](laundry.md) | 17곳 | [json](data/laundry.json) · [csv](data/laundry.csv) |
 | 🛒 마트 | [mart.md](mart.md) | 8곳 | [json](data/mart.json) · [csv](data/mart.csv) |

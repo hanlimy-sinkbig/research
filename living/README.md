@@ -1,14 +1,14 @@
 # living — 생활정보 (신정동 · 잠원동)
 
-동네별 생활시설(미용실·세탁소·마트·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. 페이지 맨 위 탭으로 동네를 바꿉니다.
+동네별 생활시설(자주 가는 곳·미용실·세탁소·마트·음식점·카페·베이커리·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. 페이지 맨 위 탭으로 동네를 바꿉니다.
 
 - 웹페이지: https://hanlimy-sinkbig.github.io/research/living/
 - 동네 바로가기: [신정동](https://hanlimy-sinkbig.github.io/research/living/#sinjeong) · [잠원동](https://hanlimy-sinkbig.github.io/research/living/#jamwon)
 
 | 탭 | 기준점 | 대상 | 문서·원자료 |
 |---|---|---|---|
-| 신정동 | 신정동 현대아파트 101동 (양천구 신목로 23) | 55곳 | [sinjeong/](sinjeong/) |
-| 잠원동 | 메이플자이 (서초구 잠원동) | 72곳 | [jamwon/](jamwon/) |
+| 신정동 | 신정동 현대아파트 101동 (양천구 신목로 23) | 87곳 | [sinjeong/](sinjeong/) |
+| 잠원동 | 메이플자이 (서초구 잠원동) | 100곳 | [jamwon/](jamwon/) |
 
 ## 페이지 구성 (동네마다 같음)
 

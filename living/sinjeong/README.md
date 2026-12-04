@@ -1,6 +1,6 @@
 # 신정동 생활정보
 
-신정동 현대아파트 101동(양천구 신목로 23, 목동14단지 옆) 주변 생활시설 55곳(미용실·세탁소·마트·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. [잠원동 생활정보](../jamwon/)와 같은 구성입니다.
+신정동 현대아파트 101동(양천구 신목로 23, 목동14단지 옆) 주변 생활시설 87곳(미용실·세탁소·마트·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. [잠원동 생활정보](../jamwon/)와 같은 구성입니다.
 
 - 웹페이지: https://hanlimy-sinkbig.github.io/research/living/#sinjeong · [생활정보 목차](../README.md)
 
@@ -17,6 +17,9 @@
 
 | 카테고리 | 문서 | 대상 | 원자료 |
 |---|---|---|---|
+| ⭐ 자주 가는 곳 | [favorites.md](favorites.md) | 3곳 | [json](data/favorites.json) · [csv](data/favorites.csv) |
+| 🍽️ 음식점 | [restaurant.md](restaurant.md) | 17곳 | [json](data/restaurant.json) · [csv](data/restaurant.csv) |
+| ☕ 카페·베이커리 | [cafe.md](cafe.md) | 12곳 | [json](data/cafe.json) · [csv](data/cafe.csv) |
 | 💇 미용실 | [hair-salons.md](hair-salons.md) | 13곳 | [json](data/hair-salons.json) · [csv](data/hair-salons.csv) |
 | 👔 세탁소 | [laundry.md](laundry.md) | 9곳 | [json](data/laundry.json) · [csv](data/laundry.csv) |
 | 🛒 마트 | [mart.md](mart.md) | 8곳 | [json](data/mart.json) · [csv](data/mart.csv) |
