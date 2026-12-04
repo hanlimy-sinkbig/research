@@ -6,7 +6,7 @@
 
 | 폴더 | 내용 | 조사일 | 웹페이지 |
 |---|---|---|---|
-| [jamwon-living](jamwon-living/) | 잠원동 생활정보 (메이플자이 기준) — 탭: 미용실 23곳 · 세탁소 17곳 | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/jamwon-living/) |
+| [jamwon-living](jamwon-living/) | 잠원동 생활정보 (메이플자이 기준) — 오늘 일정(동선 계산) · 미용실 · 세탁소 · 마트 · 약국 · 병원 · 은행·관공서 | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/jamwon-living/) |
 
 ## 폴더 이름 규칙
 
