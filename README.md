@@ -7,6 +7,7 @@
 | 폴더 | 내용 | 조사일 | 웹페이지 |
 |---|---|---|---|
 | [jamwon-living](jamwon-living/) | 잠원동 생활정보 (메이플자이 기준) — 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·약국·병원·은행·관공서 72곳 지도 | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/jamwon-living/) |
+| [sinjeong-living](sinjeong-living/) | 신정동 생활정보 (집 기준) — 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·약국·병원·은행·관공서 55곳 지도 | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/sinjeong-living/) |
 
 ## 폴더 이름 규칙
 
