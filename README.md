@@ -7,6 +7,7 @@
 | 폴더 | 내용 | 조사일 | 웹페이지 |
 |---|---|---|---|
 | [jamwon-hair-salons](jamwon-hair-salons/) | 잠원동 미용실 현황 (메이플자이 기준 23곳: 위치·거리·가격·별점·추천순) | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/jamwon-hair-salons/) |
+| [jamwon-laundry](jamwon-laundry/) | 잠원동 세탁소 현황 (메이플자이 기준 17곳: 맡김세탁·셀프빨래방·명품세탁·수선) | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/jamwon-laundry/) |
 
 ## 폴더 이름 규칙
 
