@@ -1,8 +1,8 @@
-# jamwon-hair-salons — 잠원동 미용실 현황 (메이플자이 기준)
+# 잠원동 생활정보 · 미용실 (메이플자이 기준)
 
 > 조사일: 2026-12-04 · 기준점: 메이플자이 (서초구 잠원동 60-3) · 대상 23곳
 
-인터랙티브 지도·필터는 `index.html`, 원자료는 `data.json` / `data.csv`(엑셀용)에 있습니다.
+[← 잠원동 생활정보 목차](README.md) · 원자료: `data/hair-salons.json` / `data/hair-salons.csv`(엑셀용)
 
 ## 한눈에 보기
 
