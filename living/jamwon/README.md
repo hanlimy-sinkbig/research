@@ -1,8 +1,8 @@
-# jamwon-living — 잠원동 생활정보 (메이플자이 기준)
+# 잠원동 생활정보
 
 메이플자이(서초구 잠원동) 주변 생활시설(미용실·세탁소·마트·약국·병원·은행·관공서)을 한 페이지에 모은 리포트입니다. 페이지 맨 위에서 오늘 갈 곳과 시간대를 고르면 영업시간을 지키는 가장 빠른 방문 순서와 동선을 지도에 그려 줍니다.
 
-- 웹페이지: https://hanlimy-sinkbig.github.io/research/jamwon-living/
+- 웹페이지: https://hanlimy-sinkbig.github.io/research/living/#jamwon · [생활정보 목차](../README.md)
 
 ## 페이지 구성
 

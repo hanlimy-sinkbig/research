@@ -2,7 +2,7 @@
 
 > 조사일: 2026-12-04 · 기준점: 신정동 현대아파트 101동 (신목로 23) · 대상 9곳
 
-[← 신정동 생활정보 목차](README.md) · 원자료: `data/laundry.json` / `data/laundry.csv`(엑셀용)
+[← 신정동 생활정보 목차](README.md) · [웹페이지](https://hanlimy-sinkbig.github.io/research/living/#sinjeong) · 원자료: `data/laundry.json` / `data/laundry.csv`(엑셀용)
 
 ## 한눈에 보기
 

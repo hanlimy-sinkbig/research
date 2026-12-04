@@ -2,7 +2,7 @@
 
 > 조사일: 2026-12-04 · 기준점: 메이플자이 (서초구 잠원동 60-3) · 대상 17곳 (맡김세탁·동네 세탁소·셀프빨래방·명품세탁·수선)
 
-[← 잠원동 생활정보 목차](README.md) · 원자료: `data/laundry.json` / `data/laundry.csv`(엑셀용)
+[← 잠원동 생활정보 목차](README.md) · [웹페이지](https://hanlimy-sinkbig.github.io/research/living/#jamwon) · 원자료: `data/laundry.json` / `data/laundry.csv`(엑셀용)
 
 ## 한눈에 보기
 
