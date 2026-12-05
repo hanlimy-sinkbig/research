@@ -195,8 +195,10 @@ def sync_trip(folder: Path, data: dict) -> dict:
     # 맛집 후보
     unmatched, updated = [], 0
     for f in parse_food(vals):
-        hit = match_places(f["name"], places)
+        hit = match_places(f["name"], [p for p in places if p["cat"] == "food"])
         if not hit:
+            if match_places(f["name"], [p for p in places if p["cat"] == "stay"]):
+                continue        # 숙소 조식·야식 등은 숙소 카드 그대로 둠
             unmatched.append({"slot": f["slot"], "name": f["name"]})
             continue
         p = by[hit[0]]

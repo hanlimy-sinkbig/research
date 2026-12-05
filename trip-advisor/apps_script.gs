@@ -2,7 +2,7 @@
  * trip-advisor 일정표 내보내기 (구글 시트 → GitHub Actions)
  *
  * 설치 (시트마다 한 번):
- *  1. 구글 시트 「일본여행계획 - 삿포로 2701」 열기 → 메뉴 [확장 프로그램] → [Apps Script]
+ *  1. 구글 시트에서 [확장 프로그램] → [Apps Script] (또는 script.google.com 에서 새 프로젝트를 만들고 아래 SHEET_ID에 시트 ID 입력)
  *  2. 편집기 내용을 지우고 이 파일 전체를 붙여넣기 → 저장
  *  3. 오른쪽 위 [배포] → [새 배포] → 유형 톱니바퀴에서 [웹 앱]
  *       - 다음 사용자 인증 정보로 실행: 나
@@ -15,10 +15,11 @@
  * 웹 앱 URL을 아는 사람은 이 탭 내용을 읽을 수 있으니 URL은 GitHub Secret에만 두세요.
  * 시트 구조를 바꾼 뒤에도 같은 URL이 그대로 동작합니다(코드를 고쳤다면 [배포] → [배포 관리] → 수정 → 새 버전).
  */
+const SHEET_ID = '';        // 시트에 붙인 스크립트면 비워 두고, 따로 만든 프로젝트면 시트 주소의 /d/와 /edit 사이 ID
 const TABS = ['일정표'];
 
 function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   const out = { title: ss.getName(), exported: new Date().toISOString(), sheets: {} };
   TABS.forEach(name => {
     const sh = ss.getSheetByName(name);
