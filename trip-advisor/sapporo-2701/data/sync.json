@@ -1,0 +1,36 @@
+{
+ "synced": "2026-12-05 15:33",
+ "ok": true,
+ "days": 4,
+ "rows": 51,
+ "changed_rows": 3,
+ "removed_rows": 0,
+ "places_updated": 26,
+ "auto_linked": [
+  {
+   "day": "1/20 (수)",
+   "h": 8,
+   "text": "8:30 인천 출발 (진에어 LJ)",
+   "ids": [
+    "icn"
+   ]
+  },
+  {
+   "day": "1/23 (토)",
+   "h": 18,
+   "text": "18:40 신치토세 출발 (진에어 LJ208, 18:00에서 변경)",
+   "ids": [
+    "cts"
+   ]
+  },
+  {
+   "day": "1/23 (토)",
+   "h": 21,
+   "text": "21:55 인천 도착 (LJ208)",
+   "ids": [
+    "icn"
+   ]
+  }
+ ],
+ "unmatched": []
+}
