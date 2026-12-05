@@ -31,7 +31,7 @@
 처음 한 번 설정:
 1. 구글 시트 → [확장 프로그램] → [Apps Script] → [apps_script.gs](apps_script.gs) 붙여넣기 → [배포] → [새 배포] → 웹 앱(실행: 나, 액세스: 모든 사용자) → 웹 앱 URL 복사
 2. GitHub research → Settings → Secrets and variables → Actions → `TRIP_SHEET_SAPPORO_2701` = 웹 앱 URL
-   (새 여행은 `TRIP_SHEET_<폴더 이름 대문자, '-'는 '_'>`로 Secret만 추가하면 됩니다)
+   (새 여행은 `TRIP_SHEET_<폴더 이름 대문자, '-'는 '_'>` Secret을 추가하고 `.github/workflows/trip-advisor.yml`의 env에 한 줄 추가)
 
 ## 공개 범위
 

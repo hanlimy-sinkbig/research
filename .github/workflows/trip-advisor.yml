@@ -3,6 +3,7 @@
 #  예약번호 등을 지운 뒤 trip-advisor/<여행>/data/*.json 과 index.html 을 main 브랜치에 커밋합니다(→ Pages 자동 반영).
 #  - 예약 실행 없음. 페이지 맨 위 [구글 시트에서 일정표 갱신] 버튼(또는 Actions 탭 → trip-advisor → Run workflow)으로 실행
 #  - 저장소 Secrets: TRIP_SHEET_<여행 폴더 이름 대문자, '-'는 '_'>  예) TRIP_SHEET_SAPPORO_2701 = 웹 앱 URL
+#    (새 여행은 Secret 추가 + 아래 '구글 시트 일정표 받기' 단계 env에 한 줄 추가)
 name: trip-advisor
 
 on:
@@ -41,7 +42,8 @@ jobs:
 
       - name: 구글 시트 일정표 받기
         env:
-          ALL_SECRETS: ${{ toJSON(secrets) }}
+          # 여행을 새로 추가하면 같은 형식으로 한 줄 추가 (TRIP_SHEET_<폴더 이름 대문자, '-'는 '_'>)
+          TRIP_SHEET_SAPPORO_2701: ${{ secrets.TRIP_SHEET_SAPPORO_2701 }}
           TRIP: ${{ inputs.trip }}
         run: python "$REPORT/sync_sheet.py" $TRIP
 

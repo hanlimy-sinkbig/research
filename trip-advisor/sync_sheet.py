@@ -248,12 +248,6 @@ def fetch(url: str) -> dict:
     raise SystemExit(f"시트를 받지 못했습니다: {last}")
 
 
-try:  # 워크플로가 toJSON(secrets)로 넘긴 Secret 전체 (새 여행 Secret을 워크플로 수정 없이 인식)
-    SECRETS = json.loads(os.environ.get("ALL_SECRETS") or "{}")
-except ValueError:
-    SECRETS = {}
-
-
 def env_name(folder: str) -> str:
     return "TRIP_SHEET_" + re.sub(r"[^A-Z0-9]", "_", folder.upper())
 
@@ -271,7 +265,7 @@ def main():
         if a.file:
             data = json.loads(Path(a.file).read_text(encoding="utf-8"))
         else:
-            url = os.environ.get(env_name(d.name)) or SECRETS.get(env_name(d.name))
+            url = os.environ.get(env_name(d.name))
             if not url:
                 print(f"[{d.name}] {env_name(d.name)} 가 없어 건너뜀")
                 continue
