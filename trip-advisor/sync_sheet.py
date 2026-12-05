@@ -35,8 +35,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 # ---------- 공개 페이지에서 지울 것 ----------
 CODE_WORDS = r"(?:예약번호|접수번호|확인번호|호텔 확인번호|항공권번호|TableCheck|타베로그|핫페퍼|아고다|하나투어)"
 SANITIZE = [
-    (re.compile(CODE_WORDS + r"\s*[:：]?\s*[A-Za-z0-9-]{4,}"), ""),      # '아고다 1794144383', 'TableCheck MURD9A'
-    (re.compile(r"\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,}\b"), ""),  # 'V68FT2', '75M7ZLR2FD' 같은 영숫자 코드
+    (re.compile(CODE_WORDS + r"\s*[:：]?\s*[A-Za-z0-9-]{4,}"), ""),      # 예: '아고다 1234567890', 'TableCheck AB12CD'
+    (re.compile(r"\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,}\b"), ""),  # 예: 'X1Y2Z3' 같은 영숫자 코드
     (re.compile(r"\b\d{7,}\b"), ""),                                      # 긴 숫자(예약·항공권 번호)
     (re.compile(r"[\d,]+\s*원\b"), ""),                                    # 결제 금액(원화)
 ]
