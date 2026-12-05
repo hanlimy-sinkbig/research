@@ -122,6 +122,14 @@ details.key .row input{flex:1;min-width:200px;font-size:.8rem}
 .pin{color:#fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font-weight:700;font-size:.74rem;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .pin.base{opacity:.5;width:20px;height:20px;line-height:16px;font-size:.68rem}
 .popbtn{margin-top:6px;border:0;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.8rem;margin-right:4px}
+.upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:.88rem}
+.upd #syncBtn{margin-left:auto}.upd #syncBtn:disabled{opacity:.6;cursor:wait}
+.upd .bad{color:var(--warn);font-weight:600}.upd a{color:var(--acc)}
+#syncNote{font-size:.8rem;color:#a35a00;margin:4px 2px 0}
+dialog{border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:440px;font-size:.88rem}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog input[type=password]{width:100%;margin:8px 0}
+dialog .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
 details.method{font-size:.82rem;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:18px 0 40px}
 details.method summary{cursor:pointer;font-weight:600;color:var(--ink)}
 </style>
@@ -131,7 +139,21 @@ details.method summary{cursor:pointer;font-weight:600;color:var(--ink)}
 <h1>여행 계획</h1>
 <nav class="areas" id="trips"></nav>
 <div class="meta"><span id="tmeta"></span></div>
+<div class="upd" role="region" aria-label="일정표 갱신">
+ <span>📄 구글 시트 일정표 마지막 반영 <b id="syncAt">확인 중…</b></span>
+ <span id="syncSt"></span>
+ <button class="btn pri" id="syncBtn" type="button">↻ 구글 시트에서 일정표 갱신</button>
+</div>
+<div id="syncNote"></div>
 </header>
+<dialog id="tokdlg">
+ <h3 style="margin-top:0">일정표 갱신 실행 권한</h3>
+ <p>버튼을 누르면 GitHub Actions의 <b>trip-advisor</b> 작업이 구글 시트 「일정표」 탭을 받아 예약번호 등을 지우고 이 페이지를 다시 만듭니다(1~2분). 실행하려면 GitHub 토큰이 필요해요 (Fine-grained 토큰, 저장소 research, 권한 <b>Actions: Read and write</b>). 고교 진학 가이드 페이지에 저장한 토큰이 있으면 같이 씁니다.</p>
+ <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 토큰">
+ <label><input type="checkbox" id="tokkeep" checked> 이 기기 브라우저에만 저장</label>
+ <p class="sm">토큰은 이 기기 브라우저에만 남고 페이지나 저장소에는 올라가지 않아요. 토큰 없이 하려면 <a id="actlink" href="#" target="_blank">Actions 화면</a>에서 Run workflow를 누르세요.</p>
+ <div class="acts"><button class="btn sm2" type="button" id="tokdel">저장된 토큰 지우기</button><button class="btn sm2" type="button" id="tokno">취소</button><button class="btn sm2 pri" type="button" id="tokgo">실행</button></div>
+</dialog>
 <main id="app">
 <!-- 1. 일정표 -->
 <h2>🗓️ 일정표 <span class="sm">날짜 머리글을 누르면 아래 동선이 그날로 바뀌고, 칸을 누르면 지도가 그곳으로 이동해요</span></h2>
@@ -458,10 +480,56 @@ function renderMethod(){
   <p><b>일정표 기본 동선</b> — 일정표 각 칸에 연결한 장소를 시간 순서대로 이은 선이에요(흐린 점선). 인천공항처럼 지도 밖 장소와 (선택) 일정은 빠져요.</p>
   <p><b>동선 선택</b> — 날짜마다 일정표 기본 동선이 처음부터 들어가 있고, 지점을 더하거나 빼고 끌어서 순서를 바꾸면 '내 동선'(진한 실선)으로 기본과 겹쳐 비교해요. 같은 끼니 후보(시트의 '목 점심' 같은 구분)를 고르면 그 끼니 장소와 교체되고, 그 밖의 장소는 일정표에 시간이 있으면(선택 일정 포함) 그 시간대 사이에, 없으면 앞뒤 이동시간이 가장 적게 늘어나는 자리에 들어가요. ↺ 리셋은 일정표 동선으로 되돌리고, 모두 지우기는 지점을 전부 비워요. 동선은 이 기기 브라우저에 여행·날짜별로 저장돼요.</p>
   <p><b>이동시간 추정</b> — 직선거리 × 1.3을 길 거리로 보고, 1.3km 미만은 도보(분당 75m), 15km 미만은 지하철·택시(8분 + 시속 약 25km), 그 이상은 JR·버스(10분 + 시속 약 54km)로 계산한 대략값이에요. 실제 시각은 '구글 지도' 길찾기로 확인하세요.</p>
+  <p><b>구글 시트 갱신</b> — 맨 위 버튼을 누르면 GitHub Actions가 시트 「일정표」 탭을 받아 예약번호 등을 지우고 일정표·장소 연결·맛집 후보 정보를 갱신해요. 글이 그대로인 칸은 지도 연결을 유지하고, 바뀐 칸은 장소 이름 키워드로 자동 연결해요.</p>
   <p><b>장소 정보</b> — 평점(타베로그/구글)과 메모는 시트의 '고려할 맛집' 목록, 위치·영업시간은 구글 지도 기준(2026-12 조회)이에요. 겨울·연말 영업시간은 방문 전에 다시 확인하세요.</p>`;
 }
 
 function renderAll(){ renderTT(); renderDays(); renderPlans(); renderStops(); renderCmp(); renderF1(); renderF2(); renderList(); drawPlaces(); drawRoutes(); }
+
+// ---------- 구글 시트에서 일정표 갱신 (GitHub Actions trip-advisor 실행) ----------
+const REPO_API='https://api.github.com/repos/hanlimy-sinkbig/research/actions/workflows/trip-advisor.yml';
+const ACT_URL='https://github.com/hanlimy-sinkbig/research/actions/workflows/trip-advisor.yml';
+const tokStore={get(){try{return localStorage.getItem('rhs_token')||''}catch(e){return''}},set(v){try{localStorage.setItem('rhs_token',v)}catch(e){}},del(){try{localStorage.removeItem('rhs_token')}catch(e){}}};
+const say=h=>{ $('#syncSt').innerHTML=h; };
+const gh=(url,tok,opt={})=>fetch(url,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let SYNC=null;
+async function loadSync(){
+  try{ const r=await fetch(`${T}/data/sync.json?t=${Date.now()}`,{cache:'no-store'}); SYNC=r.ok?await r.json():null; }catch(e){ SYNC=null; }
+  $('#syncAt').textContent = SYNC&&SYNC.synced ? SYNC.synced : (S.trip.synced || '아직 없음 — 버튼으로 처음 갱신');
+  const notes=[];
+  if(SYNC&&SYNC.unmatched&&SYNC.unmatched.length) notes.push(`시트 맛집 목록에 있지만 지도에 없는 곳 ${SYNC.unmatched.length}곳: ${SYNC.unmatched.map(u=>esc(u.slot+' '+u.name)).join(', ')} (좌표를 넣어 장소 목록에 추가해야 지도·동선에 나와요)`);
+  const nolink=SYNC&&SYNC.auto_linked ? SYNC.auto_linked.filter(a=>!a.ids.length && /[가-힣]{2,}/.test(a.text)) : [];
+  if(nolink.length) notes.push(`새로 바뀐 칸 중 지도 장소를 찾지 못한 칸 ${nolink.length}개: ${nolink.map(a=>esc(a.day+' '+a.h+'시')).join(', ')}`);
+  $('#syncNote').innerHTML = notes.map(n=>'⚠️ '+n).join('<br>');
+  return SYNC;
+}
+async function runSync(tok){
+  const btn=$('#syncBtn'); btn.disabled=true; const t0=Date.now()-5000, before=SYNC&&SYNC.synced;
+  try{ say('실행 요청 중…');
+    const r=await gh(REPO_API+'/dispatches',tok,{method:'POST',body:JSON.stringify({ref:'main',inputs:{trip:T}}),headers:{'Content-Type':'application/json'}});
+    if(r.status===401||r.status===403||r.status===404){ tokStore.del(); say(`<span class="bad">토큰 권한이 없어요(${r.status}). Actions 쓰기 권한이 있는 토큰으로 다시 시도하세요.</span>`); return; }
+    if(!r.ok){ say(`<span class="bad">실행 요청 실패(${r.status})</span> · <a href="${ACT_URL}" target="_blank">Actions에서 직접 실행</a>`); return; }
+    let run=null;
+    for(let i=0;i<40;i++){ await sleep(i?8000:4000);
+      const q=await gh(REPO_API+'/runs?event=workflow_dispatch&per_page=5',tok); if(!q.ok) continue;
+      run=(await q.json()).workflow_runs.find(w=>Date.parse(w.created_at)>=t0)||run;
+      if(!run){ say('실행 대기 중…'); continue; }
+      if(run.status!=='completed'){ say(`시트 받는 중… (${Math.round((Date.now()-t0)/1000)}초) · <a href="${run.html_url}" target="_blank">진행 보기</a>`); continue; }
+      if(run.conclusion!=='success'){ say(`<span class="bad">작업 실패</span> · <a href="${run.html_url}" target="_blank">기록 보기</a> (Secret TRIP_SHEET_${T.toUpperCase().replace(/[^A-Z0-9]/g,'_')} 확인)`); return; }
+      break; }
+    if(!run||run.status!=='completed'){ say(`시간이 오래 걸려요 · <a href="${ACT_URL}" target="_blank">진행 보기</a>`); return; }
+    for(let i=0;i<18;i++){ say('게시 반영 중… (보통 1분 안팎)'); await sleep(10000); const d=await loadSync();
+      if(d&&d.synced&&d.synced!==before){ say('갱신 완료 — 새 일정표로 다시 불러와요'); await sleep(800); location.reload(); return; } }
+    say('작업은 끝났지만 게시 반영이 늦어요. 잠시 뒤 새로고침하세요.');
+  }catch(e){ say(`<span class="bad">오류: ${esc(e.message)}</span> · <a href="${ACT_URL}" target="_blank">Actions에서 직접 실행</a>`); }
+  finally{ btn.disabled=false; }
+}
+$('#actlink').href=ACT_URL;
+$('#syncBtn').onclick=()=>{ const t=tokStore.get(); if(t) runSync(t); else { $('#tok').value=''; $('#tokdlg').showModal(); } };
+$('#tokno').onclick=()=>$('#tokdlg').close();
+$('#tokdel').onclick=()=>{ tokStore.del(); $('#tok').value=''; say('저장된 토큰을 지웠어요'); };
+$('#tokgo').onclick=()=>{ const t=$('#tok').value.trim(); if(!t){ $('#tok').focus(); return; } if($('#tokkeep').checked) tokStore.set(t); $('#tokdlg').close(); runSync(t); };
 
 // ---------- 시작 ----------
 $('#trips').innerHTML=Object.entries(TRIPS).map(([k,t])=>`<button data-t="${k}">${esc(t.schedule.trip.tab)}</button>`).join('');
@@ -479,7 +547,7 @@ function loadTrip(key){
   indexTrip();
   DAY=store.get(K('day'),0); if(DAY>=DAYS.length) DAY=0; F2=store.get(K('f2'),'all'); SORT=store.get(K('sort'),'sched');
   F1=new Set(store.get(K('f1'),Object.keys(CATS)).filter(k=>CATS[k])); if(!F1.size) F1=new Set(Object.keys(CATS));
-  renderMethod(); renderAll(); fitRoutes();
+  renderMethod(); renderAll(); fitRoutes(); loadSync();
 }
 function start(engine){ try{ M=engine(); }catch(e){ M=null; $('#map').innerHTML='<div class="empty" style="padding:20px">지도를 불러오지 못했어요.</div>'; }
   $('#engine').textContent = M ? `지도: ${M.name}` : '';
