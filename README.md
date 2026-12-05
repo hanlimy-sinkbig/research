@@ -9,7 +9,7 @@
 | [living](living/) | 생활정보 — 동네 탭(신정동 87곳 · 잠원동 100곳), 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·음식점·카페·약국·병원·은행·관공서 지도 | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/living/) |
 | [portfolio-dashboard](portfolio-dashboard/) | 포트폴리오 대시보드 — 매매일지(암호화, `journal` 브랜치) + 전 종목 시세(`market-data` 브랜치, 평일 07:20·16:10 자동 수집)로 표·추세·경고 지표 | 자동 | [열기](https://hanlimy-sinkbig.github.io/research/portfolio-dashboard/) |
 | [high-school](high-school/) | 고등학교 진학 가이드 — 양천구·잠원동 탭, 페이지 [업데이트] 버튼으로 NEIS 오픈 API·자사고 경쟁률 수동 갱신 | 수동 | [열기](https://hanlimy-sinkbig.github.io/research/high-school/) |
-| [trip-advisor](trip-advisor/) | 여행 계획 — 여행 탭(삿포로 2701), 일정표 + 기본 동선(흐림)·비교안 A/B(진함) 겹쳐 비교 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
+| [trip-advisor](trip-advisor/) | 여행 계획 — 여행 탭(삿포로 2701), 일정표 + 동선 선택(일정표 동선 흐림·내 동선 진함, 드래그로 순서 변경)·동선 요약 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
 
 ## 폴더 이름 규칙
 
