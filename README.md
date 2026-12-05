@@ -7,6 +7,7 @@
 | 폴더 | 내용 | 조사일 | 웹페이지 |
 |---|---|---|---|
 | [living](living/) | 생활정보 — 동네 탭(신정동 87곳 · 잠원동 100곳), 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·음식점·카페·약국·병원·은행·관공서 지도 | 2026-12-04 | [열기](https://hanlimy-sinkbig.github.io/research/living/) |
+| [trip-advisor](trip-advisor/) | 여행 계획 — 여행 탭(삿포로 2701), 일정표 + 기본 동선(흐림)·비교안 A/B(진함) 겹쳐 비교 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
 
 ## 폴더 이름 규칙
 
