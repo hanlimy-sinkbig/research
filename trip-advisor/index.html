@@ -133,11 +133,97 @@ dialog .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
 details.method{font-size:.82rem;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:18px 0 40px}
 details.method summary{cursor:pointer;font-weight:600;color:var(--ink)}
 </style>
+<!-- theme:navy -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 고교 진학 가이드(high-school)와 같은 스타일: 미색 + 먹남색, 강조 남색, 보조 금색 / Pretendard / 밑줄 탭 / 굵은 가로줄로 장 나눔 / 시스템 다크 모드 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfaf7,#0f141b);--card:light-dark(#ffffff,#141b24);--soft:light-dark(#f3efe6,#1b232e);
+ --ink:light-dark(#0f1b2d,#e8ebf0);--sub:light-dark(#5f6b7a,#9aa5b3);--line:light-dark(#e4dfd3,#29323d);
+ --acc:light-dark(#1e3a5f,#8fb3e0);--acc2:light-dark(#a8701a,#e0b064);--warn:light-dark(#b4232f,#ff8a94);
+ --on-acc:light-dark(#ffffff,#0f141b);--r:6px;
+ --g:light-dark(#d3ead0,#1e3a28);--y:light-dark(#fff3bf,#3a3418);--o:light-dark(#ffd8a8,#43301a);
+ --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+*{min-width:0}
+body{font:16px/1.6 var(--sans);background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--sans);text-wrap:balance}
+header,main{max-width:1180px;padding:0 max(5vw,16px)}
+/* 위쪽 탭(동네·여행) */
+.areas{display:flex;flex-wrap:nowrap;align-items:stretch;gap:22px;margin:0;padding:0 max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.areas::-webkit-scrollbar{display:none}
+.areas::before{content:attr(data-label);flex:none;align-self:center;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--acc2);margin-right:6px}
+.areas button{flex:none;font:inherit;font-size:15px;font-weight:500;min-height:48px;padding:0 2px;border:0;border-radius:0;background:none;color:var(--sub);cursor:pointer;box-shadow:inset 0 -2px transparent}
+.areas button:hover{color:var(--ink)}
+.areas button.on{background:none;color:var(--ink);font-weight:700;border:0;box-shadow:inset 0 -2px var(--acc)}
+/* 머리말 */
+header{padding-top:clamp(28px,4.5vw,52px)}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:0 0 10px}
+header .meta{font-size:13px;color:var(--sub);letter-spacing:.01em}
+/* 장 제목 */
+main h2{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.25;border-top:2px solid var(--ink);padding-top:14px;margin:clamp(36px,5vw,56px) 0 12px}
+main h2 .sm{font-size:13px;font-weight:400;letter-spacing:0;line-height:1.5}
+h3{font-weight:700;letter-spacing:-.015em}
+.panel h3{font-size:17px}
+/* 버튼·입력 */
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri,.btn.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+.btn.picking{background:var(--acc2);border-color:var(--acc2);color:var(--on-acc)}
+.btn.sm2{min-height:30px;padding:0 10px;font-size:13px}
+.controls .btn{min-height:34px;padding:0 12px;font-size:13.5px}
+select,input{font:inherit;font-size:14px;min-height:36px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=checkbox]{min-height:0;accent-color:var(--acc)}
+.c1,.pl{font-size:14px;min-height:38px;padding:0 14px;border-width:1px;background:var(--card)}
+.c1.on,.pl.act{box-shadow:inset 0 0 0 1px currentColor}
+.days button{border-width:1px;border-radius:999px;min-height:38px;padding:0 14px;font-size:14px;background:var(--card)}
+/* 상자 */
+.panel,.card,#map,details.method,details.key,.ttwrap,.upd,dialog{border-radius:var(--r)}
+.panel{border-color:var(--line);background:var(--card);padding:16px 18px}
+.card{border-left-width:4px;padding:14px 16px;background:var(--card)}
+.card.inplan{background:color-mix(in srgb,var(--acc2) 9%,var(--card))}
+.picking-mode .card{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc2) 45%,transparent)}
+.name{font-weight:700}
+.det{color:var(--ink)}
+.price{background:var(--soft);border-radius:var(--r)}
+.chip,.st.cand,.openb.u{background:var(--soft);color:var(--sub)}
+.badge,.openb,.st,.chip,.slot,.tag{border-radius:999px}
+.openb.y{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+.openb.n{background:color-mix(in srgb,var(--warn) 14%,var(--card));color:var(--warn)}
+.st.booked{background:light-dark(#d3ead0,#1e3a28);color:light-dark(#2b6a2f,#9fd8a6)}
+.st.plan,.tag.rep{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+.tag.add{background:color-mix(in srgb,var(--pA) 14%,var(--card))}
+.slot{background:color-mix(in srgb,var(--acc2) 14%,var(--card));color:var(--acc2)}
+#syncNote{color:var(--acc2)}
+.star,.rt b{color:var(--acc2)}
+.sumline b,.cmp .better{color:var(--acc)}
+.stop{background:var(--card)}
+.stop .grip{color:var(--sub)}
+.legend{background:var(--card);color:var(--ink);border-radius:var(--r)}
+.pickbar{background:var(--acc2);color:var(--on-acc);border-radius:var(--r)}
+.pickbar .btn{background:var(--card);color:var(--acc2);border-color:var(--card)}
+.popbtn{border-radius:999px}
+.toast{background:var(--ink);color:var(--bg)}
+dialog{background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0f1b2d66}
+#map{background:var(--soft)}
+details.method{background:var(--soft);border:0;border-left:3px solid var(--acc2)}
+.upd{background:var(--card);font-size:13.5px}
+.upd b{color:var(--ink)}
+/* 여행 계획 일정표 */
+.ttwrap{background:var(--card)}
+.tt thead th{background:var(--soft)}
+.tt thead th.on{background:var(--ink);color:var(--bg)}
+.tt thead th.on .ti{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.tt td.h{background:var(--soft);white-space:nowrap;overflow-wrap:normal}
+.cmp thead th{border-bottom:2px solid var(--ink)}
+</style>
+<!-- /theme:navy -->
 </head>
 <body>
+<nav class="areas" id="trips" data-label="여행 계획" aria-label="여행"></nav>
 <header>
 <h1>여행 계획</h1>
-<nav class="areas" id="trips"></nav>
 <div class="meta"><span id="tmeta"></span></div>
 <div class="upd" role="region" aria-label="일정표 갱신">
  <span>📄 구글 시트 일정표 마지막 반영 <b id="syncAt">확인 중…</b></span>

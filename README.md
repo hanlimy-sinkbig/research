@@ -4,7 +4,7 @@
 
 ## 통합 페이지
 
-- https://hanlimy-sinkbig.github.io/research/ — 상단 탭(💼 포트폴리오 · 🏘️ 생활정보 · 🏫 고교 진학 · ✈️ 여행 계획)으로 각 리포트를 바꿔 봅니다. 탭은 각 폴더의 `index.html`을 그대로 띄우므로 페이지마다 디자인이 다릅니다.
+- https://hanlimy-sinkbig.github.io/research/ — 상단 탭(💼 포트폴리오 · 🏫 고교 진학 · 🏘️ 생활정보 · ✈️ 여행 계획)으로 각 리포트를 바꿔 봅니다. 탭은 각 폴더의 `index.html`을 그대로 띄우므로 페이지마다 디자인이 다릅니다.
 - 주소로 탭 지정: `#living`, 페이지 안 탭까지 `#living/jamwon` · `#living/sinjeong` · `#high-school/yangcheon` · `#high-school/jamwon` · `#trip-advisor/sapporo-2701`. 마지막으로 본 탭을 기억합니다.
 - 개별 주소(`/research/living/` 등)도 단독 페이지로 그대로 열립니다. 상단 `새 창`은 지금 탭을 단독으로 엽니다.
 - 탭 추가: 루트 `index.html`의 `TABS`에 한 줄 추가.
@@ -14,8 +14,8 @@
 | 폴더 | 내용 | 조사일 | 통합 탭 | 단독 페이지 |
 |---|---|---|---|---|
 | [portfolio-dashboard](portfolio-dashboard/) | 포트폴리오 대시보드 — 매매일지(암호화, `journal` 브랜치) + 전 종목 시세(`market-data` 브랜치, 평일 07:20·16:10 자동 수집)로 표·추세·경고 지표 | 자동 | [탭](https://hanlimy-sinkbig.github.io/research/#portfolio-dashboard) | [열기](https://hanlimy-sinkbig.github.io/research/portfolio-dashboard/) |
-| [living](living/) | 생활정보 — 동네 탭(신정동 87곳 · 잠원동 100곳), 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·음식점·카페·약국·병원·은행·관공서 지도 | 2026-12-04 | [탭](https://hanlimy-sinkbig.github.io/research/#living) | [열기](https://hanlimy-sinkbig.github.io/research/living/) |
 | [high-school](high-school/) | 고등학교 진학 가이드 — 양천구·잠원동 탭, 페이지 [업데이트] 버튼으로 NEIS 오픈 API·자사고 경쟁률 수동 갱신 | 수동 | [탭](https://hanlimy-sinkbig.github.io/research/#high-school) | [열기](https://hanlimy-sinkbig.github.io/research/high-school/) |
+| [living](living/) | 생활정보 — 동네 탭(신정동 87곳 · 잠원동 100곳), 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·음식점·카페·약국·병원·은행·관공서 지도 | 2026-12-04 | [탭](https://hanlimy-sinkbig.github.io/research/#living) | [열기](https://hanlimy-sinkbig.github.io/research/living/) |
 | [trip-advisor](trip-advisor/) | 여행 계획 — 여행 탭(삿포로 2701), 일정표 + 동선 선택(일정표 동선 흐림·내 동선 진함, 드래그로 순서 변경)·동선 요약 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [탭](https://hanlimy-sinkbig.github.io/research/#trip-advisor) | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
 
 ## 폴더 이름 규칙
