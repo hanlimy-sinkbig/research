@@ -59,7 +59,7 @@ a{color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1px}html{
 </style>
 <div class="tabs" role="tablist" aria-label="지역" id="tabs"></div>
 <header class="band hero"><div class="wrap">
-  <p class="note">2026년 12월 4일 수집 · 학교알리미 기반 공개 자료와 언론 보도 종합</p>
+  <p class="note">2026년 12월 7일 수정 · 학교알리미 기반 공개 자료와 언론 보도 종합</p>
   <h1 id="h1"></h1>
   <p class="lede" id="lede"></p>
   <div class="kpis" id="kpis"></div>
@@ -192,15 +192,17 @@ td.n{text-align:right;white-space:nowrap}
   <h2>입학 일정과 지원 방법</h2>
   <div class="cols">
     <div>
-      <h3 class="h3" style="margin-top:14px">2027학년도 (현 중3) 일정</h3>
+      <h3 class="h3" style="margin-top:14px">2028학년도 입학 (현 중2) 일정 · 예상</h3>
       <ol class="tl">
-        <li class="now"><time>12월 3일(목)~7일(월)</time>교육감 선발 후기 일반고 원서 접수. 양정고(광역자사고)·외고·국제고 원서도 같은 기간에 받습니다.</li>
-        <li><time>12월 24일(목)</time>자사고·외고·국제고 합격자 발표(학교에 따라 12월 30일).</li>
-        <li><time>2027년 1월 초</time>후기고 배정대상자(합격자) 발표. 1월 6일로 안내한 자료가 있으나 공식 공고로 확인이 필요합니다.</li>
-        <li><time>2027년 1월 28일</time>배정 학교 발표.</li>
-        <li><time>2월 초</time>입학 전 배정(이사로 학교군이 바뀐 경우) 인터넷 접수.</li>
+        <li class="now"><time>2027년 3월 말</time>서울시교육청 「2028학년도 고등학교 입학전형 기본계획」 공고. 여기서 날짜와 바뀌는 제도가 확정됩니다.</li>
+        <li><time>2027년 9월 초</time>교육감 선발 후기고 전형요강 공고(2027학년도는 2026년 9월 1일). 자사고·외고 요강도 이 무렵 학교별로 나옵니다.</li>
+        <li><time>2027년 12월 초</time>후기 일반고 원서 접수. 양정고 등 광역자사고·외고·국제고도 같은 기간입니다. 최근 3년은 12월 4~6일, 3~5일, 3~7일이었습니다.</li>
+        <li><time>2027년 12월 말</time>자사고·외고·국제고 합격자 발표.</li>
+        <li><time>2028년 1월 초</time>후기고 배정대상자(합격자) 발표(2026학년도는 1월 7일).</li>
+        <li><time>2028년 1월 말</time>배정 학교 발표(2026학년도 1월 29일, 2027학년도 1월 28일).</li>
+        <li><time>2028년 2월 초</time>입학 전 배정(이사로 학교군이 바뀐 경우) 인터넷 접수.</li>
       </ol>
-      <p class="note">현 중2(2028학년도 입학)는 예년 흐름대로라면 2027년 12월 초에 원서를 냅니다. 확정 일정은 2027년 봄 서울시교육청 '고등학교 입학전형 기본계획'에서 공고됩니다.</p>
+      <p class="note">2028학년도 기본계획은 아직 공고되지 않아 모두 예년 흐름으로 본 예상입니다. 과학고·영재학교는 이보다 훨씬 이른 중3 1학기~여름에 전형이 있어 이 표에 넣지 않았습니다.</p>
     </div>
     <div>
       <h3 class="h3" style="margin-top:14px">일반고는 3단계로 배정됩니다</h3>
@@ -297,12 +299,12 @@ function mjCell(s){const m=s.major;if(!m)return '<small>공개 자료 없음</sm
  return `${l1.length?`<span class="mj">${l1.join(' · ')}</span>`:''}${l2.length?`${l1.length?'<br>':''}<span class="mj">${l2.join(' · ')}</span>`:''}${l3.length?`<br><span class="mj">${l3.join(' · ')}</span>`:''}${l1.length+l2.length+l3.length?'<br>':''}<small>${esc(m.y)} · ${esc(m.b)}${m.note?` · ${esc(m.note)}`:''}</small>`}
 function table(){const k=$('sort').value,tb=document.querySelector('#tbl tbody');
  let r=S.filter(s=>F==='all'||(F==='공립'?pub(s):sexOf(s)===F));
- const key={univ:s=>-s.u4,yk:s=>-mjSum(s,'yk'),stu:s=>-s.stu,ratio:s=>s.tch?s.stu/s.tch:1e9,name:s=>s.n};
+ const key={univ:s=>-s.u4,yk:s=>-mjSum(s,'yk'),stu:s=>-(s.stu??0),ratio:s=>s.tch&&s.stu?s.stu/s.tch:1e9,name:s=>s.n};
  r.sort((a,b)=>{const x=key[k](a),y=key[k](b);return typeof x==='string'?x.localeCompare(y,'ko'):x-y});
  tb.innerHTML=r.map(s=>{const n=N[s.neis]||{},c=n.classes;
   const name=n.homepage?`<a href="${esc(n.homepage)}">${esc(s.n)}</a>`:esc(s.n);
   const sexNote=n.coedu&&sexOf(s)!==s.sex?'<br><small>NEIS 기준 (공시와 다름)</small>':'';
-  return `<tr><td><b>${name}</b></td><td>${esc(s.type)}<br><small>${esc(n.fond_sc?`${n.fond_sc} · 개교 ${n.opened||s.est.slice(3)}`:s.est)}</small></td><td>${sexTxt(sexOf(s))}${sexNote}</td><td>${esc(s.dong)}${s.area?` <span class="tag">${esc(s.area)}</span>`:''}<br><small>${esc(n.addr||s.addr)}${n.tel?`<br>${esc(n.tel)}`:''}</small></td><td class="n">${s.stu.toLocaleString()}</td><td class="n">${clsOf(s)??'–'}${c?`<br><small>${esc(Object.entries(c.by_grade).map(([g,v])=>g+'학년 '+v).join(' · '))}</small>`:''}</td><td class="n">${s.tch??'–'}</td><td class="n">${s.tch?(s.stu/s.tch).toFixed(1):'–'}</td><td class="n">${s.u4}%</td><td class="n">${s.jc!=null?s.jc+'%':'–'}</td><td>${s.snu?`<b>${s.snu.t}명</b> (${esc(s.snu.y)})<br><small>${s.snu.s+s.snu.j?`수시 ${s.snu.s} · 정시 ${s.snu.j} · `:''}${esc(s.snu.b)}</small>`:'<small>공개 자료 없음</small>'}${s.snuH?`<br><small>${esc(s.snuH)}</small>`:''}</td><td>${mjCell(s)}</td><td><small>${esc(s.med)}</small></td></tr>`}).join('')}
+  return `<tr><td><b>${name}</b></td><td>${esc(s.type)}<br><small>${esc(n.fond_sc?`${n.fond_sc} · 개교 ${n.opened||s.est.slice(3)}`:s.est)}</small></td><td>${sexTxt(sexOf(s))}${sexNote}</td><td>${esc(s.dong)}${s.area?` <span class="tag">${esc(s.area)}</span>`:''}<br><small>${esc(n.addr||s.addr)}${n.tel?`<br>${esc(n.tel)}`:''}</small></td><td class="n">${s.stu!=null?s.stu.toLocaleString():'–'}</td><td class="n">${clsOf(s)??'–'}${c?`<br><small>${esc(Object.entries(c.by_grade).map(([g,v])=>g+'학년 '+v).join(' · '))}</small>`:''}</td><td class="n">${s.tch??'–'}</td><td class="n">${s.tch&&s.stu?(s.stu/s.tch).toFixed(1):'–'}</td><td class="n">${s.u4}%</td><td class="n">${s.jc!=null?s.jc+'%':'–'}</td><td>${s.snu?`<b>${s.snu.t}명</b> (${esc(s.snu.y)})<br><small>${s.snu.s+s.snu.j?`수시 ${s.snu.s} · 정시 ${s.snu.j} · `:''}${esc(s.snu.b)}</small>`:'<small>공개 자료 없음</small>'}${s.snuH?`<br><small>${esc(s.snuH)}</small>`:''}</td><td>${mjCell(s)}</td><td><small>${esc(s.med)}</small></td></tr>`}).join('')}
 
 function cards(){$('cards').innerHTML=S.map(s=>`<article class="card"><h3>${esc(s.n)}<small class="tag">${sexTxt(sexOf(s))} · ${esc(s.type)}</small></h3>
  <div class="style">${esc(s.style)}</div>
