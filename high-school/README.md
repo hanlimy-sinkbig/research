@@ -1,7 +1,7 @@
 # high-school — 고등학교 진학 가이드 (지역 탭)
 
 - 페이지: https://hanlimy-sinkbig.github.io/research/high-school/ (2026-12 reports 저장소에서 옮김)
-- 탭: **양천구**(12곳, `#yangcheon`) · **잠원동**(서초구 잠원동 기준 강남·서초 학교군 27곳, `#jamwon`)
+- 탭: **양천구**(남학생 기준 12곳: 양천구 8 + 강서구 등촌동 4, `#yangcheon`) · **잠원동**(서초구 잠원동 기준 강남·서초 학교군 27곳, `#jamwon`)
 - 탭마다 ① 기본 정보·진학 실적 ② 분위기·입시 성향 ③ 입학 일정·방법
 - 탭 추가: `curated.json` 의 `regions` 에 항목 하나(id·label·gus·문구·schools)를 넣고 push → 수집 스크립트와 페이지가 자동으로 따라감
 
