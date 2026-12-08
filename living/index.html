@@ -53,6 +53,7 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 @media(min-width:860px){.list{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;position:relative}
 .card.sel{outline:2px solid var(--acc)}
+#list{padding:3px;margin-inline:-3px}
 .card.inplan{background:#fffaf2}
 .picking-mode .card{box-shadow:0 0 0 2px rgba(200,135,58,.35)}
 .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding-right:70px}
@@ -162,6 +163,57 @@ details.method{background:var(--soft);border:0;border-left:3px solid var(--acc2)
 .cmp thead th{border-bottom:2px solid var(--ink)}
 </style>
 <!-- /theme:navy -->
+<style id="fitbox-css">
+/* 긴 목록·카드를 상자 안 스크롤로 (FitBox) */
+.fitw{position:relative}
+.fiton{overflow-y:auto!important}
+.fitf{position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;display:none;background:linear-gradient(transparent,var(--fitbg,#fff))}
+.fitm{margin:6px 2px 0;font-size:12.5px;opacity:.7;text-align:right}
+.fitm[hidden]{display:none}
+</style>
+<script id="fitbox-js">
+/* FitBox.fit(상자, {items:'항목 선택자', n:10 | rows:3 | screen:true, cap:true, unit:'개'})
+   n: 앞에서 n개까지만 보이기 / rows: n줄까지만 / screen: 화면 높이까지만 / cap: n·rows로 정한 높이가 화면보다 크면 화면 높이로. 넘칠 때만 상자 안 스크롤. */
+window.FitBox=(()=>{const L=new Set();
+ const bgOf=e=>{for(;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&!/rgba\(.*,\s*0\)$|transparent/.test(c))return c}return getComputedStyle(document.body).backgroundColor||'#fff'};
+ const vis=x=>x.getClientRects().length>0;
+ function wrap(sc){if(sc.parentElement&&sc.parentElement.classList.contains('fitw'))return;
+  const w=document.createElement('div');w.className='fitw';sc.before(w);w.append(sc);
+  const f=document.createElement('div');f.className='fitf';w.append(f);
+  const m=document.createElement('p');m.className='fitm';m.hidden=true;w.after(m);
+  sc.addEventListener('scroll',()=>upd(sc),{passive:true})}
+ function fit(sc,o){if(!sc)return;o=o||sc._fit;sc._fit=o;L.add(sc);wrap(sc);
+  const its=[...sc.querySelectorAll(o.items)].filter(vis);
+  if(!vis(sc)){upd(sc);return}
+  const st=getComputedStyle(sc),base=sc.getBoundingClientRect().top+sc.clientTop-sc.scrollTop;
+  const rel=x=>x.getBoundingClientRect().top-base;
+  let h=0;
+  if(o.n&&its.length>o.n)h=rel(its[o.n]);
+  if(o.rows){const tops=[...new Set(its.map(x=>Math.round(rel(x))))].sort((a,b)=>a-b);
+   if(tops.length>o.rows)h=tops[o.rows]-(parseFloat(st.rowGap)||0)/2}
+  if(o.screen||o.cap){const nav=o.nav?(document.querySelector(o.nav)?.offsetHeight||0):0;
+   const lim=Math.max(320,innerHeight-nav-(o.reserve??60));
+   if(o.screen&&sc.scrollHeight>lim+12)h=lim;else if(o.cap&&h>lim)h=lim}
+  if(h>0){sc.style.maxHeight=Math.round(h)+'px';sc.classList.add('fiton')}
+  else{sc.style.maxHeight='';sc.classList.remove('fiton')}
+  sc.parentElement.style.setProperty('--fitbg',bgOf(sc.parentElement));
+  upd(sc)}
+ function upd(sc){const w=sc.parentElement,m=w&&w.nextElementSibling;if(!m||!m.classList.contains('fitm'))return;
+  const on=sc.classList.contains('fiton')&&vis(sc),o=sc._fit||{},u=o.unit||'개';
+  w.querySelector('.fitf').style.display=on&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-4?'block':'none';
+  if(!on){m.hidden=true;return}
+  const r=sc.getBoundingClientRect(),b=r.top+sc.clientTop+sc.clientHeight;
+  const its=[...sc.querySelectorAll(o.items)].filter(vis),k=its.filter(x=>x.getBoundingClientRect().top>=b-4).length;
+  m.hidden=false;m.textContent=k?`아래로 ${k}${u} 더 있어요 · 상자 안에서 스크롤`:`전체 ${its.length}${u}`}
+ function reveal(el){const sc=el&&el.closest('.fiton');if(!sc)return;
+  const r=el.getBoundingClientRect(),s=sc.getBoundingClientRect();
+  if(r.top<s.top||r.bottom>s.bottom)sc.scrollTo({top:sc.scrollTop+r.top-s.top-Math.max(0,(sc.clientHeight-r.height)/2),behavior:'smooth'})}
+ const all=()=>L.forEach(sc=>sc.isConnected?fit(sc):L.delete(sc));
+ let t,lw=innerWidth,lh=innerHeight;
+ addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<100)return;lw=innerWidth;lh=innerHeight;clearTimeout(t);t=setTimeout(all,150)});
+ addEventListener('load',all);if(document.fonts)document.fonts.ready.then(all);
+ return{fit,reveal,all}})();
+</script>
 </head>
 <body>
 <nav class="areas" id="areas" data-label="생활정보" aria-label="동네"></nav>
@@ -246,7 +298,7 @@ function buildMap(){
   ALL.forEach(s=>{
     const m = L.circleMarker([s.lat,s.lng],{radius:7,color:'#fff',weight:1.5,fillColor:COLORS[s._k],fillOpacity:.9});
     m.bindPopup(()=>`<b>${catIcon(s._k)} ${s.name}</b><br>${s.cat} · ${s.dist_m}m<br>${s.cnt?'★ '+s.rating+' ('+s.cnt+')':'리뷰 없음'} · ${s.hours}<br><button class="popbtn" onclick="togglePlan('${s._id.replace(/'/g,"\\'")}');map.closePopup()">${inPlan(s._id)?'갈 곳에서 빼기':'+ 갈 곳에 추가'}</button>`);
-    m.on('click',()=>{ if(PICK){ m.closePopup(); if(!inPlan(s._id)) togglePlan(s._id); } else { const el=document.getElementById('c'+s._i); if(el){ $$('.card').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); } } });
+    m.on('click',()=>{ if(PICK){ m.closePopup(); if(!inPlan(s._id)) togglePlan(s._id); } else { const el=document.getElementById('c'+s._i); if(el){ $$('.card').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); if(window.FitBox) FitBox.reveal(el); } } });
     MK[s._id]=m; });
   legendDiv.innerHTML = Object.keys(SETS).map(k=>`<span style="color:${COLORS[k]}">●</span> ${catName(k)}`).join('<br>') + '<br><span style="color:#a8701a">●</span> 집';
 }
@@ -297,6 +349,7 @@ function renderList(){
     if(HAS_MAP){ map.setView([s.lat,s.lng],16); MK[s._id].openPopup(); $('#map').scrollIntoView({behavior:'smooth',block:'center'}); } });
   $$('[data-add]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); togglePlan(b.dataset.add); });
   $$('[data-star]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); toggleStar(b.dataset.star); });
+  if(window.FitBox) FitBox.fit($('#list'),{items:'.card',rows:3,cap:true,unit:'곳'});
 }
 // ---------- 선택 모드 ----------
 function setPick(on){ PICK=on; $('#pickbar').classList.toggle('hidden',!on); $('#pPick').classList.toggle('picking',on); $('#pPick').textContent = on?'선택 중…':'+ 갈 곳 추가'; document.body.classList.toggle('picking-mode',on);
