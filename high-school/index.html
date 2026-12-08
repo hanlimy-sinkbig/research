@@ -83,6 +83,8 @@ window.FitBox=(()=>{const L=new Set();
  addEventListener('load',all);if(document.fonts)document.fonts.ready.then(all);
  return{fit,reveal,all}})();
 </script>
+<link rel="stylesheet" href="../shared/top.css?v=20261208a">
+<script src="../shared/top.js?v=20261208a" defer></script>
 </head>
 <body>
 
@@ -110,10 +112,8 @@ window.FitBox=(()=>{const L=new Set();
 </style>
 <div class="tabs" role="tablist" aria-label="지역" id="tabs"></div>
 <header class="band hero"><div class="wrap">
-  <p class="note">2026년 12월 7일 수정 · 학교알리미 기반 공개 자료와 언론 보도 종합</p>
   <h1 id="h1"></h1>
-  <p class="lede" id="lede"></p>
-  <div class="kpis" id="kpis"></div>
+  <p class="note">2026년 12월 7일 수정 · 학교알리미 기반 공개 자료와 언론 보도 종합</p>
 </div>
 
 <style>
@@ -145,6 +145,10 @@ dialog .acts button.go{background:var(--acc);border-color:var(--acc);color:var(-
   <div class="acts"><button type="button" id="tokdel">저장된 토큰 지우기</button><button type="button" id="tokno">취소</button><button type="button" class="go" id="tokgo">실행</button></div>
 </dialog>
 <nav class="nav" aria-label="섹션" id="secnav"><a href="#basic"><b>01</b>기본 정보·진학 실적</a><a href="#climate"><b>02</b>분위기·입시 성향</a><a href="#admission"><b>03</b>입학 일정·방법</a><a href="#sources">출처</a></nav>
+<div class="band intro"><div class="wrap">
+  <p class="lede" id="lede"></p>
+  <div class="kpis" id="kpis"></div>
+</div></div>
 
 <style>
 .sec>.wrap{border-top:2px solid var(--ink);padding-top:14px}

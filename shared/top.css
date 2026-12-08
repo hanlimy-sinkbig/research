@@ -1,0 +1,63 @@
+/* 리서치 공통 상단 (2026-12) — 데일리 리포트(reports 저장소)의 어두운 화면과 같은 색·제목·탭
+   portfolio-dashboard · high-school · living · trip-advisor 가 <head> 맨 끝에서 불러옵니다.
+   맨 위 리서치 탭(루트 index.html)은 건드리지 않고, 그 아래 순서를 맞춥니다:
+     중간탭(.areas / #tabs) → 제목·메타 → 갱신 줄(.upd)·버튼 → 섹션 탭(.secnav / nav.nav) → 본문
+   페이지마다 자기 CSS 가 뒤에 올 수 있어 모든 규칙을 html 로 시작해 우선순위를 올렸습니다. */
+
+/* 색: 어두운 화면 고정. 페이지마다 변수 이름이 달라 같은 값을 여러 이름으로 둡니다. */
+html:root{color-scheme:dark;
+ --bg:#121211;--card:#1a1a19;--surface:#1a1a19;--panel:#1a1a19;--soft:#222221;--line:#2e2e2b;
+ --ink:#f0efec;--text:#f0efec;--sub:#c3c2b7;--text2:#c3c2b7;--mute:#c3c2b7;--muted:#8d8c84;
+ --acc:#3987e5;--acc2:#c98500;--gold:#c98500;--on-acc:#fff;--warn:#e66767;--bad:#e66767;
+ --top-track:#222221;--top-px:max(5vw,16px)}
+
+/* 1. 중간탭 (동네·지역·여행) — 리포트 안의 알약 버튼 */
+html body .areas,html body #tabs.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:1180px;margin:0 auto;
+ padding:20px var(--top-px) 0;background:none;border:0;overflow:visible}
+html body .areas::before,html body #tabs.tabs::before{content:none}
+html body .areas button,html body #tabs.tabs button{flex:none;font:inherit;font-size:13px;font-weight:400;line-height:1.55;min-height:0;
+ padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub);box-shadow:none;cursor:pointer}
+html body .areas button:hover,html body #tabs.tabs button:hover{color:var(--ink)}
+html body .areas button.on,html body #tabs.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:400;box-shadow:none}
+
+/* 2. 제목·메타 — 제목 24px, 그 아래 13px 한 줄 */
+html body>header:not(.hero):not(.top){max-width:1180px;margin:0 auto;padding:12px var(--top-px) 0}
+html body .hero{padding-top:12px;padding-bottom:0}
+html body .hero .wrap{border-bottom:0;padding-bottom:0}
+html body>header h1,html body .hero h1{font-size:24px;font-weight:700;letter-spacing:-.3px;line-height:1.3;max-width:none;margin:0 0 4px}
+html body>header .meta,html body .hero .note,html body header.top .sub{margin:0;font-size:13px;line-height:1.55;letter-spacing:0;color:var(--sub)}
+html body header.top .sub{margin-bottom:8px}
+
+/* 3. 갱신 줄·버튼 — 상자 없는 한 줄, 알약 버튼 */
+html body .upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:none;border:0;border-radius:0;padding:0;
+ margin:12px auto 0;font-size:13px;color:var(--sub)}
+html body .upd b{color:var(--ink);font-weight:600}
+html body .upd button,html body .upd button.btn,html body .loader .btn{font:inherit;font-size:13px;font-weight:600;line-height:1.55;min-height:0;padding:8px 14px;
+ border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+html body .upd button{margin-left:auto}
+html body .upd button:hover,html body .loader .btn:hover{border-color:var(--acc)}
+html body .loader .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+html body .loader .btn.ghost{color:var(--sub)}
+
+/* 4. 섹션 탭 — 리포트의 세그먼트 탭(회색 트랙 위에서 켜진 탭만 떠오름) */
+html body .secnav,html body nav.nav{position:sticky;top:8px;z-index:1100;display:flex;align-items:stretch;gap:2px;
+ width:calc(100% - 2*var(--top-px));max-width:calc(1180px - 2*var(--top-px));margin:12px auto 6px;padding:4px;border:0;border-radius:12px;
+ background:var(--top-track);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 8px var(--bg);overflow-x:auto;scrollbar-width:none}
+html body main>.secnav{width:auto;max-width:none;margin:12px 0 6px}
+html body .secnav::-webkit-scrollbar,html body nav.nav::-webkit-scrollbar{display:none}
+html body .secnav a,html body .secnav button,html body nav.nav a{flex:none;display:flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;
+ font:inherit;font-size:13.5px;font-weight:400;line-height:1.25;min-height:0;padding:7px 13px;border:0;border-radius:9px;background:none;
+ color:var(--sub);box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .18s,background-color .18s,box-shadow .18s}
+html body .secnav a:hover,html body .secnav button:hover,html body nav.nav a:hover{color:var(--ink);background:none}
+html body .secnav a:focus-visible,html body .secnav button:focus-visible,html body nav.nav a:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+html body .secnav a b,html body nav.nav a b{margin:0;font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+html body .secnav button .n{font-size:11px;font-weight:600;color:var(--muted)}
+html body .secnav a.on,html body .secnav button.on,html body nav.nav a.on{color:var(--ink);font-weight:650;background:var(--card);
+ box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
+html body .secnav a.on b,html body nav.nav a.on b,html body .secnav button.on .n{color:var(--acc)}
+@media print{html body .secnav,html body nav.nav{display:none}}
+
+/* 고교 진학: 요약 문장·핵심 숫자는 섹션 탭 아래 본문 첫머리 */
+html body .intro{padding-top:14px;padding-bottom:0}
+html body .intro .lede{margin-top:0;font-size:15px}
+html body .intro .kpis{margin-top:18px}
