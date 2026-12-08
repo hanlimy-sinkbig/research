@@ -5,6 +5,8 @@
 (apps_script.gs 참고) 그 시트의 「일정표」 탭을 받아:
 
   1. 시간표(구분·지역 행 + 시간 행)를 날짜 × 시간 칸으로 읽고, 칸 색을 초록(g)·노랑(y)·주황(o)으로 바꿈
+       - 칸 안에서 줄을 바꾸면(Alt+Enter) 첫 줄 = 페이지에 보이는 요약(sum), 둘째 줄부터 = 눌러서 펼치는 상세(det)
+       - 줄바꿈이 없는 칸은 전체 글을 한 줄로 줄여 보여 주고, 누르면 전체가 보임
   2. 예약번호·접수번호·항공권번호 같은 코드를 지움 (공개 페이지)
   3. 칸마다 지도에 이을 장소를 정함
        - 글이 지난번과 같으면 지난번 연결을 그대로 씀
@@ -78,7 +80,7 @@ def color_class(hexcol: str) -> str | None:
 
 # ---------- 시트 읽기 ----------
 def parse_timetable(values: list[list[str]], bg: list[list[str]]):
-    """반환: [{label, title, rows:[{h,text,c,opt}]}...] (날짜 열 순서)"""
+    """반환: [{label, title, rows:[{h,text,c,opt,(sum,det)}]}...] (날짜 열 순서)"""
     cell = lambda r, c: (values[r][c] if r < len(values) and c < len(values[r]) else "").strip()
     color = lambda r, c: (bg[r][c] if r < len(bg) and c < len(bg[r]) else "")
     hr = next((i for i, row in enumerate(values) if row and row[0].strip() == "구분"), None)
@@ -102,8 +104,13 @@ def parse_timetable(values: list[list[str]], bg: list[list[str]]):
         for d, c in zip(days, cols):
             raw = cell(r, c)
             if raw:
-                text = sanitize(raw)
-                d["rows"].append({"h": h, "text": text, "c": color_class(color(r, c)), "opt": raw.startswith("(선택)")})
+                lines = [x for x in (sanitize(ln) for ln in raw.splitlines()) if x]
+                if not lines:
+                    continue
+                row = {"h": h, "text": " ".join(lines), "c": color_class(color(r, c)), "opt": raw.startswith("(선택)")}
+                if len(lines) > 1:      # 첫 줄 = 요약, 나머지 = 상세
+                    row["sum"], row["det"] = lines[0], "\n".join(lines[1:])
+                d["rows"].append(row)
         r += 1
     return days
 
@@ -185,6 +192,8 @@ def sync_trip(folder: Path, data: dict) -> dict:
                 row["c"] = r["c"]
             if r["opt"]:
                 row["opt"] = True
+            if r.get("sum"):
+                row["sum"], row["det"] = r["sum"], r["det"]
             rows.append(row)
         key = old["key"] if old else f"d{i + 1}"
         color = old["color"] if old else ["#2b8a3e", "#e67700", "#1971c2", "#862e9c", "#c2255c", "#0c8599", "#5f3dc4"][i % 7]

@@ -30,21 +30,26 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 .areas button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 18px;font-size:1.05rem;font-weight:700;cursor:pointer;color:var(--sub);font-family:inherit}
 .areas button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* 일정표 */
-.ttwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-table.tt{border-collapse:collapse;width:100%;min-width:760px;font-size:.82rem}
-.tt th,.tt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
-.tt tr>*:last-child{border-right:0}
-.tt thead th{background:var(--soft);position:sticky;top:0;cursor:pointer;font-size:.86rem}
-.tt thead th .dt{display:flex;align-items:center;gap:6px}
-.tt thead th.on{background:var(--ink);color:#fff}
-.tt thead th .ti{font-weight:400;font-size:.78rem;color:var(--sub)}
-.tt thead th.on .ti{color:#ddd}
-.tt td.h{width:42px;color:var(--sub);font-weight:700;text-align:center;background:var(--soft);font-variant-numeric:tabular-nums}
-.tt td.cell{width:24%}
-.tt td.c-g{background:var(--g)}.tt td.c-y{background:var(--y)}.tt td.c-o{background:var(--o)}
-.tt td.click{cursor:pointer}.tt td.click:hover{outline:2px solid var(--acc);outline-offset:-2px}
-.tt td.dim{opacity:.45}
-.tt td.opt{font-style:italic;color:var(--sub)}
+.ttwrap{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#ttdays{margin:4px 0 8px}
+.tl>:last-child{border-bottom:0}
+.tl .dh{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line);font-weight:700;font-size:.9rem}
+.tl .dh.click{cursor:pointer}
+.tl .dh .ti{font-weight:400;font-size:.82rem;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .row{display:flex;align-items:center;gap:10px;width:100%;margin:0;box-sizing:border-box;min-height:42px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;line-height:1.45;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl .row.c-g{background:var(--g)}.tl .row.c-y{background:var(--y)}.tl .row.c-o{background:var(--o)}
+.tl .row:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.tl .row .tm{flex:none;width:54px;color:var(--sub);font-weight:700;font-size:.84rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl .row .su{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .row.open{align-items:flex-start}
+.tl .row.open .su{white-space:normal;overflow:visible}
+.tl .row.opt .su{font-style:italic;color:var(--sub)}
+.tl .row .chev{flex:none;color:var(--sub);font-size:.8rem;transition:transform .15s}
+.tl .row.open .chev{transform:rotate(180deg)}
+.tl .row.plain{cursor:default}.tl .row.plain .chev{visibility:hidden}
+.tl .dt2{padding:8px 12px 12px 76px;border-bottom:1px solid var(--line);background:var(--soft);font-size:.86rem;line-height:1.6;color:var(--sub)}
+.tl .dt2 p{margin:0 0 6px}
+.tlegend .btn{margin-left:auto}
 .tlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);margin:6px 2px}
 .tlegend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
 /* 동선 비교 */
@@ -213,10 +218,6 @@ details.method{background:var(--soft);border:0;border-left:3px solid var(--acc2)
 .upd b{color:var(--ink)}
 /* 여행 계획 일정표 */
 .ttwrap{background:var(--card)}
-.tt thead th{background:var(--soft)}
-.tt thead th.on{background:var(--ink);color:var(--bg)}
-.tt thead th.on .ti{color:color-mix(in srgb,var(--bg) 75%,transparent)}
-.tt td.h{background:var(--soft);white-space:nowrap;overflow-wrap:normal}
 .cmp thead th{border-bottom:2px solid var(--ink)}
 </style>
 <!-- /theme:navy -->
@@ -307,8 +308,9 @@ window.FitBox=(()=>{const L=new Set();
 </dialog>
 <main id="app">
 <!-- 1. 일정표 -->
-<h2 id="s-plan">🗓️ 일정표 <span class="sm">날짜 머리글을 누르면 아래 동선이 그날로 바뀌고, 칸을 누르면 지도가 그곳으로 이동해요</span></h2>
-<div class="ttwrap"><table class="tt" id="tt"></table></div>
+<h2 id="s-plan">🗓️ 일정표 <span class="sm">날짜를 누르면 그날 일정만 보이고(아래 동선도 그날로), 줄을 누르면 상세가 펼쳐져요</span></h2>
+<div class="ranges" id="ttdays" role="group" aria-label="날짜"></div>
+<div class="ttwrap"><div class="tl" id="tt"></div></div>
 <div class="tlegend" id="tlegend"></div>
 
 <!-- 2. 동선 선택 · 동선 요약 -->
@@ -493,22 +495,39 @@ function onPlaceClick(id,fromMap){
 }
 
 // ---------- 1. 일정표 ----------
+const OPEN=new Set();   // 펼친 줄 ("날짜번호-줄번호")
+function rowParts(r){ // 시트 칸 첫 줄 = 요약(r.sum), 줄바꿈 뒤 = 상세(r.det). 줄바꿈이 없으면 전체 글을 한 줄로 줄여 보여 주고 누르면 다 보임
+  let su=r.sum||r.text, tm=r.h+'시';
+  const m=su.match(/^(\d{1,2}:\d{2}경?)(?!\s*[~∼-]\s*\d)\s*/);
+  if(m && su.length>m[0].length){ tm=m[1]; su=su.slice(m[0].length).replace(/^[:：·,]\s*/,''); }
+  return {tm, su, det:r.sum?(r.det||''):''};
+}
 function renderTT(){
-  const hours=[...new Set(DAYS.flatMap(d=>d.rows.map(r=>r.h)))].sort((a,b)=>a-b);
-  const lo=Math.min(...hours), hi=Math.max(...hours);
-  let h=`<thead><tr><th style="width:42px"></th>${DAYS.map((d,i)=>`<th data-day="${i}" class="${DAY===i?'on':''}"><div class="dt"><span class="dot" style="background:${d.color}"></span>${d.label}</div><div class="ti">${esc(d.title)}</div></th>`).join('')}</tr></thead><tbody>`;
-  for(let hr=lo;hr<=hi;hr++){
-    h+=`<tr><td class="h">${hr}</td>`+DAYS.map((d,di)=>{ const r=d.rows.find(x=>x.h===hr); if(!r) return `<td class="cell ${DAY>=0&&DAY!==di?'dim':''}"></td>`;
-      const ids=(r.ids||[]).filter(id=>BY[id]&&!BY[id].offmap);
-      return `<td class="cell ${r.c?'c-'+r.c:''} ${ids.length?'click':''} ${r.opt?'opt':''} ${DAY>=0&&DAY!==di?'dim':''}" data-d="${di}" data-ids="${ids.join(',')}">${esc(r.text)}</td>`; }).join('')+'</tr>';
-  }
-  $('#tt').innerHTML=h+'</tbody>';
-  $$('#tt thead th[data-day]').forEach(th=>th.onclick=()=>{ const i=+th.dataset.day; DAY = DAY===i ? -1 : i; store.set(K('day'),DAY); renderAll(); fitRoutes(); });
-  $$('#tt td.click').forEach(td=>td.onclick=()=>{ const ids=td.dataset.ids.split(','); if(DAY!==+td.dataset.d){ DAY=+td.dataset.d; store.set(K('day'),DAY); renderAll(); }
+  $('#ttdays').innerHTML=`<button type="button" data-d="-1" class="${DAY<0?'on':''}">전체</button>`+DAYS.map((d,i)=>`<button type="button" data-d="${i}" class="${DAY===i?'on':''}">${esc(d.label)}</button>`).join('');
+  $$('#ttdays button').forEach(b=>b.onclick=()=>{ DAY=+b.dataset.d; store.set(K('day'),DAY); renderAll(); fitRoutes(); });
+  let h='';
+  (DAY<0?DAYS.map((d,i)=>i):[DAY]).forEach(di=>{ const d=DAYS[di];
+    h+=`<div class="dh ${DAY<0?'click':''}" data-day="${di}"><span class="dot" style="background:${d.color}"></span>${esc(d.label)}<span class="ti">${esc(d.title)}</span></div>`;
+    d.rows.forEach((r,ri)=>{ const k=di+'-'+ri, op=OPEN.has(k), p=rowParts(r), ids=(r.ids||[]).filter(id=>BY[id]&&!BY[id].offmap);
+      h+=`<button type="button" class="row ${r.c?'c-'+r.c:''} ${r.opt?'opt':''} ${op?'open':''}" data-k="${k}" aria-expanded="${op}"><span class="tm">${esc(p.tm)}</span><span class="su">${esc(p.su)}</span><span class="chev" aria-hidden="true">▾</span></button>`;
+      if(p.det||ids.length) h+=`<div class="dt2" ${op?'':'hidden'}>${p.det.split('\n').filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}${ids.length?`<button type="button" class="btn sm2 go" data-d="${di}" data-ids="${ids.join(',')}">📍 지도에서 보기</button>`:''}</div>`; });
+  });
+  $('#tt').innerHTML=h;
+  const hasDet=b=>b.nextElementSibling&&b.nextElementSibling.classList.contains('dt2');
+  $$('#tt .row').forEach(b=>{ const su=b.querySelector('.su');
+    if(!hasDet(b) && su.clientWidth>0 && su.scrollWidth<=su.clientWidth && !b.classList.contains('open')) b.classList.add('plain');   // 펼칠 것이 없는 줄
+    b.onclick=()=>{ if(b.classList.contains('plain')) return; const op=!b.classList.contains('open'); b.classList.toggle('open',op); b.setAttribute('aria-expanded',op);
+      if(hasDet(b)) b.nextElementSibling.hidden=!op; OPEN[op?'add':'delete'](b.dataset.k); setAllBtn(); }; });
+  $$('#tt .dh.click').forEach(e=>e.onclick=()=>{ DAY=+e.dataset.day; store.set(K('day'),DAY); renderAll(); fitRoutes(); $('#s-plan').scrollIntoView({behavior:'smooth',block:'start'}); });
+  $$('#tt .go').forEach(g=>g.onclick=()=>{ const ids=g.dataset.ids.split(','); if(DAY!==+g.dataset.d){ DAY=+g.dataset.d; store.set(K('day'),DAY); renderAll(); }
     if(ids.length===1) focusPlace(ids[0]); else M&&M.fit(ids.map(id=>BY[id]));
     $('#map').scrollIntoView({behavior:'smooth',block:'center'}); });
-  $('#tlegend').innerHTML=Object.entries(S.legend).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')+'<span>· 예약번호·결제정보 등은 공개 페이지라 넣지 않았어요 (시트에서 확인)</span>';
+  $('#tlegend').innerHTML=Object.entries(S.legend).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')+'<span>· 예약번호·결제정보 등은 공개 페이지라 넣지 않았어요 (시트에서 확인)</span><button type="button" class="btn sm2" id="ttall"></button>';
+  $('#ttall').onclick=()=>{ const rows=$$('#tt .row:not(.plain)'), open=!rows.some(b=>b.classList.contains('open'));
+    rows.forEach(b=>{ if(b.classList.contains('open')!==open) b.click(); }); };
+  setAllBtn();
 }
+function setAllBtn(){ const b=$('#ttall'); if(b) b.textContent=$$('#tt .row.open').length?'상세 모두 접기':'상세 모두 펼치기'; }
 
 // ---------- 2. 동선 선택 · 동선 요약 ----------
 function renderDays(){
@@ -693,7 +712,7 @@ $('#gkeySave').onclick=()=>{ store.set('trip-advisor-gkey',$('#gkey').value.trim
 $('#gkeyDel').onclick=()=>{ store.set('trip-advisor-gkey',''); location.reload(); };
 function loadTrip(key){
   if(!TRIPS[key]) key=store.get('trip-advisor-last',Object.keys(TRIPS)[0]); if(!TRIPS[key]) key=Object.keys(TRIPS)[0];
-  T=key; S=TRIPS[key].schedule; P=TRIPS[key].places; DAYS=S.days; store.set('trip-advisor-last',key);
+  T=key; OPEN.clear(); S=TRIPS[key].schedule; P=TRIPS[key].places; DAYS=S.days; store.set('trip-advisor-last',key);
   $$('#trips button').forEach(b=>b.classList.toggle('on',b.dataset.t===key));
   document.title=`여행 계획 · ${S.trip.title}`;
   $('#tmeta').textContent=`${S.trip.title} · ${S.trip.dates} · ${S.trip.people} · 장소 ${P.places.length}곳 · 갱신 ${P.updated}`;
