@@ -10,7 +10,8 @@
   2. 예약번호·접수번호·항공권번호 같은 코드를 지움 (공개 페이지)
   3. 칸마다 지도에 이을 장소를 정함
        - 글이 지난번과 같으면 지난번 연결을 그대로 씀
-       - 바뀌었거나 새 칸이면 places.json 의 kw(장소 이름 키워드)가 나오는 순서대로 연결
+       - 글만 다듬어서 나오는 장소(kw)가 그대로면 지난번 연결을 그대로 씀
+       - 장소가 바뀌었거나 새 칸이면 places.json 의 kw(장소 이름 키워드)가 나오는 순서대로 연결
        - '(선택)'으로 시작하면 선택 일정(기본 동선에서 빠짐)
   4. 일정표 아래 '고려할 맛집' 목록으로 장소의 끼니 구분·평점·메모·예약완료를 갱신
        - 장소 목록에 없는 새 가게는 sync.json 의 unmatched 로 알려 줌 (좌표를 넣어 places.json 에 추가해야 지도에 나옴)
@@ -178,9 +179,15 @@ def sync_trip(folder: Path, data: dict) -> dict:
     for i, d in enumerate(days):
         old = old_days[i] if i < len(old_days) else None
         oldrows = {(r["h"], r["text"]): r for r in (old["rows"] if old else [])}
+        oldhour = {r["h"]: r for r in (old["rows"] if old else [])}
         rows = []
         for r in d["rows"]:
             prev = oldrows.get((r["h"], r["text"]))
+            if prev is None:    # 글만 다듬은 칸(요약·상세로 나눔 등): 같은 시간 칸에 나오는 장소가 그대로면 지난번 연결 유지
+                same = oldhour.get(r["h"])
+                if same is not None and set(match_places(same["text"], places)) == set(match_places(r["text"], places)):
+                    prev = same
+                    changed += 1
             if prev is not None:
                 ids = prev.get("ids", [])
             else:
