@@ -11,14 +11,18 @@ html:root{color-scheme:dark;
  --acc:#3987e5;--acc2:#c98500;--gold:#c98500;--on-acc:#fff;--warn:#e66767;--bad:#e66767;
  --top-track:#222221;--top-px:max(5vw,16px)}
 
-/* 1. 중간탭 (동네·지역·여행) — 리포트 안의 알약 버튼 */
-html body .areas,html body #tabs.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:1180px;margin:0 auto;
- padding:20px var(--top-px) 0;background:none;border:0;overflow:visible}
+/* 1. 중간탭 (동네·지역·여행) — 꽉 찬 세그먼트: 섹션 탭과 같은 회색 트랙을 화면 폭만큼, 칸은 같은 너비 */
+html body .areas,html body #tabs.tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;box-sizing:border-box;
+ width:calc(100% - 2*var(--top-px));max-width:calc(1180px - 2*var(--top-px));margin:20px auto 0;padding:4px;
+ border:0;border-radius:12px;background:var(--top-track);overflow:visible}
 html body .areas::before,html body #tabs.tabs::before{content:none}
-html body .areas button,html body #tabs.tabs button{flex:none;font:inherit;font-size:13px;font-weight:400;line-height:1.55;min-height:0;
- padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub);box-shadow:none;cursor:pointer}
+html body .areas button,html body #tabs.tabs button{flex:1 1 0;min-width:0;font:inherit;font-size:14.5px;font-weight:400;line-height:1.25;min-height:40px;
+ padding:0 12px;border:0;border-radius:9px;background:none;color:var(--sub);box-shadow:none;cursor:pointer;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent;transition:color .18s,background-color .18s,box-shadow .18s}
 html body .areas button:hover,html body #tabs.tabs button:hover{color:var(--ink)}
-html body .areas button.on,html body #tabs.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:400;box-shadow:none}
+html body .areas button:focus-visible,html body #tabs.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+html body .areas button.on,html body #tabs.tabs button[aria-selected=true]{background:var(--card);border:0;color:var(--ink);font-weight:650;
+ box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
 
 /* 2. 제목·메타 — 제목 24px, 그 아래 13px 한 줄 */
 html body>header:not(.hero):not(.top){max-width:1180px;margin:0 auto;padding:12px var(--top-px) 0}
@@ -63,5 +67,13 @@ html body .intro .lede{margin-top:0;font-size:15px}
 html body .intro .kpis{margin-top:18px}
 
 /* 고교 진학은 본문 폭이 여백을 뺀 1180px 이라(다른 페이지는 여백 포함 1180px) 중간탭·섹션 탭도 그 폭에 맞춤 */
-html body #tabs.tabs{max-width:calc(1180px + 2*var(--top-px))}
+html body #tabs.tabs{max-width:1180px}
 html body nav.nav{max-width:1180px}
+
+/* 포트폴리오: 기간 버튼 묶음(.ranges)도 같은 꽉 찬 세그먼트 */
+html body .ranges{display:flex;flex-wrap:nowrap;gap:2px;padding:4px;border-radius:12px;background:var(--top-track)}
+html body .filters .ranges{flex:1 1 300px}
+html body .ranges button{flex:1 1 0;min-width:0;font:inherit;font-size:13.5px;font-weight:400;line-height:1.25;min-height:34px;padding:0 6px;
+ border:0;border-radius:9px;background:none;color:var(--sub);white-space:nowrap;cursor:pointer;transition:color .18s,background-color .18s,box-shadow .18s}
+html body .ranges button:hover{color:var(--ink)}
+html body .ranges button.on{background:var(--card);border:0;color:var(--ink);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
