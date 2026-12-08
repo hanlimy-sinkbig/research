@@ -920,6 +920,7 @@
     const noReason = S.rows.filter(r => (r.side === "BUY" || r.side === "SELL") && !hasReason(r)).length;
     if (noReason) add("todo", `매매사유 빈칸 ${nf(noReason)}건`, "매수·매도 이유를 한 줄이라도 남겨 두면 손절·목표가 판단과 복기에 큰 도움이 됩니다.");
     $("#advice").innerHTML = A.join("") || '<li class="info"><b>특이사항 없음</b>현재 규칙에 걸리는 항목이 없습니다.</li>';
+    if (window.FitBox) FitBox.fit($("#advice"), { items: "li", n: 10, cap: true, unit: "개" });
   }
 
   /* ───────── 전체 그리기 ───────── */

@@ -32,6 +32,57 @@ a{color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1px}html{
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="fitbox-css">
+/* 긴 목록·카드를 상자 안 스크롤로 (FitBox) */
+.fitw{position:relative}
+.fiton{overflow-y:auto!important}
+.fitf{position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;display:none;background:linear-gradient(transparent,var(--fitbg,#fff))}
+.fitm{margin:6px 2px 0;font-size:12.5px;opacity:.7;text-align:right}
+.fitm[hidden]{display:none}
+</style>
+<script id="fitbox-js">
+/* FitBox.fit(상자, {items:'항목 선택자', n:10 | rows:3 | screen:true, cap:true, unit:'개'})
+   n: 앞에서 n개까지만 보이기 / rows: n줄까지만 / screen: 화면 높이까지만 / cap: n·rows로 정한 높이가 화면보다 크면 화면 높이로. 넘칠 때만 상자 안 스크롤. */
+window.FitBox=(()=>{const L=new Set();
+ const bgOf=e=>{for(;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&!/rgba\(.*,\s*0\)$|transparent/.test(c))return c}return getComputedStyle(document.body).backgroundColor||'#fff'};
+ const vis=x=>x.getClientRects().length>0;
+ function wrap(sc){if(sc.parentElement&&sc.parentElement.classList.contains('fitw'))return;
+  const w=document.createElement('div');w.className='fitw';sc.before(w);w.append(sc);
+  const f=document.createElement('div');f.className='fitf';w.append(f);
+  const m=document.createElement('p');m.className='fitm';m.hidden=true;w.after(m);
+  sc.addEventListener('scroll',()=>upd(sc),{passive:true})}
+ function fit(sc,o){if(!sc)return;o=o||sc._fit;sc._fit=o;L.add(sc);wrap(sc);
+  const its=[...sc.querySelectorAll(o.items)].filter(vis);
+  if(!vis(sc)){upd(sc);return}
+  const st=getComputedStyle(sc),base=sc.getBoundingClientRect().top+sc.clientTop-sc.scrollTop;
+  const rel=x=>x.getBoundingClientRect().top-base;
+  let h=0;
+  if(o.n&&its.length>o.n)h=rel(its[o.n]);
+  if(o.rows){const tops=[...new Set(its.map(x=>Math.round(rel(x))))].sort((a,b)=>a-b);
+   if(tops.length>o.rows)h=tops[o.rows]-(parseFloat(st.rowGap)||0)/2}
+  if(o.screen||o.cap){const nav=o.nav?(document.querySelector(o.nav)?.offsetHeight||0):0;
+   const lim=Math.max(320,innerHeight-nav-(o.reserve??60));
+   if(o.screen&&sc.scrollHeight>lim+12)h=lim;else if(o.cap&&h>lim)h=lim}
+  if(h>0){sc.style.maxHeight=Math.round(h)+'px';sc.classList.add('fiton')}
+  else{sc.style.maxHeight='';sc.classList.remove('fiton')}
+  sc.parentElement.style.setProperty('--fitbg',bgOf(sc.parentElement));
+  upd(sc)}
+ function upd(sc){const w=sc.parentElement,m=w&&w.nextElementSibling;if(!m||!m.classList.contains('fitm'))return;
+  const on=sc.classList.contains('fiton')&&vis(sc),o=sc._fit||{},u=o.unit||'개';
+  w.querySelector('.fitf').style.display=on&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-4?'block':'none';
+  if(!on){m.hidden=true;return}
+  const r=sc.getBoundingClientRect(),b=r.top+sc.clientTop+sc.clientHeight;
+  const its=[...sc.querySelectorAll(o.items)].filter(vis),k=its.filter(x=>x.getBoundingClientRect().top>=b-4).length;
+  m.hidden=false;m.textContent=k?`아래로 ${k}${u} 더 있어요 · 상자 안에서 스크롤`:`전체 ${its.length}${u}`}
+ function reveal(el){const sc=el&&el.closest('.fiton');if(!sc)return;
+  const r=el.getBoundingClientRect(),s=sc.getBoundingClientRect();
+  if(r.top<s.top||r.bottom>s.bottom)sc.scrollTo({top:sc.scrollTop+r.top-s.top-Math.max(0,(sc.clientHeight-r.height)/2),behavior:'smooth'})}
+ const all=()=>L.forEach(sc=>sc.isConnected?fit(sc):L.delete(sc));
+ let t,lw=innerWidth,lh=innerHeight;
+ addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<100)return;lw=innerWidth;lh=innerHeight;clearTimeout(t);t=setTimeout(all,150)});
+ addEventListener('load',all);if(document.fonts)document.fonts.ready.then(all);
+ return{fit,reveal,all}})();
+</script>
 </head>
 <body>
 
@@ -126,6 +177,11 @@ th{font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap;letter-
 tbody tr:hover{background:var(--panel)}
 td.n{text-align:right;white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;background:var(--panel);color:var(--mute);margin:2px 2px 0 0;white-space:nowrap}
+#tbl thead th{background:var(--bg)}
+.fiton>#tbl thead th{position:sticky;top:0;z-index:2}
+@media(min-width:601px){#tbl{min-width:1500px}#tbl td:first-child{white-space:nowrap}}
+@media(min-width:601px){.fiton>#tbl td:first-child,.fiton>#tbl th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:inset -1px 0 0 var(--line)}.fiton>#tbl thead th:first-child{z-index:3}.fiton>#tbl tbody tr:hover td:first-child{background:var(--panel)}}
+.cards.fiton,#snu.fiton{padding:2px;margin-inline:-2px}
 .warn{border-left:3px solid var(--gold);background:var(--panel);padding:12px 16px;margin-top:16px;font-size:14px}
 </style>
 <section class="band sec" id="basic"><div class="wrap">
@@ -335,14 +391,18 @@ function comp(){const sp=S.filter(s=>SPECIAL.test(s.type||''));
   const ks=Object.keys(d).sort((a,b)=>order(a)-order(b)),ys=[...new Set(ks.flatMap(k=>Object.keys(d[k])))].sort().reverse().slice(0,3);
   return `<article class="card"><h3 style="font-size:18px">${esc(s.n)}<small class="tag">${esc(s.type)}</small></h3><div class="scroll"><table class="ct"><thead><tr><th>학년도</th>${ks.map(k=>`<th style="text-align:right">${esc(k.replace('사회통합','사회통합전형').replace(/^일반/,'일반전형'))}</th>`).join('')}</tr></thead><tbody>${
    ys.map(y=>`<tr><td>${y}</td>${ks.map(k=>{const v=d[k][y];return v?`<td class="r"><span class="rt${v.r!=null&&v.r<1?' low':''}">${v.r!=null?v.r.toFixed(2):'–'}</span><small>${v.a.toLocaleString()} / ${v.q.toLocaleString()}명</small></td>`:'<td class="r">–</td>'}).join('')}</tr>`).join('')}</tbody></table></div></article>`}).join('')}
-function renderAll(){region();chart();table();cards();sched();comp()}
+function renderAll(){region();chart();table();cards();sched();comp();hsFit()}
+function hsFit(){if(!window.FitBox)return;const sc={screen:true,nav:'#secnav',unit:'곳'};
+ FitBox.fit($('snu'),{...sc,items:'.school'});FitBox.fit(document.querySelector('#tbl').parentElement,{...sc,items:'tbody tr',reserve:70});
+ FitBox.fit($('cards'),{...sc,items:'.card'});FitBox.fit($('comp'),{...sc,items:'.card'});FitBox.fit($('sched'),{...sc,items:'.card'});
+ FitBox.fit($('ckL'),{items:'li',n:10,cap:true,nav:'#secnav',unit:'개'})}
 function pick(id,push){RG=R.find(r=>r.id===id)||R[0];S=RG.schools;F='all';
  document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));
  if(push&&location.hash!=='#'+RG.id)history.replaceState(null,'','#'+RG.id);renderAll()}
 document.querySelectorAll('#secnav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'})}));
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(R.some(r=>r.id===id)&&id!==RG?.id)pick(id,false)});
-document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{F=b.dataset.f;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));table()}));
-$('sort').addEventListener('change',table);
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{F=b.dataset.f;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));table();hsFit()}));
+$('sort').addEventListener('change',()=>{table();hsFit()});
 
 async function getJSON(f){try{const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch{return null}}
 async function loadAPI(){const [d,st,cp]=await Promise.all([getJSON('schools.json'),getJSON('status.json'),getJSON('competition.json')]);
