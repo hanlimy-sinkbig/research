@@ -163,6 +163,20 @@ details.method{background:var(--soft);border:0;border-left:3px solid var(--acc2)
 .cmp thead th{border-bottom:2px solid var(--ink)}
 </style>
 <!-- /theme:navy -->
+<style id="secnav-css">
+/* 대분류 탭 (고교 진학과 같은 모양) */
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+.secnav{position:sticky;top:0;z-index:1100;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:2px;padding:4px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a,.secnav button{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;text-decoration:none;color:var(--sub);font:inherit;font-size:14.5px;font-weight:600;border:0;background:none;border-radius:999px;cursor:pointer;white-space:nowrap}
+.secnav a b{color:var(--acc2);font-weight:700;font-variant-numeric:tabular-nums}
+.secnav a:hover,.secnav button:hover,.secnav a:focus-visible,.secnav button:focus-visible{color:var(--ink);background:var(--soft);outline:none}
+.secnav a:focus-visible,.secnav button:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+.secnav button .dot{width:9px;height:9px;border-radius:50%;margin:0}
+.secnav button .n{font-size:12px;font-weight:500;color:var(--sub)}
+.secnav button.on{color:var(--ink);background:var(--soft);box-shadow:inset 0 -2px var(--tc,var(--acc))}
+.pickbar{top:58px}
+</style>
 <style id="fitbox-css">
 /* 긴 목록·카드를 상자 안 스크롤로 (FitBox) */
 .fitw{position:relative}
@@ -221,6 +235,7 @@ window.FitBox=(()=>{const L=new Set();
 <h1>생활정보</h1>
 <div class="meta"><span id="homefull"></span> 기준 · <span id="total"></span>곳 · 조사일 <span id="upd"></span></div>
 </header>
+<nav class="secnav" id="f1" aria-label="장소 분류"></nav>
 <main id="app">
 <!-- 1. 일정 -->
 <h2>🗓️ 오늘 갈 곳과 최적 동선</h2>
@@ -238,8 +253,7 @@ window.FitBox=(()=>{const L=new Set();
 </div>
 <div id="pickbar" class="pickbar hidden"><span>📍 지도에서 장소를 누르거나 아래 카드를 누르면 갈 곳에 추가돼요</span><button class="btn" id="pDone">완료</button></div>
 <!-- 2. 지도 + 1차 필터 -->
-<h2>🗺️ 지도</h2>
-<div class="chips1" id="f1"></div>
+<h2 id="s-map">🗺️ 지도와 장소</h2>
 <div id="map"></div>
 <!-- 3. 2차 필터 + 카드 -->
 <div class="controls" id="f2"></div>
@@ -304,14 +318,15 @@ function buildMap(){
 }
 // ---------- 1차 필터 ----------
 function renderF1(){
-  const all = F1.size===Object.keys(SETS).length;
-  $('#f1').innerHTML = `<button class="c1 ${all?'on':''}" data-k="__all" style="color:var(--acc)">전체 <span class="n">${ALL.length}</span></button>` +
-    Object.entries(SETS).map(([k,d])=>`<button class="c1 ${F1.has(k)&&!all?'on':''}" data-k="${k}" style="color:${COLORS[k]}"><span class="dot" style="background:${COLORS[k]}"></span><span style="color:var(--ink)">${catName(k)}</span><span class="n">${k==='fav' ? d.salons.length + getStars().size : d.salons.length}</span></button>`).join('');
-  $$('#f1 .c1').forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
-    if(k==='__all') F1=new Set(Object.keys(SETS));
-    else if(F1.size===Object.keys(SETS).length) F1=new Set([k]);        // 전체 상태에서 누르면 그 카테고리만
-    else { F1.has(k)?F1.delete(k):F1.add(k); if(!F1.size) F1=new Set(Object.keys(SETS)); }
-    store.set(PAGE.key+'-f1v2',[...F1]); F2='all'; renderAll(); });
+  const keys=Object.keys(SETS), all=F1.size!==1;
+  const cnt=k=>k==='fav'?SETS.fav.salons.length+getStars().size:SETS[k].salons.length;
+  $('#f1').innerHTML = `<button class="${all?'on':''}" data-k="__all" aria-pressed="${all}">전체 <span class="n">${ALL.length}</span></button>` +
+    keys.map(k=>{const on=!all&&F1.has(k);return `<button class="${on?'on':''}" data-k="${k}" aria-pressed="${on}" style="--tc:${COLORS[k]}"><span class="dot" style="background:${COLORS[k]}"></span>${catName(k)} <span class="n">${cnt(k)}</span></button>`}).join('');
+  $$('#f1 button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
+    F1 = k==='__all' ? new Set(keys) : new Set([k]);
+    store.set(PAGE.key+'-f1v2',[...F1]); F2='all'; renderAll();
+    $('#f1 button.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    const h=$('#s-map'); if(h) h.scrollIntoView({behavior:'smooth'}); });
 }
 // ---------- 2차 필터 ----------
 function renderF2(){
@@ -353,7 +368,7 @@ function renderList(){
 }
 // ---------- 선택 모드 ----------
 function setPick(on){ PICK=on; $('#pickbar').classList.toggle('hidden',!on); $('#pPick').classList.toggle('picking',on); $('#pPick').textContent = on?'선택 중…':'+ 갈 곳 추가'; document.body.classList.toggle('picking-mode',on);
-  if(on) $('#f1').scrollIntoView({behavior:'smooth',block:'start'}); }
+  if(on) $('#s-map').scrollIntoView({behavior:'smooth',block:'start'}); }
 $('#pPick').onclick=()=>setPick(!PICK); $('#pDone').onclick=()=>{ setPick(false); $('#app').scrollIntoView({behavior:'smooth'}); };
 
 // ---------- 일정 계산 ----------
@@ -431,7 +446,7 @@ function loadArea(key){
   AREA=key; SETS=AREAS[key].sets; PAGE=AREAS[key].page; BASE=Object.values(SETS)[0].base; store.set('living-area',key);
   $$('#areas button').forEach(b=>b.classList.toggle('on', b.dataset.a===key));
   document.title = `생활정보 · ${PAGE.title}`;
-  setPick(false); F1 = new Set(store.get(PAGE.key+'-f1v2', Object.keys(SETS)).filter(k=>SETS[k])); if(!F1.size) F1=new Set(Object.keys(SETS)); F2='all';
+  setPick(false); F1 = new Set(store.get(PAGE.key+'-f1v2', Object.keys(SETS)).filter(k=>SETS[k])); if(!F1.size) F1=new Set(Object.keys(SETS)); if(F1.size!==1) F1=new Set(Object.keys(SETS)); F2='all';
   indexArea(); buildMap(); renderMethod(); renderAll();
   if(HAS_MAP) map.fitBounds(L.latLngBounds([[BASE.lat,BASE.lng],...ALL.map(s=>[s.lat,s.lng])]).pad(0.05));
 }

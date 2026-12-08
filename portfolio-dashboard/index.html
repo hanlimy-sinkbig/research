@@ -6,6 +6,16 @@
 <meta name="robots" content="noindex">
 <title>포트폴리오 대시보드</title>
 <link rel="stylesheet" href="style.css?v=20261123a">
+<style id="secnav-css">
+/* 대분류 탭 (고교 진학과 같은 모양) */
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+.secnav{position:sticky;top:0;z-index:1100;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:2px;padding:4px 18px;margin:0 -18px 6px;overflow-x:auto;scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a,.secnav button{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;text-decoration:none;color:var(--text2);font:inherit;font-size:14.5px;font-weight:600;border:0;background:none;border-radius:999px;cursor:pointer;white-space:nowrap}
+.secnav a b{color:var(--s4);font-weight:700;font-variant-numeric:tabular-nums}
+.secnav a:hover,.secnav button:hover,.secnav a:focus-visible,.secnav button:focus-visible{color:var(--text);background:var(--grid);outline:none}
+.secnav a:focus-visible,.secnav button:focus-visible{box-shadow:0 0 0 2px var(--s1)}
+</style>
 <style id="fitbox-css">
 /* 긴 목록·카드를 상자 안 스크롤로 (FitBox) */
 .fitw{position:relative}
@@ -76,6 +86,7 @@ window.FitBox=(()=>{const L=new Set();
 <div id="warn" class="warn" hidden></div>
 
 <main id="app" hidden>
+  <nav class="secnav" id="secnav" aria-label="섹션"><a href="#tiles"><b>01</b>요약</a><a href="#sec-trade"><b>02</b>매매·보유</a><a href="#sec-trend"><b>03</b>추세</a><a href="#sec-advice"><b>04</b>조언·점검</a></nav>
   <section class="tiles" id="tiles"></section>
 
   <!-- ───── 경고 지표 ───── -->
@@ -102,7 +113,7 @@ window.FitBox=(()=>{const L=new Set();
   </section>
 
   <!-- ───── 표 섹션 ───── -->
-  <section class="card">
+  <section class="card" id="sec-trade">
     <div class="card-h">
       <h2>① 매매일지 원본</h2>
       <div class="filters">
@@ -136,7 +147,7 @@ window.FitBox=(()=>{const L=new Set();
   </section>
 
   <!-- ───── 추세 섹션 ───── -->
-  <h2 class="sec">추세</h2>
+  <h2 class="sec" id="sec-trend">추세</h2>
   <div class="ranges" id="ranges">
     <button data-r="1M">1개월</button><button data-r="3M">3개월</button><button data-r="6M">6개월</button>
     <button data-r="YTD">올해</button><button data-r="1Y">1년</button><button data-r="ALL" class="on">전체</button>
@@ -154,7 +165,7 @@ window.FitBox=(()=>{const L=new Set();
     <section class="card"><h3>매매 성과 요약</h3><p class="cap" id="statsCap"></p><div id="stats" class="stats"></div></section>
   </div>
 
-  <section class="card advice">
+  <section class="card advice" id="sec-advice">
     <h2>조언 · 점검 포인트</h2>
     <ul id="advice"></ul>
     <p class="disclaimer">자동 규칙으로 만든 점검 메모이며 투자 권유가 아닙니다. 세금·제도는 매년 바뀌니 증권사·국세청 안내로 확인하세요.</p>
@@ -163,5 +174,6 @@ window.FitBox=(()=>{const L=new Set();
 <footer class="foot" id="foot"></footer>
 <script src="charts.js?v=20261208a"></script>
 <script src="app.js?v=20261208a"></script>
+<script>document.querySelectorAll('#secnav a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth'})}))</script>
 </body>
 </html>

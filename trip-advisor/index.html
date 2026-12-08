@@ -220,6 +220,16 @@ details.method{background:var(--soft);border:0;border-left:3px solid var(--acc2)
 .cmp thead th{border-bottom:2px solid var(--ink)}
 </style>
 <!-- /theme:navy -->
+<style id="secnav-css">
+/* 대분류 탭 (고교 진학과 같은 모양) */
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+.secnav{position:sticky;top:0;z-index:1100;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:2px;padding:4px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a,.secnav button{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;text-decoration:none;color:var(--sub);font:inherit;font-size:14.5px;font-weight:600;border:0;background:none;border-radius:999px;cursor:pointer;white-space:nowrap}
+.secnav a b{color:var(--acc2);font-weight:700;font-variant-numeric:tabular-nums}
+.secnav a:hover,.secnav button:hover,.secnav a:focus-visible,.secnav button:focus-visible{color:var(--ink);background:var(--soft);outline:none}
+.secnav a:focus-visible,.secnav button:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+</style>
 <style id="fitbox-css">
 /* 긴 목록·카드를 상자 안 스크롤로 (FitBox) */
 .fitw{position:relative}
@@ -284,6 +294,7 @@ window.FitBox=(()=>{const L=new Set();
 </div>
 <div id="syncNote"></div>
 </header>
+<nav class="secnav" id="secnav" aria-label="섹션"><a href="#s-plan"><b>01</b>일정표</a><a href="#s-route"><b>02</b>동선</a><a href="#s-map"><b>03</b>지도·장소</a><a href="#s-src">출처</a></nav>
 <dialog id="tokdlg">
  <h3 style="margin-top:0">일정표 갱신 실행 권한</h3>
  <p>버튼을 누르면 GitHub Actions의 <b>trip-advisor</b> 작업이 구글 시트 「일정표」 탭을 받아 예약번호 등을 지우고 이 페이지를 다시 만듭니다(1~2분). 실행하려면 GitHub 토큰이 필요해요 (Fine-grained 토큰, 저장소 research, 권한 <b>Actions: Read and write</b>). 고교 진학 가이드 페이지에 저장한 토큰이 있으면 같이 씁니다.</p>
@@ -294,12 +305,12 @@ window.FitBox=(()=>{const L=new Set();
 </dialog>
 <main id="app">
 <!-- 1. 일정표 -->
-<h2>🗓️ 일정표 <span class="sm">날짜 머리글을 누르면 아래 동선이 그날로 바뀌고, 칸을 누르면 지도가 그곳으로 이동해요</span></h2>
+<h2 id="s-plan">🗓️ 일정표 <span class="sm">날짜 머리글을 누르면 아래 동선이 그날로 바뀌고, 칸을 누르면 지도가 그곳으로 이동해요</span></h2>
 <div class="ttwrap"><table class="tt" id="tt"></table></div>
 <div class="tlegend" id="tlegend"></div>
 
 <!-- 2. 동선 선택 · 동선 요약 -->
-<h2>🧭 동선 <span class="sm">날짜를 고르면 일정표 동선이 기본으로 들어가 있고, 지도의 점이나 아래 카드를 누르면 추가돼요</span></h2>
+<h2 id="s-route">🧭 동선 <span class="sm">날짜를 고르면 일정표 동선이 기본으로 들어가 있고, 지도의 점이나 아래 카드를 누르면 추가돼요</span></h2>
 <div class="days" id="days"></div>
 <div class="grid2">
  <div class="panel">
@@ -313,7 +324,7 @@ window.FitBox=(()=>{const L=new Set();
 </div>
 
 <!-- 3. 지도 + 카테고리 -->
-<h2>🗺️ 지도</h2>
+<h2 id="s-map">🗺️ 지도와 장소</h2>
 <div class="chips1" id="f1"></div>
 <div id="map"></div>
 <div class="mapnote"><span id="engine"></span>
@@ -327,7 +338,7 @@ window.FitBox=(()=>{const L=new Set();
 <div class="controls" id="f2"></div>
 <div class="sm" id="listInfo" style="margin-bottom:6px"></div>
 <div class="list" id="list"></div>
-<details class="method"><summary>자료 출처·계산 방법</summary><div id="method"></div></details>
+<details class="method" id="s-src"><summary>자료 출처·계산 방법</summary><div id="method"></div></details>
 </main>
 <div class="toast hidden" id="toast"></div>
 <script>
@@ -703,5 +714,6 @@ if(GKEY){
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>document.querySelectorAll('#secnav a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({behavior:'smooth'})}))</script>
 </body>
 </html>
