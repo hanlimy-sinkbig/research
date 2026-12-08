@@ -37,9 +37,9 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 .tl .dh.click{cursor:pointer}
 .tl .dh .ti{font-weight:400;font-size:.82rem;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl .row{display:flex;align-items:center;gap:10px;width:100%;margin:0;box-sizing:border-box;min-height:42px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;line-height:1.45;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tl .row.c-g{background:var(--g)}.tl .row.c-y{background:var(--y)}.tl .row.c-o{background:var(--o)}
+.tl .row.c-g{background:var(--g);box-shadow:inset 4px 0 0 var(--gS)}.tl .row.c-y{background:var(--y);box-shadow:inset 4px 0 0 var(--yS)}.tl .row.c-o{background:var(--o);box-shadow:inset 4px 0 0 var(--oS)}
 .tl .row:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.tl .row .tm{flex:none;width:54px;color:var(--sub);font-weight:700;font-size:.84rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl .row .tm{flex:none;width:46px;color:var(--sub);font-weight:700;font-size:.84rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tl .row .su{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl .row.open{align-items:flex-start}
 .tl .row.open .su{white-space:normal;overflow:visible}
@@ -47,7 +47,7 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 .tl .row .chev{flex:none;color:var(--sub);font-size:.8rem;transition:transform .15s}
 .tl .row.open .chev{transform:rotate(180deg)}
 .tl .row.plain{cursor:default}.tl .row.plain .chev{visibility:hidden}
-.tl .dt2{padding:8px 12px 12px 76px;border-bottom:1px solid var(--line);background:var(--soft);font-size:.86rem;line-height:1.6;color:var(--sub)}
+.tl .dt2{padding:8px 12px 12px 68px;border-bottom:1px solid var(--line);background:var(--soft);font-size:.86rem;line-height:1.6;color:var(--sub)}
 .tl .dt2 p{margin:0 0 6px}
 .tlegend .btn{margin-left:auto}
 .tlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);margin:6px 2px}
@@ -149,7 +149,8 @@ details.method summary{cursor:pointer;font-weight:600;color:var(--ink)}
  --ink:light-dark(#0f1b2d,#e8ebf0);--sub:light-dark(#5f6b7a,#9aa5b3);--line:light-dark(#e4dfd3,#29323d);
  --acc:light-dark(#1e3a5f,#8fb3e0);--acc2:light-dark(#a8701a,#e0b064);--warn:light-dark(#b4232f,#ff8a94);
  --on-acc:light-dark(#ffffff,#0f141b);--r:6px;
- --g:light-dark(#d3ead0,#1e3a28);--y:light-dark(#fff3bf,#3a3418);--o:light-dark(#ffd8a8,#43301a);
+ --g:light-dark(#d3ead0,#17382a);--y:light-dark(#fff3bf,#3b3408);--o:light-dark(#ffd0c2,#4d2014);
+ --gS:light-dark(#2b8a3e,#34c26b);--yS:light-dark(#e0a800,#f5c400);--oS:light-dark(#e8590c,#ff6a3d);
  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 *{min-width:0}
 body{font:16px/1.6 var(--sans);background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
@@ -497,9 +498,10 @@ function onPlaceClick(id,fromMap){
 // ---------- 1. 일정표 ----------
 const OPEN=new Set();   // 펼친 줄 ("날짜번호-줄번호")
 function rowParts(r){ // 시트 칸 첫 줄 = 요약(r.sum), 줄바꿈 뒤 = 상세(r.det). 줄바꿈이 없으면 전체 글을 한 줄로 줄여 보여 주고 누르면 다 보임
-  let su=r.sum||r.text, tm=r.h+'시';
-  const m=su.match(/^(\d{1,2}:\d{2}경?)(?!\s*[~∼-]\s*\d)\s*/);
-  if(m && su.length>m[0].length){ tm=m[1]; su=su.slice(m[0].length).replace(/^[:：·,]\s*/,''); }
+  // 시간은 모두 17:00 꼴로: 글 앞의 시각(6:30, 15:30경, 13:30~14:00)을 떼어 쓰고, 없으면 그 칸의 시(時)를 씀
+  let su=r.sum||r.text, tm=String(r.h).padStart(2,'0')+':00';
+  const m=su.match(/^(\d{1,2}):(\d{2})경?(?:\s*[~∼]\s*(\d{1,2}:\d{2})경?)?\s*/);
+  if(m && su.length>m[0].length){ tm=m[1].padStart(2,'0')+':'+m[2]; su=(m[3]?'(~'+m[3]+') ':'')+su.slice(m[0].length).replace(/^[:：·,]\s*/,''); }
   return {tm, su, det:r.sum?(r.det||''):''};
 }
 function renderTT(){
@@ -522,7 +524,7 @@ function renderTT(){
   $$('#tt .go').forEach(g=>g.onclick=()=>{ const ids=g.dataset.ids.split(','); if(DAY!==+g.dataset.d){ DAY=+g.dataset.d; store.set(K('day'),DAY); renderAll(); }
     if(ids.length===1) focusPlace(ids[0]); else M&&M.fit(ids.map(id=>BY[id]));
     $('#map').scrollIntoView({behavior:'smooth',block:'center'}); });
-  $('#tlegend').innerHTML=Object.entries(S.legend).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')+'<span>· 예약번호·결제정보 등은 공개 페이지라 넣지 않았어요 (시트에서 확인)</span><button type="button" class="btn sm2" id="ttall"></button>';
+  $('#tlegend').innerHTML=Object.entries(S.legend).map(([k,v])=>`<span><i style="background:var(--${k}S)"></i>${v}</span>`).join('')+'<span>· 예약번호·결제정보 등은 공개 페이지라 넣지 않았어요 (시트에서 확인)</span><button type="button" class="btn sm2" id="ttall"></button>';
   $('#ttall').onclick=()=>{ const rows=$$('#tt .row:not(.plain)'), open=!rows.some(b=>b.classList.contains('open'));
     rows.forEach(b=>{ if(b.classList.contains('open')!==open) b.click(); }); };
   setAllBtn();
