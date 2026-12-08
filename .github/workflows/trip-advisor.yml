@@ -30,6 +30,8 @@ jobs:
       REPORT: trip-advisor
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 버튼 누른 시점이 아닌 최신 main에서 시작
 
       - uses: actions/setup-python@v5
         with:
@@ -58,7 +60,8 @@ jobs:
           if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git commit -q -m "trip-advisor: 구글 시트 일정표 갱신 $(date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3; do
-            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
           exit 1
