@@ -4,7 +4,7 @@
 
 ## 통합 페이지
 
-- https://hanlimy-sinkbig.github.io/research/ — 상단 탭(💼 포트폴리오 · 🏫 고교 진학 · 🏘️ 생활정보 · ✈️ 여행 계획)으로 각 리포트를 바꿔 봅니다. 탭은 각 폴더의 `index.html`을 그대로 띄우므로 페이지마다 디자인이 다릅니다.
+- https://hanlimy-sinkbig.github.io/research/ — 상단 탭(💼 포트폴리오 · 🏫 고교 진학 · 🏘️ 생활정보 · ✈️ 여행 계획)으로 각 리포트를 바꿔 봅니다. 탭은 각 폴더의 `index.html`을 그대로 띄웁니다. 맨 위 탭 아래의 상단(중간탭 → 제목·메타 → 갱신 버튼 → 섹션 탭)은 `shared/top.css`로 데일리 리포트와 같은 모양에 어두운 화면 고정으로 맞춥니다.
 - 주소로 탭 지정: `#living`, 페이지 안 탭까지 `#living/jamwon` · `#living/sinjeong` · `#high-school/yangcheon` · `#high-school/jamwon` · `#trip-advisor/sapporo-2701`. 마지막으로 본 탭을 기억합니다.
 - 개별 주소(`/research/living/` 등)도 단독 페이지로 그대로 열립니다. 상단 `새 창`은 지금 탭을 단독으로 엽니다.
 - 탭 추가: 루트 `index.html`의 `TABS`에 한 줄 추가.
@@ -31,4 +31,5 @@
 - `.github/workflows/trip-advisor.yml` — 수동 실행(페이지 [구글 시트에서 일정표 갱신] 버튼) → 구글 시트 일정표를 받아 `trip-advisor/<여행>/data/*.json`·`index.html` 을 main 에 커밋
 - `journal` 브랜치 — 암호화된 매매일지·목표가격 (맥 `~/kiwoom/publish_journal.py`)
 - `_shared/net_retry.py` — 네트워크 재시도 공통 모듈
+- `shared/top.css`·`shared/top.js` — 네 페이지 공통 상단 스타일(어두운 화면 색, 알약 중간탭, 세그먼트 섹션 탭)과 섹션 탭 스크롤 표시. 새 페이지는 `<head>` 끝에서 두 파일을 불러오면 같은 모양이 됩니다 (`_shared`는 GitHub Pages가 게시하지 않아 `shared`에 둠).
 - 매일 받는 데일리 리포트(시장·AI·교육·야구·식단)는 [reports 저장소](https://hanlimy-sinkbig.github.io/reports/)에 있습니다.
