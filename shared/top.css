@@ -61,3 +61,7 @@ html body .secnav a.on b,html body nav.nav a.on b,html body .secnav button.on .n
 html body .intro{padding-top:14px;padding-bottom:0}
 html body .intro .lede{margin-top:0;font-size:15px}
 html body .intro .kpis{margin-top:18px}
+
+/* 고교 진학은 본문 폭이 여백을 뺀 1180px 이라(다른 페이지는 여백 포함 1180px) 중간탭·섹션 탭도 그 폭에 맞춤 */
+html body #tabs.tabs{max-width:calc(1180px + 2*var(--top-px))}
+html body nav.nav{max-width:1180px}
