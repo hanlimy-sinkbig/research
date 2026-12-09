@@ -137,8 +137,8 @@ details.key .row input{flex:1;min-width:200px;font-size:.8rem}
 .rt b{color:var(--acc2)}
 .det{font-size:.84rem;color:#3a3f45}.det div{margin:2px 0}.det a{color:var(--acc)}
 .slot{background:#fff4e6;color:#a35a00;border-radius:6px;padding:1px 7px;font-size:.76rem;font-weight:600}
-.pin{color:#fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font-weight:700;font-size:.74rem;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.pin.base{opacity:.5;width:20px;height:20px;line-height:16px;font-size:.68rem}
+.pin{color:#fff;border-radius:12px;min-width:24px;height:24px;line-height:20px;padding:0 4px;box-sizing:border-box;text-align:center;white-space:nowrap;font-weight:700;font-size:.74rem;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.base{opacity:.5;min-width:20px;height:20px;line-height:16px;border-radius:10px;padding:0 3px;font-size:.68rem}
 .popbtn{margin-top:6px;border:0;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.8rem;margin-right:4px}
 .upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:.88rem}
 .upd #syncBtn{margin-left:auto}.upd #syncBtn:disabled{opacity:.6;cursor:wait}
@@ -441,6 +441,14 @@ function removePlace(id){ const arr=routeOf(DAY); const i=arr.lastIndexOf(id); i
 function removeAt(i){ const arr=routeOf(DAY); arr.splice(i,1); setRoute(DAY,arr); renderAll(); }
 window.addPlace=addPlace; window.removePlace=removePlace;
 
+// 번호 핀 너비: 한 곳을 여러 번 들르면 「3·9」처럼 번호를 이어 붙이므로 글자 수만큼 넓힘
+function pinW(label,base){ const n=String(label).length, h=base?20:24; return n<=2?h:Math.round(n*(base?6.5:7.2)+(base?10:12)); }
+// 같은 지점(좌표)을 하루에 여러 번 들르면 핀 하나에 방문 번호를 모두 적음 (순서 변경·추가·삭제 때마다 다시 계산)
+function visitPins(ids){ const g=new Map();
+  ids.forEach((id,i)=>{ const p=BY[id]; if(!p||p.offmap) return; const k=p.lat.toFixed(5)+','+p.lng.toFixed(5);
+    if(!g.has(k)) g.set(k,{id,p,nums:[],ids:[]}); const e=g.get(k); e.nums.push(i+1); e.ids.push(id); });
+  return [...g.values()].map(e=>({...e,label:e.nums.join('·')})); }
+
 // ---------- 지도 엔진 (구글 키가 있으면 구글, 없으면 Leaflet) ----------
 const GKEY = store.get('trip-advisor-gkey','');
 let M=null;
@@ -451,7 +459,7 @@ function leafletEngine(){
   return {
     name:'OpenStreetMap (구글 지도 키 없음)',
     dot(o){ const m=L.circleMarker([o.lat,o.lng],{radius:o.r||7,color:'#fff',weight:1.5,fillColor:o.color,fillOpacity:.9}).addTo(map); if(o.pop) m.bindPopup(o.pop); if(o.click) m.on('click',o.click); return {remove(){m.remove();}, open(){m.openPopup();}}; },
-    pin(o){ const m=L.marker([o.lat,o.lng],{zIndexOffset:o.z||1000,icon:L.divIcon({className:'',html:`<div class="pin ${o.base?'base':''}" style="background:${o.color}">${o.label}</div>`,iconSize:o.base?[20,20]:[24,24],iconAnchor:o.base?[10,10]:[12,12]})}).addTo(map); if(o.pop) m.bindPopup(o.pop); if(o.click) m.on('click',o.click); return {remove(){m.remove();}, open(){m.openPopup();}}; },
+    pin(o){ const h=o.base?20:24, w=pinW(o.label,o.base); const m=L.marker([o.lat,o.lng],{zIndexOffset:o.z||1000,icon:L.divIcon({className:'',html:`<div class="pin ${o.base?'base':''}" style="background:${o.color};width:${w}px">${o.label}</div>`,iconSize:[w,h],iconAnchor:[w/2,h/2]})}).addTo(map); if(o.pop) m.bindPopup(o.pop); if(o.click) m.on('click',o.click); return {remove(){m.remove();}, open(){m.openPopup();}}; },
     line(pts,o){ const l=L.polyline(pts.map(p=>[p.lat,p.lng]),{color:o.color,weight:o.w,opacity:o.op,dashArray:o.dash?'8 8':null}).addTo(map); return {remove(){l.remove();}}; },
     fit(pts){ if(pts.length) map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(0.12),{maxZoom:16}); },
     view(p,z){ map.setView([p.lat,p.lng],z); },
@@ -468,7 +476,9 @@ function googleEngine(){
   return {
     name:'Google 지도',
     dot(o){ return mk(o,{path:google.maps.SymbolPath.CIRCLE,scale:o.r||7,fillColor:o.color,fillOpacity:.9,strokeColor:'#fff',strokeWeight:1.5}); },
-    pin(o){ return mk(o,{path:google.maps.SymbolPath.CIRCLE,scale:o.base?10:12,fillColor:o.color,fillOpacity:o.base?.5:1,strokeColor:'#fff',strokeWeight:2},{text:String(o.label),color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); },
+    pin(o){ const lb=String(o.label); if(lb.length>2){ const h=o.base?20:24, w=pinW(lb,o.base), r=h/2, x=w/2-r, y=h/2;
+        return mk(o,{path:`M ${-x} ${-y} L ${x} ${-y} A ${r} ${r} 0 0 1 ${x} ${y} L ${-x} ${y} A ${r} ${r} 0 0 1 ${-x} ${-y} Z`,scale:1,fillColor:o.color,fillOpacity:o.base?.5:1,strokeColor:'#fff',strokeWeight:2},{text:lb,color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); }
+      return mk(o,{path:google.maps.SymbolPath.CIRCLE,scale:o.base?10:12,fillColor:o.color,fillOpacity:o.base?.5:1,strokeColor:'#fff',strokeWeight:2},{text:String(o.label),color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); },
     line(pts,o){ const path=pts.map(p=>({lat:p.lat,lng:p.lng}));
       const l = o.dash ? new google.maps.Polyline({path,map,strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:o.op,strokeColor:o.color,scale:o.w},offset:'0',repeat:'14px'}]})
                        : new google.maps.Polyline({path,map,strokeColor:o.color,strokeOpacity:o.op,strokeWeight:o.w});
@@ -498,11 +508,11 @@ function drawRoutes(){
   // 일정표 기본 동선: 흐린 점선
   if(vis.base) days.forEach(di=>{ const ids=baseRoute(di), pts=ids.map(id=>BY[id]), c=DAYS[di].color;
     ROUTE.push(M.line(pts,{color:c,w:4,op:.38,dash:true}));
-    if(DAY<0||!vis.my) ids.forEach((id,i)=>ROUTE.push(M.pin({lat:BY[id].lat,lng:BY[id].lng,color:c,label:i+1,base:true,z:500,pop:popHtml(BY[id])}))); });
+    if(DAY<0||!vis.my) visitPins(ids).forEach(v=>ROUTE.push(M.pin({lat:v.p.lat,lng:v.p.lng,color:c,label:v.label,base:true,z:500,pop:popHtml(v.p)}))); });
   // 내 동선: 진한 실선 (일정표와 같은 지점은 연하게, 더한 지점은 진하게)
   if(DAY>=0 && vis.my){ const ids=routeOf(DAY), base=new Set(baseRoute(DAY)), pts=ids.map(id=>BY[id]);
     if(isEdited(DAY)) ROUTE.push(M.line(pts,{color:MY.color,w:5,op:.92}));
-    ids.forEach((id,i)=>{ const added=!base.has(id); ROUTE.push(M.pin({lat:BY[id].lat,lng:BY[id].lng,color:added?MY.color:DAYS[DAY].color,label:i+1,base:!added,z:added?2000:1200,pop:popHtml(BY[id])})); }); }
+    visitPins(ids).forEach(v=>{ const added=v.ids.some(id=>!base.has(id)); ROUTE.push(M.pin({lat:v.p.lat,lng:v.p.lng,color:added?MY.color:DAYS[DAY].color,label:v.label,base:!added,z:added?2000:1200,pop:popHtml(v.p)})); }); }
 }
 function fitRoutes(){
   if(!M) return; const days = DAY<0 ? DAYS.map((_,i)=>i) : [DAY]; let pts=[];
