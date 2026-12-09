@@ -5,6 +5,7 @@
 ## 통합 페이지
 
 - https://hanlimy-sinkbig.github.io/research/ — 상단 탭(💼 포트폴리오 · 🏫 고교 진학 · 🏘️ 생활정보 · ✈️ 여행 계획 · 🌿 커밋 기록)으로 각 리포트를 바꿔 봅니다. 탭은 각 폴더의 `index.html`을 그대로 띄웁니다. 맨 위 탭 아래의 상단(중간탭 → 제목·메타 → 갱신 버튼 → 섹션 탭)은 `shared/top.css`로 데일리 리포트와 같은 모양에 어두운 화면 고정으로 맞춥니다.
+- 맨 위 왼쪽 `데일리 리포트 | 리서치`로 두 사이트를 오갑니다(지금 사이트는 밝게, 다른 쪽은 링크). 데일리 리포트 쪽은 reports 저장소 `daily_digest/digest.py`에 같은 모양으로 있습니다.
 - 주소로 탭 지정: `#living`, 페이지 안 탭까지 `#living/jamwon` · `#living/sinjeong` · `#high-school/yangcheon` · `#high-school/jamwon` · `#trip-advisor/sapporo-2701` · `#git-history/reports` · `#git-history/research`. 마지막으로 본 탭을 기억합니다.
 - 개별 주소(`/research/living/` 등)도 단독 페이지로 그대로 열립니다. 상단 `새 창`은 지금 탭을 단독으로 엽니다.
 - 탭 추가: 루트 `index.html`의 `TABS`에 한 줄 추가.
