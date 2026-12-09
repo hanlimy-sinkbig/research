@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-09 08:53",
+ "synced": "2026-12-09 09:09",
  "ok": true,
  "days": 4,
  "rows": 50,
@@ -7,5 +7,6 @@
  "removed_rows": 0,
  "places_updated": 0,
  "auto_linked": [],
- "unmatched": []
+ "unmatched": [],
+ "revisits": []
 }

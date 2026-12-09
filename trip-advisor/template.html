@@ -674,6 +674,7 @@ async function loadSync(){
   const notes=[];
   if(SYNC&&SYNC.unmatched&&SYNC.unmatched.length) notes.push(`시트 맛집 목록에 있지만 지도에 없는 곳 ${SYNC.unmatched.length}곳: ${SYNC.unmatched.map(u=>esc(u.slot+' '+u.name)).join(', ')} (좌표를 넣어 장소 목록에 추가해야 지도·동선에 나와요)`);
   const nolink=SYNC&&SYNC.auto_linked ? SYNC.auto_linked.filter(a=>!a.ids.length && /[가-힣]{2,}/.test(a.text)) : [];
+  if(SYNC&&SYNC.revisits&&SYNC.revisits.length) notes.push(`동선이 한 곳만 들렀다 되돌아오는 날 ${SYNC.revisits.length}곳: ${SYNC.revisits.map(v=>esc(v.day+' '+v.name+' › '+v.via+' › '+v.name)).join(', ')} (시트 칸에 그 시각에 있는 곳만 적혀 있는지 확인하세요)`);
   if(nolink.length) notes.push(`새로 바뀐 칸 중 지도 장소를 찾지 못한 칸 ${nolink.length}개: ${nolink.map(a=>esc(a.day+' '+a.h+'시')).join(', ')}`);
   $('#syncNote').innerHTML = notes.map(n=>'⚠️ '+n).join('<br>');
   return SYNC;
