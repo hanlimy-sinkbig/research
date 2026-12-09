@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>커밋 기록 · reports·research</title>
+<!--
+  커밋 기록 — reports·research 저장소의 main 커밋을 브랜치·합침 선이 있는 그래프로 보여 줍니다.
+  자료: 브라우저에서 GitHub 공개 API(api.github.com)를 바로 읽습니다. 서버·워크플로 없음.
+    - commits?sha=main (최대 300개) + pulls?state=all (PR 번호·브랜치·갈라진 지점)
+    - 이 기기에 10분 동안 저장해 두고, 그 뒤에 열거나 [새로고침]을 누르면 다시 읽습니다.
+    - 로그인 없는 조회는 시간당 60회라 저장해 둔 자료를 먼저 보여 줍니다.
+  PR 은 대부분 squash(커밋 하나로 묶어 합침)라 브랜치 커밋이 main 에 남지 않습니다.
+  그래서 PR 이 처음 갈라진 main 커밋(base)에서 합친 커밋까지 점선으로 브랜치를 그립니다.
+  journal·market-data 같은 자료 브랜치와 비공개 저장소는 보여 주지 않습니다.
+  저장소 추가: 아래 REPOS 에 한 줄.
+-->
+<style>
+:root{--bg:#121211;--card:#1a1a19;--soft:#222221;--line:#2e2e2b;--ink:#f0efec;--sub:#c3c2b7;--muted:#8d8c84;--acc:#3987e5;--warn:#e66767;
+ --main:#338ced;--bot:#6b6a64}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+h2{font-size:16px;margin:22px 0 8px;font-weight:700}
+a{color:var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.err{color:var(--warn);font-size:13px;margin:8px 0}
+.empty{color:var(--sub);font-size:14px;padding:16px 0}
+
+/* 최근 30일 막대 */
+.leg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:0 0 6px;flex-wrap:wrap;align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#chart svg{display:block;width:100%;height:120px;overflow:visible}
+#chart .bar{cursor:pointer}
+#chart .ax{fill:var(--muted);font-size:10px}
+#cap{font-size:13px;color:var(--sub);margin-top:6px;min-height:20px;font-variant-numeric:tabular-nums}
+#cap b{color:var(--ink)}
+
+/* 그래프 범례 */
+.gleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sub);margin:0 0 8px}
+.gleg svg{vertical-align:-3px;margin-right:4px}
+
+/* 커밋 줄: 왼쪽 선 그림 + 오른쪽 글 */
+#graph{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0;overflow:hidden}
+.row{display:flex;align-items:stretch;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row:hover{background:#1f1f1d}
+.row.open{background:#20201e}
+.gut{position:relative;flex:none}
+.gut svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.txt{flex:1;min-width:0;padding:8px 14px 8px 4px}
+.t1{font-size:14.5px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.row.bot .t1{color:var(--sub);font-size:13.5px}
+.t2{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 8px}
+.t2 .br{color:var(--sub)}
+.bd{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px;line-height:18px;white-space:nowrap}
+.bd.pr{background:rgba(57,135,229,.18);color:#7fb2f2}
+.bd.open{background:rgba(201,133,0,.2);color:#e6b04a}
+.bd.auto{background:var(--soft);color:var(--muted);font-weight:600}
+.det{display:none;margin-top:8px;font-size:13px;color:var(--sub)}
+.row.open .det{display:block}
+.det pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0 0 8px;color:var(--sub)}
+.det .lk{display:flex;flex-wrap:wrap;gap:6px 14px}
+.det .lk a{text-decoration:none;font-weight:600}
+.day{display:flex;align-items:stretch;min-height:30px}
+.day .lab{padding:8px 14px 2px 4px;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.2px}
+.more{text-align:center;font-size:12.5px;color:var(--muted);padding:12px 0 4px}
+</style>
+<link rel="stylesheet" href="../shared/top.css?v=20261208c">
+<script src="../shared/top.js?v=20261208b" defer></script>
+</head>
+<body>
+<nav class="areas" id="areas" aria-label="저장소"></nav>
+<header>
+<h1>커밋 기록</h1>
+<div class="meta" id="meta">불러오는 중…</div>
+<div class="upd"><span id="updInfo"></span><button type="button" id="refresh">새로고침</button></div>
+</header>
+<nav class="secnav" id="filters" aria-label="보기"></nav>
+<main>
+<div id="err"></div>
+<h2>📊 최근 30일 커밋</h2>
+<div class="panel" id="chartBox">
+ <div class="leg"><span><i style="background:var(--main)"></i>직접 작업</span><span><i style="background:var(--bot)"></i>자동 커밋</span></div>
+ <div id="chart"></div>
+ <div id="cap"></div>
+</div>
+<h2>🌿 커밋 그래프 <small style="font-weight:400;font-size:12px;color:var(--muted)">main · 위가 최신</small></h2>
+<div class="gleg" id="gleg"></div>
+<div id="graph"><div class="empty">불러오는 중…</div></div>
+</main>
+<script>
+const OWNER = "hanlimy-sinkbig";
+// [저장소, 탭 이름]
+const REPOS = [["reports", "📰 데일리 리포트"], ["research", "🔎 리서치"]].map(([id, label]) => ({id, label}));
+const MAX_PAGES = 3, TTL = 10 * 60 * 1000, API = "https://api.github.com";
+const PAL = ["#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]; // 브랜치 선 색 (main 은 --main)
+const LW = 14, NY = 19, CY = 36; // 선 간격, 점 높이, 갈라지는 곡선 끝
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const KST = new Intl.DateTimeFormat("ko-KR", {timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
+function kst(iso) { const o = {}; KST.formatToParts(new Date(iso)).forEach(p => o[p.type] = p.value); return {day: `${o.year}-${o.month}-${o.day}`, md: `${+o.month}/${+o.day}`, wd: o.weekday, hm: `${o.hour}:${o.minute}`}; }
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+let repo = null, data = null, filter = store("git-history-filter") || "all", openSha = null;
+
+/* ---------- 자료 받기 ---------- */
+async function gh(path) {
+  const r = await fetch(API + path, {headers: {Accept: "application/vnd.github+json"}});
+  if (r.status === 403 || r.status === 429) {
+    const reset = +r.headers.get("x-ratelimit-reset");
+    const e = new Error(reset ? `GitHub 조회 한도(시간당 60회)를 넘었어요. ${kst(reset * 1000).hm} 이후에 다시 읽어요.` : `GitHub 조회가 막혔어요 (${r.status}).`);
+    throw e;
+  }
+  if (!r.ok) throw new Error(`GitHub 응답 오류 ${r.status}`);
+  return r.json();
+}
+async function fetchRepo(id) {
+  const commits = [];
+  for (let p = 1; p <= MAX_PAGES; p++) {
+    const page = await gh(`/repos/${OWNER}/${id}/commits?sha=main&per_page=100&page=${p}`);
+    commits.push(...page);
+    if (page.length < 100) break;
+  }
+  const prs = await gh(`/repos/${OWNER}/${id}/pulls?state=all&per_page=100`);
+  return {
+    t: Date.now(), full: commits.length < MAX_PAGES * 100,
+    commits: commits.map(c => {
+      const name = c.commit.author?.name || "", login = c.author?.login || "";
+      return {sha: c.sha, parents: c.parents.map(p => p.sha), msg: c.commit.message, date: c.commit.author?.date || c.commit.committer?.date,
+        who: login || name, bot: /\[bot\]$/.test(login) || /\[bot\]$/.test(name)};
+    }),
+    prs: prs.map(p => ({n: p.number, title: p.title, state: p.state, merged: !!p.merged_at, created: p.created_at, updated: p.updated_at,
+      branch: p.head?.ref, base: p.base?.sha, merge: p.merge_commit_sha, draft: p.draft})),
+  };
+}
+async function load(id, force) {
+  const key = "git-history:" + id, cached = store(key);
+  if (cached && cached.commits) { data = cached; render(); }
+  if (!force && cached && Date.now() - cached.t < TTL) return;
+  $("#updInfo").innerHTML = "GitHub에서 읽는 중…";
+  $("#refresh").disabled = true;
+  try {
+    const d = await fetchRepo(id);
+    store(key, d);
+    if (repo === id) { data = d; $("#err").innerHTML = ""; render(); }
+  } catch (e) {
+    if (repo === id) { $("#err").innerHTML = `<div class="err">⚠️ ${esc(e.message)}${data ? " 저장해 둔 자료를 보여 주고 있어요." : ""}</div>`; if (!data) { $("#graph").innerHTML = `<div class="empty">자료를 읽지 못했어요.</div>`; $("#meta").textContent = ""; } updLine(); }
+  } finally { $("#refresh").disabled = false; }
+}
+
+/* ---------- 정리 ---------- */
+function prepare() {
+  const commits = data.commits, bySha = new Map(commits.map(c => [c.sha, c]));
+  const prByMerge = new Map(), open = [];
+  for (const p of data.prs) {
+    if (p.merged && p.merge && bySha.has(p.merge)) prByMerge.set(p.merge, p);
+    else if (p.state === "open") open.push(p);
+  }
+  commits.forEach(c => { c.pr = prByMerge.get(c.sha) || null; c.title = c.msg.split("\n")[0]; c.body = c.msg.split("\n").slice(1).join("\n").trim(); });
+  // 부모보다 자식이 먼저 오도록 (API 는 날짜순)
+  const idx = new Map(commits.map((c, i) => [c.sha, i])), kids = new Map();
+  commits.forEach(c => c.parents.forEach(p => { if (idx.has(p)) kids.set(p, (kids.get(p) || 0) + 1); }));
+  const done = new Set(), order = [];
+  const left = new Map(kids);
+  while (order.length < commits.length) {
+    const c = commits.find(c => !done.has(c.sha) && !(left.get(c.sha) > 0)) || commits.find(c => !done.has(c.sha));
+    done.add(c.sha); order.push(c);
+    c.parents.forEach(p => { if (left.has(p)) left.set(p, left.get(p) - 1); });
+  }
+  return {order, bySha, open: open.sort((a, b) => b.created.localeCompare(a.created))};
+}
+const HIDE = {all: c => false, mine: c => c.bot, pr: c => !c.pr};
+
+/* ---------- 선 배치 ---------- */
+function layout(order, bySha, open) {
+  const hide = HIDE[filter] || HIDE.all;
+  const vis = sha => { let s = sha, guard = 0; while (s && bySha.has(s) && hide(bySha.get(s)) && guard++ < 5000) s = bySha.get(s).parents[0]; return s || null; };
+  const nodes = [];
+  open.forEach(p => nodes.push({open: true, pr: p, sha: "open:" + p.n, date: p.updated, ps: p.base ? [{sha: vis(p.base), dash: true}] : []}));
+  order.filter(c => !hide(c)).forEach(c => {
+    const ps = [];
+    c.parents.forEach(p => { const v = vis(p); if (v && !ps.some(x => x.sha === v)) ps.push({sha: v, dash: false}); });
+    // squash 로 합친 PR: 갈라진 main 커밋(base)에서 합친 커밋까지 점선 브랜치
+    if (c.pr && c.parents.length === 1 && c.pr.base) { const b = vis(c.pr.base); if (b && !ps.some(x => x.sha === b)) ps.push({sha: b, dash: true}); }
+    nodes.push(Object.assign(Object.create(c), {ps}));
+  });
+
+  const lanes = [], rows = [];
+  const X = i => 9 + i * LW, colorOf = i => i === 0 ? "var(--main)" : PAL[(i - 1) % PAL.length];
+  const free = () => { let i = lanes.indexOf(null); if (i < 0) { i = lanes.length; lanes.push(null); } return i; };
+  const pass = () => lanes.map((L, i) => L && {k: "v", x: X(i), y1: 0, y2: "100%", c: L.c, d: L.d}).filter(Boolean);
+  if (open.length && order.length) lanes[0] = {sha: nodes.find(n => !n.open)?.sha, c: colorOf(0), d: false}; // 진행 중 PR 이 있으면 main 을 0번 줄에 미리
+  let lastDay = null;
+  for (const n of nodes) {
+    const day = n.open ? "open" : kst(n.date).day;
+    if (day !== lastDay) { rows.push({day: true, label: n.open ? "진행 중인 PR" : (k => `${k.md} (${k.wd})`)(kst(n.date)), segs: pass(), w: lanes.length}); lastDay = day; }
+    const segs = [], hits = [];
+    lanes.forEach((L, i) => { if (L && L.sha === n.sha) hits.push(i); });
+    const col = hits.length ? hits[0] : free();
+    lanes.forEach((L, i) => {
+      if (!L) return;
+      if (L.sha === n.sha) segs.push(i === col ? {k: "v", x: X(i), y1: 0, y2: NY, c: L.c, d: L.d} : {k: "c", x1: X(i), y1: 0, x2: X(col), y2: NY, c: L.c, d: L.d});
+      else segs.push({k: "v", x: X(i), y1: 0, y2: "100%", c: L.c, d: L.d});
+    });
+    hits.forEach(i => lanes[i] = null);
+    n.col = col; n.c = colorOf(col);
+    n.ps.forEach((p, k) => {
+      if (k === 0) { lanes[col] = {sha: p.sha, c: colorOf(col), d: p.dash}; segs.push({k: "v", x: X(col), y1: NY, y2: "100%", c: colorOf(col), d: p.dash}); return; }
+      let j = lanes.findIndex(L => L && L.sha === p.sha);
+      if (j >= 0) { segs.push({k: "c", x1: X(col), y1: NY, x2: X(j), y2: CY, c: lanes[j].c, d: p.dash}); return; }
+      j = free(); lanes[j] = {sha: p.sha, c: colorOf(j), d: p.dash};
+      segs.push({k: "c", x1: X(col), y1: NY, x2: X(j), y2: CY, c: lanes[j].c, d: p.dash}, {k: "v", x: X(j), y1: CY, y2: "100%", c: lanes[j].c, d: p.dash});
+    });
+    rows.push({n, segs, w: lanes.length});
+    while (lanes.length && lanes[lanes.length - 1] === null) lanes.pop();
+  }
+  return rows;
+}
+
+function svg(segs, node, w) {
+  const dash = d => d ? ` stroke-dasharray="3 3"` : "";
+  segs = segs.map(g => g.y1 === 0 ? Object.assign({}, g, {y1: -1}) : g); // 줄 사이 틈 없이
+  let s = segs.map(g => g.k === "v"
+    ? `<line x1="${g.x}" y1="${g.y1}" x2="${g.x}" y2="${g.y2}" stroke="${g.c}" stroke-width="2"${dash(g.d)}/>`
+    : `<path d="M${g.x1} ${g.y1}C${g.x1} ${(g.y1 + g.y2) / 2} ${g.x2} ${(g.y1 + g.y2) / 2} ${g.x2} ${g.y2}" fill="none" stroke="${g.c}" stroke-width="2"${dash(g.d)}/>`).join("");
+  if (node) {
+    const x = 9 + node.col * LW;
+    if (node.open) s += `<circle cx="${x}" cy="${NY}" r="5" fill="var(--card)" stroke="${node.c}" stroke-width="2" stroke-dasharray="2 2"/>`;
+    else if (node.pr) s += `<circle cx="${x}" cy="${NY}" r="6.5" fill="var(--card)" stroke="${node.c}" stroke-width="2"/><circle cx="${x}" cy="${NY}" r="3.5" fill="${node.c}"/>`;
+    else if (node.bot) s += `<circle cx="${x}" cy="${NY}" r="3.5" fill="var(--card)" stroke="var(--bot)" stroke-width="2"/>`;
+    else s += `<circle cx="${x}" cy="${NY}" r="5" fill="${node.c}" stroke="var(--card)" stroke-width="2"/>`;
+  }
+  return `<svg aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- 그리기 ---------- */
+function updLine() {
+  if (!data) { $("#updInfo").innerHTML = ""; return; }
+  const k = kst(data.t);
+  $("#updInfo").innerHTML = `<b>${k.md} ${k.hm}</b>에 읽음 · GitHub 공개 API`;
+}
+function render() {
+  if (!data) return;
+  const {order, bySha, open} = prepare();
+  const nMine = order.filter(c => !c.bot).length, nPr = order.filter(c => c.pr).length;
+  const last = order[0] && kst(order[0].date);
+  $("#meta").innerHTML = `main 커밋 ${order.length}${data.full ? "" : "+"}개 · 직접 작업 ${nMine} · 자동 ${order.length - nMine} · PR ${nPr}${open.length ? ` (진행 중 ${open.length})` : ""}${last ? ` · 마지막 ${last.md} ${last.hm}` : ""}`;
+  updLine();
+  const F = [["all", "전체", order.length], ["mine", "직접 작업", nMine], ["pr", "PR 만", nPr]];
+  $("#filters").innerHTML = F.map(([id, l, n]) => `<button type="button" data-f="${id}" class="${filter === id ? "on" : ""}">${l} <span class="n">${n}</span></button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; store("git-history-filter", filter); render(); });
+  drawChart(order);
+  drawGraph(layout(order, bySha, open));
+}
+
+function drawGraph(rows) {
+  const W = Math.max(2, ...rows.map(r => r.w)), gw = 9 + (W - 1) * LW + 12;
+  const gl = (inner, w = 20) => `<svg width="${w}" height="16">${inner}</svg>`;
+  $("#gleg").innerHTML = [
+    `<span>${gl(`<circle cx="8" cy="8" r="5" fill="var(--main)"/>`)}직접 커밋</span>`,
+    `<span>${gl(`<circle cx="8" cy="8" r="3.5" fill="none" stroke="var(--bot)" stroke-width="2"/>`)}자동 커밋</span>`,
+    `<span>${gl(`<circle cx="8" cy="8" r="6" fill="none" stroke="var(--main)" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="var(--main)"/>`)}PR 합침</span>`,
+    `<span>${gl(`<line x1="2" y1="8" x2="26" y2="8" stroke="${PAL[0]}" stroke-width="2" stroke-dasharray="3 3"/>`, 28)}PR 브랜치 (갈라진 곳 → 합친 곳)</span>`,
+  ].join("");
+  if (!rows.length) { $("#graph").innerHTML = `<div class="empty">보여 줄 커밋이 없어요.</div>`; return; }
+  const url = `https://github.com/${OWNER}/${repo}`;
+  $("#graph").innerHTML = rows.map(r => {
+    const gut = `<div class="gut" style="width:${gw}px">${svg(r.segs, r.n, gw)}</div>`;
+    if (r.day) return `<div class="day">${gut}<div class="lab">${esc(r.label)}</div></div>`;
+    const n = r.n;
+    if (n.open) {
+      const p = n.pr, k = kst(p.created);
+      return `<div class="row" data-sha="${n.sha}">${gut}<div class="txt"><div class="t1">${esc(p.title)}<span class="bd open">진행 중 PR #${p.n}</span></div>
+        <div class="t2"><span>${k.md} ${k.hm}에 열림</span><span class="br">⎇ ${esc(p.branch)}</span></div>
+        <div class="det"><div class="lk"><a href="${url}/pull/${p.n}" target="_blank" rel="noopener">PR 보기 ↗</a></div></div></div></div>`;
+    }
+    const k = kst(n.date), pr = n.pr;
+    const title = pr ? n.title.replace(new RegExp(`\\s*\\(#${pr.n}\\)$`), "") : n.title;
+    const badges = (pr ? `<span class="bd pr">PR #${pr.n}</span>` : "") + (n.bot ? `<span class="bd auto">자동</span>` : "") + (n.parents.length > 1 && !pr ? `<span class="bd pr">합침</span>` : "");
+    return `<div class="row${n.bot ? " bot" : ""}${openSha === n.sha ? " open" : ""}" data-sha="${n.sha}">${gut}<div class="txt">
+      <div class="t1">${esc(title)}${badges}</div>
+      <div class="t2"><span>${k.hm}</span><span>${esc(n.bot ? n.who.replace(/\[bot\]$/, "") : n.who)}</span><span>${n.sha.slice(0, 7)}</span>${pr?.branch ? `<span class="br">⎇ ${esc(pr.branch)}</span>` : ""}</div>
+      <div class="det">${n.body ? `<pre>${esc(n.body)}</pre>` : ""}<div class="lk"><a href="${url}/commit/${n.sha}" target="_blank" rel="noopener">커밋 보기 ↗</a>${pr ? `<a href="${url}/pull/${pr.n}" target="_blank" rel="noopener">PR #${pr.n} 보기 ↗</a>` : ""}</div></div>
+    </div></div>`;
+  }).join("") + (data.full ? "" : `<div class="more">최근 ${data.commits.length}개까지 보여 줘요 · <a href="${url}/commits/main" target="_blank" rel="noopener">GitHub에서 전체 보기 ↗</a></div>`);
+  $("#graph").querySelectorAll(".row").forEach(el => el.onclick = e => {
+    if (e.target.closest("a")) return;
+    const on = !el.classList.contains("open");
+    $("#graph").querySelectorAll(".row.open").forEach(x => x.classList.remove("open"));
+    el.classList.toggle("open", on); openSha = on ? el.dataset.sha : null;
+  });
+}
+
+function drawChart(order) {
+  const days = [], today = kst(Date.now()).day, base = new Date(today + "T12:00:00+09:00");
+  for (let i = 29; i >= 0; i--) { const d = new Date(base - i * 864e5), k = kst(d); days.push({day: k.day, md: k.md, wd: k.wd, mine: 0, bot: 0}); }
+  const at = new Map(days.map(d => [d.day, d]));
+  order.forEach(c => { const d = at.get(kst(c.date).day); if (d) d[c.bot ? "bot" : "mine"]++; });
+  const max = Math.max(1, ...days.map(d => d.mine + d.bot));
+  const VW = 600, VH = 120, top = 8, bot = 18, bw = VW / 30, H = VH - top - bot;
+  const y = v => top + H - v / max * H;
+  let s = `<line x1="0" x2="${VW}" y1="${VH - bot}" y2="${VH - bot}" stroke="var(--line)"/>`;
+  s += `<text class="ax" x="0" y="${top - 1}">${max}</text>`;
+  days.forEach((d, i) => {
+    const x = i * bw + 2, w = bw - 4, hm = d.mine / max * H, hb = d.bot / max * H;
+    // 아래 직접(파랑), 위 자동(회색), 사이 2px 틈
+    if (d.mine) s += `<rect x="${x}" y="${VH - bot - hm}" width="${w}" height="${hm}" rx="2" fill="var(--main)"/>`;
+    if (d.bot) s += `<rect x="${x}" y="${VH - bot - hm - hb - (d.mine ? 2 : 0)}" width="${w}" height="${hb}" rx="2" fill="var(--bot)"/>`;
+    if (i % 7 === 2 || i === 29) s += `<text class="ax" x="${x + w / 2}" y="${VH - 4}" text-anchor="middle">${d.md}</text>`;
+    s += `<rect class="bar" data-i="${i}" x="${i * bw}" y="0" width="${bw}" height="${VH}" fill="transparent"><title>${d.md} 직접 ${d.mine} · 자동 ${d.bot}</title></rect>`;
+  });
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none" role="img" aria-label="최근 30일 날짜별 커밋 수">${s}</svg>`;
+  const tot = days.reduce((a, d) => (a.m += d.mine, a.b += d.bot, a), {m: 0, b: 0});
+  const cap0 = `30일 합계 <b>${tot.m + tot.b}</b>개 · 직접 ${tot.m} · 자동 ${tot.b} <span style="color:var(--muted)">· 막대를 누르면 그날 숫자</span>`;
+  $("#cap").innerHTML = cap0;
+  let sel = null;
+  $("#chart").querySelectorAll(".bar").forEach(b => {
+    const show = () => { const d = days[+b.dataset.i]; $("#cap").innerHTML = `<b>${d.md} (${d.wd})</b> · 직접 ${d.mine} · 자동 ${d.bot}`; };
+    b.addEventListener("mouseenter", show);
+    b.addEventListener("mouseleave", () => { if (sel === null) $("#cap").innerHTML = cap0; else $("#chart .bar[data-i='" + sel + "']").dispatchEvent(new Event("mouseenter")); });
+    b.addEventListener("click", () => { sel = sel === b.dataset.i ? null : b.dataset.i; if (sel === null) $("#cap").innerHTML = cap0; else show(); });
+  });
+  // 텍스트가 늘어나지 않도록 축 글자는 viewBox 비율 보정
+  const sv = $("#chart svg"), sx = sv.getBoundingClientRect().width / VW;
+  if (sx > 0) sv.querySelectorAll("text").forEach(t => { const x = +t.getAttribute("x"), yy = +t.getAttribute("y"); t.setAttribute("transform", `translate(${x} ${yy}) scale(${1 / sx} 1) translate(${-x} ${-yy})`); });
+}
+
+/* ---------- 저장소 탭 ---------- */
+$("#areas").innerHTML = REPOS.map(r => `<button type="button" data-r="${r.id}">${r.label}</button>`).join("");
+$("#areas").querySelectorAll("button").forEach(b => b.onclick = () => { location.hash = b.dataset.r; });
+function pick(id) {
+  const r = REPOS.find(x => x.id === id) || REPOS.find(x => x.id === store("git-history-repo")) || REPOS[0];
+  $("#areas").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === r.id));
+  if (repo === r.id) return;
+  repo = r.id; data = null; openSha = null; store("git-history-repo", r.id);
+  document.title = `커밋 기록 · ${r.id}`;
+  $("#err").innerHTML = ""; $("#graph").innerHTML = `<div class="empty">불러오는 중…</div>`; $("#meta").textContent = "불러오는 중…";
+  load(r.id, false);
+}
+$("#refresh").onclick = () => load(repo, true);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => data && render(), 200); });
+addEventListener("hashchange", () => pick(location.hash.slice(1)));
+pick(location.hash.slice(1));
+</script>
+</body>
+</html>
