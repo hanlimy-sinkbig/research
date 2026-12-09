@@ -12,6 +12,8 @@
        - 글이 지난번과 같으면 지난번 연결을 그대로 씀
        - 글만 다듬어서 나오는 장소(kw)가 그대로면 지난번 연결을 그대로 씀
        - 장소가 바뀌었거나 새 칸이면 places.json 의 kw(장소 이름 키워드)가 나오는 순서대로 연결
+         (단 '사 둔 도시락', '전날 둘러봄'처럼 다른 때를 되짚는 줄은 빼고 찾음)
+       - 하루 동선이 한 곳만 들렀다 되돌아오면(공항 › 삿포로역 › 공항, 숙소 제외) sync.json 의 revisits 와 페이지 ⚠️로 알려 줌
        - '(선택)'으로 시작하면 선택 일정(기본 동선에서 빠짐)
   4. 일정표 아래 '고려할 맛집' 목록으로 장소의 끼니 구분·평점·메모·예약완료를 갱신
        - 장소 목록에 없는 새 가게는 sync.json 의 unmatched 로 알려 줌 (좌표를 넣어 places.json 에 추가해야 지도에 나옴)
@@ -108,7 +110,8 @@ def parse_timetable(values: list[list[str]], bg: list[list[str]]):
                 lines = [x for x in (sanitize(ln) for ln in raw.splitlines()) if x]
                 if not lines:
                     continue
-                row = {"h": h, "text": " ".join(lines), "c": color_class(color(r, c)), "opt": raw.startswith("(선택)")}
+                row = {"h": h, "text": " ".join(lines), "c": color_class(color(r, c)), "opt": raw.startswith("(선택)"),
+                       "link": " ".join(ln for i, ln in enumerate(lines) if i == 0 or not BACKREF.search(ln))}   # 첫 줄(요약)은 늘 포함
                 if len(lines) > 1:      # 첫 줄 = 요약, 나머지 = 상세
                     row["sum"], row["det"] = lines[0], "\n".join(lines[1:])
                 d["rows"].append(row)
@@ -138,6 +141,11 @@ def parse_food(values: list[list[str]]):
 
 
 # ---------- 장소 연결 ----------
+# 그 시각에 있는 곳이 아니라 다른 때·다른 곳을 되짚는 상세 줄은 지도 연결에서 뺌
+#   예: '11:30에 사 둔 도시락', '공항에서 사 온', '전날 밤 유키토로 때 둘러봄', '다누키코지는 오후에 다녀옴'
+BACKREF = re.compile(r"사\s?[온둔]|에서 산\b|전날|어제|이미 (?:다녀|봄|본)|다녀옴|다녀왔|둘러봄|둘러봤")
+
+
 def match_places(text: str, places: list[dict]) -> list[str]:
     hits = []
     for p in places:
@@ -149,6 +157,32 @@ def match_places(text: str, places: list[dict]) -> list[str]:
         if pid not in seen:
             seen.add(pid)
             out.append(pid)
+    return out
+
+
+def base_route(rows: list[dict], by: dict) -> list[str]:
+    """페이지(template.html baseRoute)와 같은 기본 동선: 선택 일정·지도 밖 장소 빼고, 연달아 같은 곳은 한 번"""
+    out = []
+    for r in rows:
+        if r.get("opt"):
+            continue
+        for pid in r.get("ids", []):
+            p = by.get(pid)
+            if p and not p.get("offmap") and (not out or out[-1] != pid):
+                out.append(pid)
+    return out
+
+
+def revisits(days: list[dict], by: dict) -> list[dict]:
+    """하루 동선에서 한 곳만 들렀다 바로 되돌아오는 경우 (예: 공항 › 삿포로역 › 공항).
+    칸에 그 시각에 없는 장소가 적혀 지도에 잘못 찍혔을 때 생김. 숙소로 돌아오는 건 정상이라 뺌"""
+    out = []
+    for d in days:
+        route = base_route(d["rows"], by)
+        for a, b, c in zip(route, route[1:], route[2:]):
+            if a == c and by[a].get("cat") != "stay":
+                out.append({"day": d["label"], "id": a, "name": by[a].get("name", a), "via": by[b].get("name", b),
+                            "route": " › ".join(by[x].get("name", x) for x in route)})
     return out
 
 
@@ -185,13 +219,13 @@ def sync_trip(folder: Path, data: dict) -> dict:
             prev = oldrows.get((r["h"], r["text"]))
             if prev is None:    # 글만 다듬은 칸(요약·상세로 나눔 등): 같은 시간 칸에 나오는 장소가 그대로면 지난번 연결 유지
                 same = oldhour.get(r["h"])
-                if same is not None and set(match_places(same["text"], places)) == set(match_places(r["text"], places)):
+                if same is not None and set(match_places(same["text"], places)) == set(match_places(r["link"], places)):
                     prev = same
                     changed += 1
             if prev is not None:
                 ids = prev.get("ids", [])
             else:
-                ids = match_places(r["text"], places)
+                ids = match_places(r["link"], places)
                 changed += 1
                 auto.append({"day": d["label"], "h": r["h"], "text": r["text"], "ids": ids})
             row = {"h": r["h"], "text": r["text"], "ids": ids}
@@ -240,13 +274,15 @@ def sync_trip(folder: Path, data: dict) -> dict:
     (dd / "places.json").write_text(json.dumps(pl, ensure_ascii=False, indent=1), encoding="utf-8")
     status = {"synced": now, "ok": True, "days": len(new_days), "rows": sum(len(d["rows"]) for d in new_days),
               "changed_rows": changed, "removed_rows": max(0, removed), "places_updated": updated,
-              "auto_linked": auto, "unmatched": unmatched}
+              "auto_linked": auto, "unmatched": unmatched, "revisits": revisits(new_days, by)}
     (dd / "sync.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"[{folder.name}] 날짜 {len(new_days)} · 칸 {status['rows']} (바뀐 칸 {changed}) · 장소 갱신 {updated} · 목록에 없는 가게 {len(unmatched)}")
     for a in auto:
         print(f"   새/바뀐 칸 {a['day']} {a['h']}시 → {a['ids'] or '연결 없음'} | {a['text'][:50]}")
     for u in unmatched:
         print(f"   장소 목록에 없음: {u['slot']} {u['name']}")
+    for v in status["revisits"]:
+        print(f"   ⚠️ {v['day']} 동선이 {v['name']} › {v['via']} › {v['name']}로 되돌아옴: {v['route']}")
     return status
 
 
