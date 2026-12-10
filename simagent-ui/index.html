@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimAgent 하단 중심 레이아웃</title>
+<meta name="robots" content="noindex">
+<!-- 외부 의존성 없음: 순수 HTML + CSS + 바닐라 JS, 시스템 폰트, 인라인 SVG -->
+<style>
+:root{
+  --bg:#1F1F1E; --side:#171716; --panel:#1A1A19; --surface:#232321; --surface-2:#2A2A28;
+  --hover:#2E2E2C; --line:#2A2A28; --text:#ECECEA; --text-2:#C4C3BD; --muted:#A3A29C; --faint:#85847E;
+  --accent:#1E7F76; --accent-hover:#26968C; --dock-h:140px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+a.btn{text-decoration:none}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent}
+.app{height:100vh;display:flex;overflow:hidden}
+.col{display:flex;flex-direction:column;flex-shrink:0}
+.head{height:56px;display:flex;align-items:center;padding:0 12px}
+.dock{height:var(--dock-h);border-top:1px solid var(--line);padding:12px 12px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.grow{flex:1;min-height:0;overflow:auto}
+.btn{height:32px;border-radius:8px;padding:0 8px;color:var(--muted);font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--hover);color:var(--text)}
+.btn.icon{width:32px;padding:0}
+.btn.fill{background:#262624;color:#D6D5D0}
+.btn.pri{background:var(--accent);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--accent-hover)}
+.btn.sm{height:28px;border-radius:6px}
+.btn.sm.icon{width:28px}
+.avatar{width:24px;height:24px;border-radius:50%;background:#1E5C56;color:#CDEDEA;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.label{padding:10px 16px 0;font-size:11px;color:var(--muted);font-weight:600}
+.list{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
+.list button{text-align:left;border-radius:6px;padding:7px 10px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list button:hover,.list button.on{background:#262624;color:var(--text)}
+.search{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:var(--surface);color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:12px;outline:none}
+::placeholder{color:var(--faint)}
+/* 좌측 */
+#left{position:relative;width:var(--left-w,260px);background:var(--side);border-right:1px solid var(--line)}
+#leftRail,#rightRail{width:56px;background:var(--side);border-right:1px solid var(--line);align-items:center}
+#leftRail .dock{align-items:center;width:100%}
+/* 가운데 */
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+main .head{justify-content:center;font-weight:600;color:var(--text-2)}
+.msgs{padding:24px}
+.thread{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:24px;font-size:14px;line-height:1.75;color:#DEDDD8}
+.thread p{margin:0 0 12px}
+.me{align-self:flex-end;max-width:80%;background:#2C2C2A;border-radius:14px;padding:10px 14px;line-height:1.6;color:var(--text)}
+.composer-wrap{height:var(--dock-h);padding:12px 24px;display:flex;flex-direction:column;justify-content:flex-end}
+.composer-inner{max-width:720px;width:100%;margin:0 auto;position:relative}
+.composer{background:var(--surface-2);border-radius:14px;padding:10px 10px 8px}
+.composer textarea{width:100%;height:32px;border:0;resize:none;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:2px 4px;outline:none}
+.bar{display:flex;align-items:center;gap:2px}
+.spacer{flex:1}
+.note{text-align:center;font-size:10px;color:var(--faint);margin-top:6px}
+.menu{position:absolute;bottom:126px;right:40px;width:220px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;z-index:5}
+.menu button{width:100%;text-align:left;border-radius:6px;padding:8px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menu .opt{display:flex;flex-direction:column;gap:2px}
+.menu .sub{font-size:11px;color:var(--muted)}
+.menu button:hover{background:#262624}
+.menu .check{color:#5CC8BE;font-weight:700}
+/* 우측 */
+#right{position:relative;width:var(--right-w,340px);background:var(--panel);border-left:1px solid var(--line)}
+#right .head{padding:0 16px;font-weight:600}
+#rightRail{background:var(--panel);border-right:0;border-left:1px solid var(--line);align-items:stretch}
+#rightRail .dock{align-items:flex-start}
+.cards{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.card{border-radius:10px;padding:10px 12px;background:var(--surface)}
+.card b{display:block;font-weight:600;margin-bottom:2px}
+.card span{font-size:11px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:6px}
+.row .btn.fill,.row .btn.pri{flex:1}
+.tabs{flex:1;display:flex;background:var(--surface);border-radius:8px;padding:2px;gap:2px}
+.tabs button{flex:1;height:28px;border-radius:6px;font-size:12px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:#3A3A37;color:var(--text);font-weight:600}
+.usage{gap:6px;padding:0 6px;color:#5BD08A;white-space:nowrap}
+.usage:hover{color:#5BD08A}
+.usage-wrap{position:relative;display:inline-flex}
+.tip{display:none;position:absolute;bottom:36px;left:0;width:280px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:10px 12px;z-index:6;flex-direction:column;gap:8px}
+.usage-wrap:hover .tip,.usage-wrap:focus-within .tip{display:flex}
+.tip-title{font-size:11px;color:var(--muted);font-weight:600}
+.tip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.tip-row .opt{display:flex;flex-direction:column;gap:1px}
+.tip-row .sub{font-size:11px;color:var(--muted)}
+.tip-row .stat{color:#5BD08A;white-space:nowrap}
+.btn.send{background:#4A4A47;color:var(--text)}
+.btn.send:hover{background:#5C5C58}
+.usage .dot{width:6px;height:6px;border-radius:50%;background:#5BD08A}
+/* 우측 패널 탭 */
+.pane-wrap{padding:8px 16px 0}
+.ctx-sec{padding:14px 0;border-bottom:1px solid #333331}
+.ctx-sec:first-child{padding-top:6px}
+.ctx-sec:last-child{border-bottom:0}
+.ctx-sec summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:var(--text)}
+.ctx-sec summary::-webkit-details-marker{display:none}
+.ctx-sec .chev{transition:transform .15s}
+.ctx-sec[open]>summary{margin-bottom:8px}
+.ctx-sec[open]>summary .chev{transform:rotate(90deg)}
+.ctx-sec p{margin:0;font-size:12px;line-height:1.6;color:var(--text-2)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-2)}
+.steps li{display:flex;align-items:center;gap:8px}
+.steps .now{color:var(--text)}
+.steps .todo{color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+.chips span{background:#262624;color:var(--text-2);border-radius:6px;padding:4px 8px}
+.pane-wrap .cards,.pane-wrap .list{padding:8px 0}
+.rules{width:100%;border-collapse:collapse;font-size:12px}
+.rules th{text-align:left;vertical-align:middle;padding:4px 8px 4px 0;width:56px;font-weight:600;color:var(--text);white-space:nowrap}
+.rules th small{display:block;font-weight:400;font-size:10px;color:var(--faint);white-space:normal}
+.rules td{padding:4px 0}
+.rules input{width:100%;height:28px;border:0;border-radius:0;background:#1F1F1E;color:#D6D5D0;font:inherit;font-size:12px;padding:0 8px;outline:none}
+.rules input:focus{background:#232321;color:var(--text)}
+.skills .nm{flex:1}
+.skills .used{font-size:11px;color:#5BD08A}
+.skills .avail{font-size:11px;color:var(--faint)}
+.vsep{width:1px;height:16px;background:#333331;margin:0 6px}
+.icon-tabs{display:flex;gap:2px}
+.icon-tabs [aria-selected="true"]{background:var(--hover);color:var(--text)}
+/* 프로젝트 트리 */
+.tree{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
+.proj-row,.sess-row{position:relative;display:flex;align-items:center;border-radius:6px}
+.proj-row>.name{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;border-radius:6px;padding:7px 8px;color:var(--text)}
+.proj-row>.name:hover{background:#262624}
+.proj-row .chev{transition:transform .15s}
+.proj.open .chev{transform:rotate(90deg)}
+.proj .acts{display:none;align-items:center;gap:0;padding-right:4px}
+.proj.open .acts{display:flex}
+.mini{width:24px;height:24px;border-radius:6px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+.mini:hover{background:var(--hover);color:var(--text)}
+.plus-wrap{position:relative;display:inline-flex}
+.hint{display:none;position:absolute;top:28px;right:0;white-space:nowrap;background:#3A3A37;color:var(--text);font-size:11px;padding:5px 8px;border-radius:6px;z-index:8;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.plus-wrap:hover .hint,.plus-wrap:focus-within .hint{display:block}
+.sessions{display:none;margin:0 0 4px 14px;padding-left:6px;border-left:1px solid #3A3A37;flex-direction:column;gap:1px}
+.proj.open .sessions{display:flex}
+.sess-row .tick{width:8px;height:1px;background:#3A3A37;flex-shrink:0}
+.sess-row .name{flex:1;min-width:0;text-align:left;border-radius:6px;padding:6px 8px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-row:hover .name,.sess-row.menu-on .name{background:#262624}
+.sess-row .age{min-width:28px;height:24px;margin-right:4px;border-radius:6px;color:var(--faint);font-size:11px;padding:0 4px}
+.sess-row .age .dots{display:none}
+.sess-row:hover .age .t,.sess-row.menu-on .age .t{display:none}
+.sess-row:hover .age .dots,.sess-row.menu-on .age .dots{display:inline}
+.sess-row .age:hover{background:var(--hover);color:var(--text)}
+.ctx{position:absolute;top:30px;right:4px;width:150px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;z-index:9}
+.ctx button{width:100%;text-align:left;border-radius:6px;padding:7px 10px;font-size:12px}
+.ctx button:hover{background:#262624}
+.ctx .danger{color:#F08A80}
+/* 경계선 드래그로 크기 조절 */
+.rz{position:absolute;top:0;width:6px;height:100%;cursor:col-resize;z-index:4;touch-action:none}
+.rz:hover,.rz.active{background:rgba(92,200,190,.45)}
+#left .rz{right:-3px}
+#right .rz{left:-3px}
+body.resizing{cursor:col-resize;user-select:none}
+.no-hit{display:none !important}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 좌측 패널 (펼침) -->
+  <aside id="left" class="col">
+    <div class="rz" data-resize="left" role="separator" aria-orientation="vertical" aria-label="좌측 영역 크기 조절" tabindex="0" title="드래그해서 크기 조절, 더블클릭하면 기본 크기"></div>
+    <div class="head">
+      <button class="btn" style="color:var(--text);font-size:13px;font-weight:600"><span class="avatar">씽</span>씽크빅
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+    <div class="label" style="padding-top:4px">프로젝트</div>
+    <div class="tree" id="projects"></div>
+    <div class="label">최근</div>
+    <div class="list grow" id="recents"></div>
+    <div class="dock">
+      <label class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input placeholder="대화 검색" aria-label="대화 검색"><span style="font-size:10px;color:var(--faint)">Ctrl K</span>
+      </label>
+      <div class="row" style="gap:2px">
+        <a class="btn icon" href="#help" aria-label="도움말" title="도움말"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
+        <button class="btn icon" aria-label="설정" title="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+        <span class="spacer"></span>
+        <button class="btn icon" aria-label="프로젝트" title="프로젝트"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button class="btn icon" aria-label="새 채팅" title="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <span class="vsep"></span>
+        <button class="btn icon" data-toggle="left" aria-label="사이드바 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 좌측 패널 (접힘) -->
+  <aside id="leftRail" class="col" hidden>
+    <div class="head"><span class="avatar">씽</span></div>
+    <div class="grow"></div>
+    <div class="dock">
+      <button class="btn icon" aria-label="대화 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="btn icon" aria-label="새 채팅" title="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="btn icon" data-toggle="left" aria-label="사이드바 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button>
+    </div>
+  </aside>
+
+  <!-- 가운데: 대화 + 입력창 -->
+  <main>
+    <div class="head">분기 보고서 초안 검토</div>
+    <div class="grow msgs">
+      <div class="thread">
+        <div class="me">첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.</div>
+        <div>
+          <p>초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다.</p>
+          <p>1. [핵심 요약 1]<br>2. [핵심 요약 2]<br>3. [핵심 요약 3]</p>
+          <p style="margin:0">수정이 필요한 문장은 <b>수정 제안</b> 문서로 정리해 두었습니다. 오른쪽 패널의 컨텍스트와 파일 탭에서 확인할 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+    <div class="composer-wrap">
+      <div class="composer-inner">
+        <div class="menu" id="levelMenu" style="left:290px;right:auto;width:140px" hidden></div>
+        <div class="menu" id="modelMenu" style="left:84px;right:auto;width:260px" hidden></div>
+        <div class="menu" id="modeMenu" style="left:30px;right:auto;width:160px" hidden></div>
+        <div class="composer">
+          <textarea aria-label="메시지 입력" placeholder="SimAgent에게 메시지 보내기"></textarea>
+          <div class="bar">
+            <button class="btn sm icon" aria-label="파일 첨부"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="btn sm" id="modeBtn" aria-label="모드 선택" aria-haspopup="true" aria-expanded="false"><span id="modeName">Auto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button class="btn sm" id="modelBtn" aria-label="모델 선택" aria-haspopup="true" aria-expanded="false" style="white-space:nowrap"><span id="modelName">GLM-5.3 Flash</span><span id="modelSub" style="color:var(--faint)">/ SimAgent LLM</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button class="btn sm" id="levelBtn" aria-label="응답 수준 선택" aria-haspopup="true" aria-expanded="false"><span id="levelName">Default</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="usage-wrap">
+              <button class="btn sm usage" aria-label="모델별 실시간 사용량" aria-describedby="usageTip"><span class="dot"></span>256 tok/s 10명</button>
+              <div class="tip" id="usageTip" role="tooltip">
+                <div class="tip-title">모델별 실시간 사용량</div>
+                <div class="tip-row"><span class="opt"><span>GLM-5.3 Flash</span><span class="sub">SimAgent LLM</span></span><span class="stat">256 tok/s · 10명</span></div>
+                <div class="tip-row"><span class="opt"><span>GLM-5.3 Flash(DS API)</span><span class="sub">DS Assistant API</span></span><span class="stat">180 tok/s · 4명</span></div>
+              </div>
+            </span>
+            <span class="spacer"></span>
+            <button class="btn sm icon send" aria-label="보내기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 우측 패널 (펼침) -->
+  <aside id="right" class="col">
+    <div class="rz" data-resize="right" role="separator" aria-orientation="vertical" aria-label="우측 영역 크기 조절" tabindex="0" title="드래그해서 크기 조절, 더블클릭하면 기본 크기"></div>
+    <div class="grow pane-wrap">
+      <div data-pane="context">
+        <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>지침</summary>
+          <table class="rules"><tbody>
+              <tr><th scope="row">전역</th><td><input aria-label="전역 지침" value="한국어 존댓말로 간결하게 답변"></td></tr>
+              <tr><th scope="row">프로젝트</th><td><input aria-label="프로젝트 지침" value="사내 문체 가이드를 따른다"></td></tr>
+              <tr><th scope="row">폴더</th><td><input aria-label="폴더 지침" value="수치와 고유명사는 바꾸지 않는다"></td></tr>
+              <tr><th scope="row">세션</th><td><input aria-label="세션 지침" value="수정 제안은 원문과 함께 표시"></td></tr>
+          </tbody></table></details>
+        <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>진행상황</summary>
+          <ul class="steps">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BD08A" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>초안 파일 읽기</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BD08A" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>핵심 내용 요약</li>
+            <li class="now"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5CC8BE" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>문장 수정 제안 정리 중</li>
+            <li class="todo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>최종 검토</li>
+          </ul></details>
+        <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>스킬</summary>
+          <ul class="steps skills">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">문서 요약</span><span class="used">사용함</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">문체 교정</span><span class="used">사용함</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">사내 문서 검색</span><span class="avail">사용 가능</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">표 데이터 추출</span><span class="avail">사용 가능</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">번역</span><span class="avail">사용 가능</span></li>
+          </ul></details>
+        <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>파일</summary>
+          <ul class="steps"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>분기보고서_초안.docx</li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>수정 제안.md</li></ul></details>
+      </div>
+      <div data-pane="files" class="cards" hidden>
+        <div class="card"><b>분기보고서_초안.docx</b><span>업로드한 파일</span></div>
+        <div class="card"><b>수정 제안.md</b><span>생성된 문서 · 방금</span></div>
+        <div class="card"><b>핵심 요약.md</b><span>생성된 문서 · 방금</span></div>
+      </div>
+      <div data-pane="more" class="list" hidden>
+        <button>에이전트 설정</button><button>대화 내보내기</button><button>대화 공유</button>
+      </div>
+    </div>
+    <div class="dock">
+      <label class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="infoSearch" type="search" placeholder="정보 검색" aria-label="지침, 진행상황, 스킬, 파일 검색">
+      </label>
+      <div class="row" style="gap:2px">
+        <button class="btn icon" data-toggle="right" aria-label="패널 접기" title="패널 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M9 10l2 2-2 2"/></svg></button>
+        <span class="vsep"></span>
+        <div class="icon-tabs" role="tablist" aria-label="우측 패널 탭">
+          <button class="btn icon" role="tab" data-tab="context" data-title="컨텍스트" aria-selected="true" aria-label="컨텍스트 패널" title="컨텍스트 패널"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="files" data-title="파일" aria-selected="false" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="more" data-title="더보기" aria-selected="false" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 우측 패널 (접힘) -->
+  <aside id="rightRail" class="col" hidden>
+    <div class="grow"></div>
+    <div class="dock">
+      <button class="btn icon" data-toggle="right" aria-label="패널 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 10l-2 2 2 2"/></svg></button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 좌/우 패널 접기·펼치기
+  document.querySelectorAll('[data-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var side = b.getAttribute('data-toggle');
+      var open = $(side), rail = $(side + 'Rail');
+      var opening = open.hidden;
+      open.hidden = !opening; rail.hidden = opening;
+    });
+  });
+
+  // 프로젝트 트리
+  var FOLDER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  var CHEV = '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  var PLUS = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var projects = [
+    { name: '프로젝트 1', open: true },
+    { name: '프로젝트 2', open: false },
+    { name: '프로젝트 3', open: false }
+  ];
+  var ages = ['2h', '5h', '1d', '3d', '2w'];
+  var openCtx = null;
+  function closeCtx() {
+    if (!openCtx) return;
+    openCtx.menu.remove(); openCtx.row.classList.remove('menu-on'); openCtx = null;
+  }
+  function showCtx(row) {
+    var same = openCtx && openCtx.row === row;
+    closeCtx(); if (same) return;
+    var m = document.createElement('div'); m.className = 'ctx'; m.setAttribute('role', 'menu');
+    [['이름 변경'], ['고정'], ['공유'], ['삭제', 'danger']].forEach(function (it) {
+      var b = document.createElement('button'); b.textContent = it[0]; b.setAttribute('role', 'menuitem');
+      if (it[1]) b.className = it[1];
+      b.addEventListener('click', closeCtx);
+      m.appendChild(b);
+    });
+    row.appendChild(m); row.classList.add('menu-on'); openCtx = { row: row, menu: m };
+  }
+  document.addEventListener('click', function (e) {
+    if (openCtx && !openCtx.row.contains(e.target)) closeCtx();
+  });
+  projects.forEach(function (p) {
+    var wrap = document.createElement('div'); wrap.className = 'proj' + (p.open ? ' open' : '');
+    var row = document.createElement('div'); row.className = 'proj-row';
+    var name = document.createElement('button'); name.className = 'name';
+    name.innerHTML = CHEV + FOLDER; var t = document.createElement('span'); t.textContent = p.name; name.appendChild(t);
+    name.setAttribute('aria-expanded', String(p.open));
+    name.addEventListener('click', function () {
+      var o = wrap.classList.toggle('open'); name.setAttribute('aria-expanded', String(o)); closeCtx();
+    });
+    var acts = document.createElement('span'); acts.className = 'acts';
+    var more = document.createElement('button'); more.className = 'mini'; more.textContent = '…'; more.setAttribute('aria-label', '프로젝트 추가 명령');
+    more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row); });
+    var pw = document.createElement('span'); pw.className = 'plus-wrap';
+    var plus = document.createElement('button'); plus.className = 'mini'; plus.innerHTML = PLUS; plus.setAttribute('aria-label', '새로운 세션 생성');
+    var hint = document.createElement('span'); hint.className = 'hint'; hint.setAttribute('role', 'tooltip'); hint.textContent = '새로운 세션 생성';
+    pw.appendChild(plus); pw.appendChild(hint);
+    acts.appendChild(more); acts.appendChild(pw);
+    row.appendChild(name); row.appendChild(acts); wrap.appendChild(row);
+    var list = document.createElement('div'); list.className = 'sessions';
+    ages.forEach(function (age, i) {
+      var r = document.createElement('div'); r.className = 'sess-row';
+            var n = document.createElement('button'); n.className = 'name'; n.textContent = '세션 ' + (i + 1);
+      var a = document.createElement('button'); a.className = 'age'; a.setAttribute('aria-label', '세션 추가 명령');
+      a.innerHTML = '<span class="t"></span><span class="dots">…</span>'; a.firstChild.textContent = age;
+      a.addEventListener('click', function (e) { e.stopPropagation(); showCtx(r); });
+      r.appendChild(n); r.appendChild(a); list.appendChild(r);
+    });
+    wrap.appendChild(list); $('projects').appendChild(wrap);
+  });
+
+  // 경계선 드래그로 좌/우 영역 크기 조절 (Pointer Events, 라이브러리 없음)
+  var SIZES = { left: { def: 260, min: 200, max: 420, dir: 1 }, right: { def: 340, min: 260, max: 560, dir: -1 } };
+  function setWidth(side, w) {
+    var c = SIZES[side]; w = Math.min(c.max, Math.max(c.min, Math.round(w)));
+    document.documentElement.style.setProperty('--' + side + '-w', w + 'px');
+    try { localStorage.setItem('simagent.' + side + 'W', w); } catch (e) {}
+    return w;
+  }
+  Object.keys(SIZES).forEach(function (side) {
+    var saved = null;
+    try { saved = parseInt(localStorage.getItem('simagent.' + side + 'W'), 10); } catch (e) {}
+    if (saved) setWidth(side, saved);
+  });
+  document.querySelectorAll('[data-resize]').forEach(function (h) {
+    var side = h.getAttribute('data-resize'), c = SIZES[side];
+    h.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var x0 = e.clientX, w0 = $(side).getBoundingClientRect().width;
+      h.setPointerCapture(e.pointerId); h.classList.add('active'); document.body.classList.add('resizing');
+      function move(ev) { setWidth(side, w0 + c.dir * (ev.clientX - x0)); }
+      function up() {
+        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up);
+        h.classList.remove('active'); document.body.classList.remove('resizing');
+      }
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+    });
+    h.addEventListener('dblclick', function () { setWidth(side, c.def); });
+    h.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 40 : 10, w = $(side).getBoundingClientRect().width;
+      if (e.key === 'ArrowLeft') { setWidth(side, w - step * c.dir); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { setWidth(side, w + step * c.dir); e.preventDefault(); }
+    });
+  });
+
+  // 최근 대화 목록
+  ['사내 API 문서 요약','회의록 액션 아이템 정리','SQL 쿼리 최적화','신규 입사자 온보딩 FAQ','보안 정책 문서 번역','데이터 파이프라인 오류 분석','주간 업무 보고 작성','고객 문의 답변 초안']
+    .forEach(function (t) { var b = document.createElement('button'); b.textContent = t; $('recents').appendChild(b); });
+
+  // 우측 패널 탭: 아이콘 버튼을 누르면 위쪽 내용 전체가 바뀜
+  document.querySelectorAll('[data-tab]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var id = t.getAttribute('data-tab');
+      document.querySelectorAll('[data-tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+      document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== id; });
+    });
+  });
+
+  // 우측 정보 검색: 지침/진행상황/스킬/파일 항목을 글자로 걸러냄
+  $('infoSearch').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase();
+    if (q) { // 검색 중에는 컨텍스트 탭으로 전환
+      var ctxTab = document.querySelector('[data-tab="context"]');
+      if (ctxTab.getAttribute('aria-selected') !== 'true') ctxTab.click();
+    }
+    document.querySelectorAll('[data-pane="context"] .ctx-sec').forEach(function (sec) {
+      var title = sec.querySelector('summary').textContent.toLowerCase();
+      var titleHit = q && title.indexOf(q) !== -1;
+      var any = false;
+      sec.querySelectorAll('li, tr').forEach(function (item) {
+        var input = item.querySelector('input');
+        var text = (item.textContent + ' ' + (input ? input.value : '')).toLowerCase();
+        var hit = !q || titleHit || text.indexOf(q) !== -1;
+        item.classList.toggle('no-hit', !hit); if (hit) any = true;
+      });
+      var p = sec.querySelector('p');
+      if (p) { var ph = !q || titleHit || p.textContent.toLowerCase().indexOf(q) !== -1; p.classList.toggle('no-hit', !ph); if (ph) any = true; }
+      sec.classList.toggle('no-hit', !!q && !any && !titleHit);
+      if (q && (any || titleHit)) sec.open = true;
+    });
+  });
+
+  // 위로 열리는 선택 메뉴 (모드 / 모델)
+  function makePicker(btnId, menuId, nameId, options) {
+    var btn = $(btnId), menu = $(menuId), label = $(nameId);
+    function render() {
+      menu.innerHTML = '';
+      options.forEach(function (name) {
+        var b = document.createElement('button');
+        var sub = null;
+        if (Array.isArray(name)) { sub = name[0]; name = name[1]; }
+        var l = document.createElement('span'); l.className = 'opt';
+        if (sub) { var t = document.createElement('span'); t.className = 'sub'; t.textContent = sub; l.appendChild(t); }
+        var n = document.createElement('span'); n.textContent = name; l.appendChild(n);
+        var c = document.createElement('span'); c.className = 'check'; c.textContent = name === label.textContent ? '✓' : '';
+        b.appendChild(l); b.appendChild(c);
+        b.addEventListener('click', function () {
+          label.textContent = name;
+          var subLabel = document.getElementById(nameId.replace('Name', 'Sub'));
+          if (subLabel && sub) subLabel.textContent = '/ ' + sub;
+          set(false);
+        });
+        menu.appendChild(b);
+      });
+    }
+    function set(open) {
+      if (open) { closeAll(); render(); }
+      menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    }
+    btn.addEventListener('click', function () { set(menu.hidden); });
+    return set;
+  }
+  var pickers = [];
+  function closeAll() { pickers.forEach(function (set) { set(false); }); }
+  pickers.push(makePicker('modeBtn', 'modeMenu', 'modeName', ['Auto', 'Build', 'Plan']));
+  pickers.push(makePicker('levelBtn', 'levelMenu', 'levelName', ['MAX', 'High', 'Low', 'Default']));
+  pickers.push(makePicker('modelBtn', 'modelMenu', 'modelName', [['SimAgent LLM', 'GLM-5.3 Flash'], ['DS Assistant API', 'GLM-5.3 Flash(DS API)']]));
+})();
+</script>
+</body>
+</html>
