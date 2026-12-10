@@ -113,8 +113,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .layer.dragging{box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .layer-row{display:flex;align-items:center;gap:6px;font-size:12px;min-height:32px}
 .layer .ord{flex:none;width:14px;text-align:center;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
-.layer .lname{flex:none;width:52px;height:28px;line-height:28px;font-weight:600;color:var(--text);white-space:nowrap;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:4px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.layer .lname:hover,.kgrip:hover{background:#262624}
+.layer .lname{flex:none;width:52px;height:28px;line-height:28px;font-weight:600;color:var(--text);white-space:nowrap}
 .dragging .lname,.dragging .kgrip{cursor:grabbing}
 .kcard.dragging{background:var(--panel);box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .layer input[type=text],.kcard input[type=text]{flex:1;min-width:0;height:28px;border:0;border-radius:0;background:#1F1F1E;color:#D6D5D0;font:inherit;font-size:12px;padding:0 8px;outline:none}
@@ -1286,21 +1285,19 @@ body.d2 .raw{padding:1px 0}
   }, 1000);
 
 
-  // ===== 지침: 층(우선순위) + 사용자 노하우 카드 =====
-  //  1) 전역·사용자·프로젝트·폴더·세션 지침을 한 화면에 위아래로 놓고, 위에 있을수록 우선. 층 이름을 누른 채 끌어 순서 변경
-  //  2) 사용자 지침은 "노하우 카드" 여러 개: 카드마다 켜기/끄기, 수정 이력, 이전 버전으로 되돌리기
-  //  3) 대화의 "지침으로 저장" 버튼으로 카드를 바로 추가
-  //  4) 모델별로 층 순서를 따로 저장(프리셋)
-  //  5) 카드 내용이 글이 아니라 파일 경로이면 "확인"으로 존재 여부를 검사(파랑=있음, 빨강=없음). 있는 경로는 누르면 파일 탭에서 열림
-  var MODELS = ['GLM-5.3 Flash', 'GLM-5.3 Flash(DS API)'];
+  // ===== 지침: 전역 > 프로젝트 > 사용자 (순서 고정, 사용자 확정 2026-12-10) =====
+  //  - 전역: 관리자가 정한 항목. 일반 사용자에게는 잠금, 보기만
+  //  - 프로젝트, 사용자: 같은 구성. 한 줄 = 파일 또는 폴더 경로 하나(켜기/끄기, 확인/수정, … 메뉴의 이력·이동·삭제, 줄을 끌어 순서 변경)
+  //  - 경로는 "확인"으로 존재 여부를 검사(파랑=있음, 빨강=없음). 파일은 누르면 파일 탭에서 열리고, 폴더는 아래 .md 목록이 펼쳐짐
+  //  - 대화의 "지침으로 저장" 버튼은 내용을 새 파일로 만들어 사용자 지침에 추가
+  //  - 모델별 지침 조정은 관리자 영역이라 사용자 화면에 없음
   var LOCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   var LAYERS = {
-    session: { name: '세션', text: '수정 제안은 원문과 함께 표시' },
-    folder: { name: '폴더', text: '수치와 고유명사는 바꾸지 않는다' },
-    project: { name: '프로젝트', text: '사내 문체 가이드를 따른다' },
-    user: { name: '사용자', open: true },
-    global: { name: '전역', open: true, locked: ['한국어 존댓말로 간결하게 답변', '사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
+    global: { name: '전역', open: true, locked: ['한국어 존댓말로 간결하게 답변', '사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] },
+    project: { name: '프로젝트', open: true, cards: [] },
+    user: { name: '사용자', open: true, cards: [] }
   };
+  var LAYER_ORDER = ['global', 'project', 'user'];
   // 사용자 지침은 파일로만 넣는다(사용자 확정, 2026-12-10). 카드 한 줄 = 파일 경로 하나. hist는 경로를 바꾼 이력
   var CARDS = [
     { on: true, open: false, chk: 'ok', hist: [['11-04', '~/simagent/rules/summary-v1.md'], ['11-10', '~/simagent/rules/summary-v2.md'], ['11-14', '~/simagent/rules/summary-v3.md'], ['11-18', '~/simagent/rules/summary-v4.md'], ['11-21', '~/simagent/rules/summary-v5.md'], ['11-27', '~/simagent/rules/summary-v6.md'], ['12-08', '~/simagent/rules/report-summary.md']] },
@@ -1329,57 +1326,48 @@ body.d2 .raw{padding:1px 0}
   for (var sv = 1; sv <= 6; sv++) RULE_FILES['~/simagent/rules/summary-v' + sv + '.md'] = ['요약 형식 ' + sv + '번째 판'];
   // 글이 아니라 경로인지 판별: 내용이 / 또는 ~ 로 시작하면 경로로 본다(사용자 확정, 2026-12-10)
   function isPath(t) { return /^[\/~]/.test((t || '').trim()); }
-  // 모델별 프리셋: 층 순서(위가 우선). ''는 모든 모델에 쓰는 기본값
-  var PRESETS = { '': ['session', 'folder', 'project', 'user', 'global'], 'GLM-5.3 Flash': ['session', 'user', 'folder', 'project', 'global'], 'GLM-5.3 Flash(DS API)': ['session', 'folder', 'project', 'global', 'user'] };
-  var preset = '';
+  LAYERS.user.cards = CARDS;
+  // 프로젝트 지침 예시: 프로젝트 폴더 안의 파일 하나와 폴더 하나
+  LAYERS.project.cards = [
+    { on: true, open: false, chk: 'ok', hist: [['11-20', '/projects/q4-report/rules/draft-guide.md'], ['12-03', '/projects/q4-report/rules/style-guide.md']] },
+    { on: true, open: false, chk: 'ok', fold: false, hist: [['12-05', '/projects/q4-report/rules/glossary']] }
+  ];
+  RULE_FILES['/projects/q4-report/rules/style-guide.md'] = ['사내 문체 가이드를 따른다', '수치와 고유명사는 바꾸지 않는다'];
+  RULE_FILES['/projects/q4-report/rules/draft-guide.md'] = ['초안 작성 규칙(이전 판)'];
+  RULE_DIRS['/projects/q4-report/rules/glossary'] = ['finance-terms.md', 'product-names.md'];
+  RULE_FILES['/projects/q4-report/rules/glossary/finance-terms.md'] = ['영업이익은 OP로 줄여 쓰지 않는다'];
+  RULE_FILES['/projects/q4-report/rules/glossary/product-names.md'] = ['제품 이름은 공식 표기를 따른다'];
   function cardText(c) { return c.hist[c.hist.length - 1][1]; }
 
   function renderRules() {
     var box = $('rulesBox'); box.textContent = '';
-    // 모델별 프리셋 선택
-    var top = el('div', 'rule-top'); top.appendChild(el('span', '', '적용 모델'));
-    var sel = el('select'); sel.setAttribute('aria-label', '모델별 지침 구성 선택');
-    [['', '모든 모델 (기본)']].concat(MODELS.map(function (m) { return [m, m]; })).forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
-    sel.value = preset;
-    sel.addEventListener('change', function () { preset = sel.value; renderRules(); });
-    top.appendChild(sel); box.appendChild(top);
     var list = el('div', 'layers'); box.appendChild(list);
-    PRESETS[preset].forEach(function (key, idx) {
+    LAYER_ORDER.forEach(function (key) {
       var L = LAYERS[key], lay = el('div', 'layer' + (L.open ? ' open' : '')); lay.setAttribute('data-layer', key);
       var row = el('div', 'layer-row');
-      var grip = el('span', 'lname', L.name); grip.setAttribute('aria-label', L.name + ' 지침 (끌어서 순서 변경)');
-      row.appendChild(el('span', 'ord', idx + 1)); row.appendChild(grip);
-      if (key === 'user' || L.locked) { // 사용자·전역: 입력칸 없이 접기 버튼(꺾쇠 + 요약)만. 아래 항목을 접고 폄
-        var onN = CARDS.filter(function (c) { return c.on; }).length;
-        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', key === 'user' ? '항목 ' + CARDS.length + ' · 켜짐 ' + onN : '항목 ' + L.locked.length + ' · 잠금'));
-        sum.setAttribute('aria-expanded', String(!!L.open));
-        sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
-        row.appendChild(sum);
-      } else {
-        var inp = el('input'); inp.type = 'text'; inp.value = L.text; inp.setAttribute('aria-label', L.name + ' 지침');
-        inp.addEventListener('change', function () { L.text = inp.value; });
-        row.appendChild(inp);
-      }
-      lay.appendChild(row);
-      if (L.locked && L.open) { // 덮어쓸 수 없는 전역 항목(예시): 순서와 관계없이 항상 적용
+      row.appendChild(el('span', 'lname', L.name));
+      // 접기 버튼(꺾쇠 + 요약). 아래 항목을 접고 폄
+      var sum = el('button', 'lsum'); sum.innerHTML = CHEV;
+      sum.appendChild(el('span', '', L.locked ? '항목 ' + L.locked.length + ' · 잠금' : '항목 ' + L.cards.length + ' · 켜짐 ' + L.cards.filter(function (c) { return c.on; }).length));
+      sum.setAttribute('aria-expanded', String(!!L.open));
+      sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
+      row.appendChild(sum); lay.appendChild(row);
+      if (L.locked && L.open) { // 전역: 관리자가 정한 항목(예시). 보기만
         var sub = el('div', 'layer-sub');
         L.locked.forEach(function (t) { var d = el('div', 'lock'); d.innerHTML = LOCK; d.appendChild(el('span', '', t)); d.appendChild(el('span', 'tag', '잠금')); sub.appendChild(d); });
         lay.appendChild(sub);
       }
-      if (key === 'user' && L.open) {
+      if (L.cards && L.open) { // 프로젝트, 사용자: 같은 구성
         var cs = el('div', 'layer-sub'); cs.style.gap = '0';
-        CARDS.forEach(function (c) { cs.appendChild(cardEl(c, cs)); });
+        L.cards.forEach(function (c) { cs.appendChild(cardEl(c, cs, L)); });
         var add = el('button', 'klink', '+ 경로 추가'); add.style.alignSelf = 'flex-start'; add.style.marginLeft = '-6px';
-        add.addEventListener('click', function () { var c = addCard(''); c.el.querySelector('input.kbody').focus(); });
+        add.addEventListener('click', function () { var c = addCard('', '', L); c.el.querySelector('input.kbody').focus(); });
         cs.appendChild(add); lay.appendChild(cs);
       }
       list.appendChild(lay);
-      dragSort(list, lay, grip, 'layer', function () {
-        PRESETS[preset] = Array.prototype.map.call(list.children, function (x) { return x.getAttribute('data-layer'); });
-      });
     });
   }
-  function cardEl(c, cs) {
+  function cardEl(c, cs, L) {
     var k = el('div', 'kcard' + (c.on ? '' : ' off')); c.el = k; k.card = c;
     var r = el('div', 'krow'), path = cardText(c);
     var sw = el('input', 'sw'); sw.type = 'checkbox'; sw.checked = c.on; sw.setAttribute('aria-label', (path || '새 파일') + ' 켜기');
@@ -1403,7 +1391,7 @@ body.d2 .raw{padding:1px 0}
       eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input.kbody'); i.focus(); i.select(); });
       r.appendChild(pb); r.appendChild(eb);
       dragSort(cs, k, pb, 'kcard', function () {
-        CARDS = Array.prototype.filter.call(cs.children, function (x) { return x.card; }).map(function (x) { return x.card; });
+        L.cards = Array.prototype.filter.call(cs.children, function (x) { return x.card; }).map(function (x) { return x.card; });
       });
     } else {
       var inp = el('input', 'kbody' + (c.chk ? ' miss' : '')); inp.type = 'text'; inp.value = path; inp.placeholder = '파일 또는 폴더 경로 ( / 또는 ~ 로 시작 )'; inp.setAttribute('aria-label', '지침 파일 또는 폴더 경로');
@@ -1418,13 +1406,13 @@ body.d2 .raw{padding:1px 0}
     }
     var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', (path || '새 파일') + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
     hb.addEventListener('click', function () {
-      var ci = CARDS.indexOf(c);
+      var ci = L.cards.indexOf(c);
       showCtx(r, [
         [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }]
       ].concat(
-        ci > 0 ? [['위로 이동', '', function () { CARDS.splice(ci - 1, 0, CARDS.splice(ci, 1)[0]); renderRules(); }]] : [],
-        ci < CARDS.length - 1 ? [['아래로 이동', '', function () { CARDS.splice(ci + 1, 0, CARDS.splice(ci, 1)[0]); renderRules(); }]] : [],
-        [['삭제', 'danger', function () { CARDS.splice(CARDS.indexOf(c), 1); renderRules(); }]]
+        ci > 0 ? [['위로 이동', '', function () { L.cards.splice(ci - 1, 0, L.cards.splice(ci, 1)[0]); renderRules(); }]] : [],
+        ci < L.cards.length - 1 ? [['아래로 이동', '', function () { L.cards.splice(ci + 1, 0, L.cards.splice(ci, 1)[0]); renderRules(); }]] : [],
+        [['삭제', 'danger', function () { L.cards.splice(L.cards.indexOf(c), 1); renderRules(); }]]
       ));
     });
     r.appendChild(hb); k.appendChild(r); if (err) k.appendChild(err);
@@ -1447,9 +1435,10 @@ body.d2 .raw{padding:1px 0}
     }
     return k;
   }
-  function addCard(path, chk) {
+  function addCard(path, chk, L) {
+    L = L || LAYERS.user;
     var c = { on: true, open: false, chk: chk || '', hist: [['12-10', path]] };
-    CARDS.push(c); LAYERS.user.open = true; renderRules();
+    L.cards.push(c); L.open = true; renderRules();
     return c;
   }
   // 지침 층(이름 글자)과 지침 파일(경로 글자)의 순서 드래그. 공통 규칙(dragGate)을 따름
