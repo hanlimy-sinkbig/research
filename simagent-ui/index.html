@@ -20,7 +20,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent
 .app{height:100vh;display:flex;overflow:hidden}
 .col{display:flex;flex-direction:column;flex-shrink:0}
 .head{height:56px;display:flex;align-items:center;padding:0 12px}
-.dock{height:var(--dock-h);border-top:1px solid var(--line);padding:12px 12px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.dock{height:var(--dock-h);padding:12px 12px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
 .grow{flex:1;min-height:0;overflow:auto}
 .btn{height:32px;border-radius:8px;padding:0 8px;color:var(--muted);font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:hover{background:var(--hover);color:var(--text)}
@@ -56,7 +56,8 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .bar{display:flex;align-items:center;gap:2px}
 .spacer{flex:1}
 .note{text-align:center;font-size:10px;color:var(--faint);margin-top:6px}
-.menu{position:absolute;bottom:126px;right:40px;width:220px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;z-index:5}
+.pick{position:relative;display:inline-flex}
+.menu{position:absolute;bottom:32px;left:0;width:220px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;z-index:5}
 .menu button{width:100%;text-align:left;border-radius:6px;padding:8px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .menu .opt{display:flex;flex-direction:column;gap:2px}
 .menu .sub{font-size:11px;color:var(--muted)}
@@ -79,7 +80,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .usage{gap:6px;padding:0 6px;color:#5BD08A;white-space:nowrap}
 .usage:hover{color:#5BD08A}
 .usage-wrap{position:relative;display:inline-flex}
-.tip{display:none;position:absolute;bottom:36px;left:0;width:280px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:10px 12px;z-index:6;flex-direction:column;gap:8px}
+.tip{display:none;position:absolute;bottom:32px;left:0;width:280px;background:var(--surface-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:10px 12px;z-index:6;flex-direction:column;gap:8px}
 .usage-wrap:hover .tip,.usage-wrap:focus-within .tip{display:flex}
 .tip-title{font-size:11px;color:var(--muted);font-weight:600}
 .tip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
@@ -217,16 +218,13 @@ body.resizing{cursor:col-resize;user-select:none}
     </div>
     <div class="composer-wrap">
       <div class="composer-inner">
-        <div class="menu" id="levelMenu" style="left:290px;right:auto;width:140px" hidden></div>
-        <div class="menu" id="modelMenu" style="left:84px;right:auto;width:260px" hidden></div>
-        <div class="menu" id="modeMenu" style="left:30px;right:auto;width:160px" hidden></div>
         <div class="composer">
           <textarea aria-label="메시지 입력" placeholder="SimAgent에게 메시지 보내기"></textarea>
           <div class="bar">
             <button class="btn sm icon" aria-label="파일 첨부"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-            <button class="btn sm" id="modeBtn" aria-label="모드 선택" aria-haspopup="true" aria-expanded="false"><span id="modeName">Auto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-            <button class="btn sm" id="modelBtn" aria-label="모델 선택" aria-haspopup="true" aria-expanded="false" style="white-space:nowrap"><span id="modelName">GLM-5.3 Flash</span><span id="modelSub" style="color:var(--faint)">/ SimAgent LLM</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-            <button class="btn sm" id="levelBtn" aria-label="응답 수준 선택" aria-haspopup="true" aria-expanded="false"><span id="levelName">Default</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="pick"><button class="btn sm" id="modeBtn" aria-label="모드 선택" aria-haspopup="true" aria-expanded="false"><span id="modeName">Auto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="modeMenu" style="width:160px" hidden></div></span>
+            <span class="pick"><button class="btn sm" id="modelBtn" aria-label="모델 선택" aria-haspopup="true" aria-expanded="false" style="white-space:nowrap"><span id="modelName">GLM-5.3 Flash</span><span id="modelSub" style="color:var(--faint)">/ SimAgent LLM</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="modelMenu" style="width:260px" hidden></div></span>
+            <span class="pick"><button class="btn sm" id="levelBtn" aria-label="응답 수준 선택" aria-haspopup="true" aria-expanded="false"><span id="levelName">Default</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="levelMenu" style="width:140px" hidden></div></span>
             <span class="usage-wrap">
               <button class="btn sm usage" aria-label="모델별 실시간 사용량" aria-describedby="usageTip"><span class="dot"></span>256 tok/s 10명</button>
               <div class="tip" id="usageTip" role="tooltip">
