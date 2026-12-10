@@ -121,8 +121,10 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .layer input[type=text]:focus,.kcard input[type=text]:focus{background:#232321;color:var(--text)}
 .layer .lsum{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:6px;height:28px;padding:0 4px;border-radius:6px;color:var(--text-2);font-size:12px}
 .layer .lsum:hover{background:#262624}
-.layer .lsum .chev{transition:transform .15s}
-.layer.open .lsum .chev{transform:rotate(90deg)}
+.layer .lsum .chev,.layer .lfold .chev{transition:transform .15s}
+.layer.open .lsum .chev,.layer.open .lfold .chev{transform:rotate(90deg)}
+.layer .lfold{flex:none;width:20px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text-2)}
+.layer .lfold:hover{background:#262624}
 .layer-sub{margin:2px 0 6px 20px;display:flex;flex-direction:column;gap:6px}
 .lock{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .lock svg{flex:none;color:#E5C04B}
@@ -675,7 +677,7 @@ body.resizing{cursor:col-resize;user-select:none}
       ['run', 'today', 'week', 'older', 'arch'].forEach(function (g) {
         for (var c = 0; c < counts[g]; c++, k++) {
           var ages = GROUP_AGES[g];
-          p.sessions.push({ title: TITLES[(n * 3 + k * 7) % TITLES.length], group: g, age: ages[Math.min(c, ages.length - 1)], proj: p });
+          p.sessions.push({ title: TITLES[(n * 3 + k * 7) % TITLES.length], group: g, age: ages[Math.min(c, ages.length - 1)], proj: p, sid: n + '-' + k });
         }
       });
       PROJECTS.push(p);
@@ -776,6 +778,9 @@ body.resizing{cursor:col-resize;user-select:none}
   }
   function domKeys(list) { return Array.prototype.map.call(list.querySelectorAll(':scope > [data-key]'), function (x) { return x.getAttribute('data-key'); }); }
   var pinOrder = loadOrder('simagent.pinOrder'), projOrder = loadOrder('simagent.projOrder');
+  // 프로젝트 안 세션 순서: 기본은 진행 중 먼저, 그다음 최근 순. 사용자가 끌어 바꾼 프로젝트는 그 순서를 따름
+  var sessOrder = loadOrder('simagent.sessOrder'); if (!sessOrder || sessOrder.length !== undefined) sessOrder = {};
+  PROJECTS.forEach(function (p) { if (sessOrder[p.id]) p.sessions = byOrder(p.sessions, sessOrder[p.id], function (x) { return x.sid; }); });
   function projBlock(p) {
     var wrap = el('div', 'proj' + (p.open ? ' open' : '')), row = el('div', 'proj-row'), name = el('button', 'name');
     wrap.setAttribute('data-pid', p.id);
@@ -800,7 +805,14 @@ body.resizing{cursor:col-resize;user-select:none}
       var list = p.sessions.filter(function (x) { return x.group !== 'arch'; });   // 진행 중이 먼저, 그다음 최근 순
       var arch = p.sessions.filter(function (x) { return x.group === 'arch'; });
       var rows = el('div', p.all ? 'sess-scroll' : '');                              // 펼친 뒤에는 이 안에서 스크롤
-      (p.all ? list : list.slice(0, SESS_SHOW)).forEach(function (s) { rows.appendChild(sessRow(s)); });
+      (p.all ? list : list.slice(0, SESS_SHOW)).forEach(function (s) {
+        var r = sessRow(s); r.setAttribute('data-key', s.sid); rows.appendChild(r);
+        dragRow(rows, r, r.querySelector('.name'), 'sess', function () { // 보이는 줄의 새 순서 + 안 보이는 나머지 + 보관함
+          var keys = domKeys(rows), all = list.concat(arch);
+          p.sessions = byOrder(all, keys.concat(all.map(function (x) { return x.sid; }).filter(function (k) { return keys.indexOf(k) < 0; })), function (x) { return x.sid; });
+          sessOrder[p.id] = p.sessions.map(function (x) { return x.sid; }); saveOrder('simagent.sessOrder', sessOrder); refreshLeft();
+        });
+      });
       box.appendChild(rows);
       if (list.length > SESS_SHOW) {
         var t = el('button', 'gtoggle'); t.innerHTML = CHEV;
@@ -867,7 +879,7 @@ body.resizing{cursor:col-resize;user-select:none}
     // 고정한 프로젝트(제자리에서 세션이 펼쳐짐)와 고정한 세션(누르면 그 세션을 엶)을 한 목록에 두고, 줄을 끌어 순서 변경
     var items = [];
     PROJECTS.forEach(function (p) { if (p.pinned) items.push({ key: 'p' + p.id, p: p }); });
-    PROJECTS.forEach(function (p) { p.sessions.forEach(function (s, i) { if (s.pinned) items.push({ key: 's' + p.id + '-' + i, p: p, s: s }); }); });
+    PROJECTS.forEach(function (p) { p.sessions.forEach(function (s) { if (s.pinned) items.push({ key: 's' + s.sid, p: p, s: s }); }); });
     var savePin = function () { pinOrder = domKeys(box); saveOrder('simagent.pinOrder', pinOrder); renderHome(); };
     byOrder(items, pinOrder, function (x) { return x.key; }).forEach(function (it) {
       var node, handle;
@@ -1206,7 +1218,7 @@ body.resizing{cursor:col-resize;user-select:none}
     folder: { name: '폴더', text: '수치와 고유명사는 바꾸지 않는다' },
     project: { name: '프로젝트', text: '사내 문체 가이드를 따른다' },
     user: { name: '사용자', open: true },
-    global: { name: '전역', text: '한국어 존댓말로 간결하게 답변', locked: ['사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
+    global: { name: '전역', open: true, text: '한국어 존댓말로 간결하게 답변', locked: ['사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
   };
   var CARDS = [
     { title: '보고서 요약 형식', on: true, open: false, hist: [['11-04', '요약은 짧게'], ['11-10', '요약은 10줄 이내'], ['11-14', '요약은 7줄 이내'], ['11-18', '요약은 5줄 이내'], ['11-21', '요약은 5줄, 결론 먼저'], ['11-27', '요약은 3줄, 결론 먼저'], ['12-08', '요약은 3줄, 결론 먼저, 수치는 원문 그대로']] },
@@ -1248,12 +1260,17 @@ body.resizing{cursor:col-resize;user-select:none}
         sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
         row.appendChild(sum);
       } else {
+        if (L.locked) { // 아래 항목을 접고 펴는 버튼(사용자 지침의 접기와 같은 모양)
+          var fold = el('button', 'lfold'); fold.innerHTML = CHEV; fold.setAttribute('aria-expanded', String(!!L.open)); fold.setAttribute('aria-label', L.name + ' 지침 아래 항목 ' + (L.open ? '접기' : '펼치기'));
+          fold.addEventListener('click', function () { L.open = !L.open; renderRules(); });
+          row.appendChild(fold);
+        }
         var inp = el('input'); inp.type = 'text'; inp.value = L.text; inp.setAttribute('aria-label', L.name + ' 지침');
         inp.addEventListener('change', function () { L.text = inp.value; });
         row.appendChild(inp);
       }
       lay.appendChild(row);
-      if (L.locked) { // 덮어쓸 수 없는 전역 항목(예시): 순서와 관계없이 항상 적용
+      if (L.locked && L.open) { // 덮어쓸 수 없는 전역 항목(예시): 순서와 관계없이 항상 적용
         var sub = el('div', 'layer-sub');
         L.locked.forEach(function (t) { var d = el('div', 'lock'); d.innerHTML = LOCK; d.appendChild(el('span', '', t)); d.appendChild(el('span', 'tag', '잠금')); sub.appendChild(d); });
         lay.appendChild(sub);
