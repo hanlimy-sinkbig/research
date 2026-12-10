@@ -114,8 +114,8 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .layer-row{display:flex;align-items:center;gap:6px;font-size:12px;min-height:32px}
 .layer .ord{flex:none;width:14px;text-align:center;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
 .layer .lname{flex:none;width:52px;height:28px;line-height:28px;font-weight:600;color:var(--text);white-space:nowrap;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:4px}
-.layer .lname:hover,.ktitle:hover{background:#262624}
-.dragging .lname,.dragging .ktitle{cursor:grabbing}
+.layer .lname:hover,.kgrip:hover{background:#262624}
+.dragging .lname,.dragging .kgrip{cursor:grabbing}
 .kcard.dragging{background:var(--panel);box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .layer input[type=text],.kcard input[type=text]{flex:1;min-width:0;height:28px;border:0;border-radius:0;background:#1F1F1E;color:#D6D5D0;font:inherit;font-size:12px;padding:0 8px;outline:none}
 .layer input[type=text]:focus,.kcard input[type=text]:focus{background:#232321;color:var(--text)}
@@ -129,11 +129,15 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .lock .tag{margin-left:auto;flex:none;color:var(--faint)}
 .kcard{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px solid #2A2A28}
 .kcard:first-child{border-top:0}
-.kcard.off .ktitle,.kcard.off input[type=text]{color:var(--faint)}
+.kcard.off input[type=text]{color:var(--faint)}
 .kcard.flash{animation:kflash 1.6s}
 @keyframes kflash{0%,40%{background:rgba(92,200,190,.18)}100%{background:transparent}}
 .krow{display:flex;align-items:center;gap:6px;font-size:12px}
-.ktitle{flex:1;min-width:0;height:24px;line-height:24px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:4px}
+.kcard input.ktitle{flex:1;min-width:0;height:24px;padding:0 4px;background:transparent;font-weight:600;color:var(--text);text-overflow:ellipsis;border-radius:4px}
+.kcard input.ktitle:hover{background:#262624}
+.kcard input.ktitle:focus{background:#232321}
+.kgrip{flex:none;width:18px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:4px}
+.kgrip:hover{color:var(--text)}
 .krow{position:relative}
 .kcard input.miss{color:#F08A80}
 .kpath{flex:1;min-width:0;height:28px;padding:0 8px;text-align:left;background:#1F1F1E;color:#6CB4F5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
@@ -267,6 +271,8 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 /* 경계선 드래그로 크기 조절 */
 .rz{position:absolute;top:0;width:6px;height:100%;cursor:col-resize;z-index:4;touch-action:none}
 .rz:hover,.rz.active{background:rgba(92,200,190,.45)}
+#left,#leftRail{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#left input{-webkit-user-select:text;user-select:text}
 #left .rz{right:-3px}
 #right .rz{left:-3px}
 body.resizing{cursor:col-resize;user-select:none}
@@ -1210,8 +1216,13 @@ body.resizing{cursor:col-resize;user-select:none}
     var r1 = el('div', 'krow');
     var sw = el('input', 'sw'); sw.type = 'checkbox'; sw.checked = c.on; sw.setAttribute('aria-label', c.title + ' 켜기');
     sw.addEventListener('change', function () { c.on = sw.checked; renderRules(); });
-    var kt = el('span', 'ktitle', c.title); kt.setAttribute('aria-label', c.title + ' (끌어서 순서 변경)');
-    r1.appendChild(sw); r1.appendChild(kt);
+    // 두 줄 이상인 항목은 손잡이(석 줄 아이콘)를 잡았을 때만 순서 변경. 제목은 바로 고칠 수 있음
+    var kt = el('span', 'kgrip'); kt.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 3h8M2 6h8M2 9h8"/></svg>';
+    kt.setAttribute('role', 'button'); kt.setAttribute('aria-label', c.title + ' 순서 이동');
+    var ti = el('input', 'ktitle'); ti.type = 'text'; ti.value = c.title; ti.placeholder = '제목'; ti.setAttribute('aria-label', '카드 제목');
+    ti.addEventListener('change', function () { c.title = ti.value.trim() || '제목 없음'; ti.value = c.title; });
+    ti.addEventListener('keydown', function (e) { if (e.key === 'Enter') ti.blur(); });
+    r1.appendChild(sw); r1.appendChild(kt); r1.appendChild(ti);
     var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', c.title + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
     hb.addEventListener('click', function () {
       showCtx(r1, [
@@ -1226,10 +1237,10 @@ body.resizing{cursor:col-resize;user-select:none}
       var pb = el('button', 'kpath', cardText(c)); pb.title = '파일 탭에서 열기';
       pb.addEventListener('click', function () { openFile(cardText(c).trim()); });
       var eb = el('button', 'kbtn', '수정');
-      eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input[type=text]'); i.focus(); i.select(); });
+      eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input.kbody'); i.focus(); i.select(); });
       r2.appendChild(pb); r2.appendChild(eb); k.appendChild(r2);
     } else {
-      var inp = el('input', c.chk === 'miss' ? 'miss' : ''); inp.type = 'text'; inp.value = cardText(c); inp.placeholder = '지침 내용 또는 파일 경로'; inp.setAttribute('aria-label', c.title + ' 내용');
+      var inp = el('input', 'kbody' + (c.chk === 'miss' ? ' miss' : '')); inp.type = 'text'; inp.value = cardText(c); inp.placeholder = '지침 내용 또는 파일 경로'; inp.setAttribute('aria-label', c.title + ' 내용');
       var ok = el('button', 'kbtn', '확인'); ok.hidden = !isPath(inp.value);
       var err = el('div', 'kerr', '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = c.chk !== 'miss';
       var commit = function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); c.chk = ''; return true; } return false; }; // 고치면 새 버전으로 이력에 남음
@@ -1293,7 +1304,7 @@ body.resizing{cursor:col-resize;user-select:none}
       setSide('right', true); document.querySelector('[data-tab="info"]').click();
       $('rulesBox').closest('details').open = true;
       c.el.classList.add('flash'); c.el.scrollIntoView({ block: 'center' });
-      var inp = c.el.querySelector('input[type=text]'); inp.focus(); inp.select();
+      var inp = c.el.querySelector('input.kbody'); inp.focus(); inp.select();
       b.textContent = '지침으로 저장됨'; setTimeout(function () { b.textContent = '지침으로 저장'; }, 2000);
     });
   });
