@@ -6,7 +6,7 @@
 
 - https://hanlimy-sinkbig.github.io/research/ — 상단 탭(🌿 커밋 기록 · 💼 포트폴리오 · 🏫 고교 진학 · 🏘️ 생활정보 · ✈️ 여행 계획 · 🎨 UI 시안)으로 각 리포트를 바꿔 봅니다. 탭은 각 폴더의 `index.html`을 그대로 띄웁니다. 맨 위 탭 아래의 상단(중간탭 → 제목·메타 → 갱신 버튼 → 섹션 탭)은 `shared/top.css`로 데일리 리포트와 같은 모양에 어두운 화면 고정으로 맞춥니다.
 - 맨 위 왼쪽 `데일리 리포트 | 리서치`로 두 사이트를 오갑니다(지금 사이트는 밝게, 다른 쪽은 링크). 데일리 리포트 쪽은 reports 저장소 `daily_digest/digest.py`에 같은 모양으로 있습니다.
-- 주소로 탭 지정: `#living`, 페이지 안 탭까지 `#living/jamwon` · `#living/sinjeong` · `#high-school/yangcheon` · `#high-school/jamwon` · `#trip-advisor/sapporo-2701` · `#git-history/reports` · `#git-history/research`. 마지막으로 본 탭을 기억합니다.
+- 주소로 탭 지정: `#living`, 페이지 안 탭까지 `#living/jamwon` · `#living/sinjeong` · `#high-school/yangcheon` · `#high-school/jamwon` · `#trip-advisor/<여행>` · `#git-history/reports` · `#git-history/research`. 마지막으로 본 탭을 기억합니다.
 - 개별 주소(`/research/living/` 등)도 단독 페이지로 그대로 열립니다. 상단 `새 창`은 지금 탭을 단독으로 엽니다.
 - 탭 추가: 루트 `index.html`의 `TABS`에 한 줄 추가.
 
@@ -17,7 +17,7 @@
 | [portfolio-dashboard](portfolio-dashboard/) | 포트폴리오 대시보드 — 매매일지(암호화, `journal` 브랜치) + 전 종목 시세(`market-data` 브랜치, 평일 07:20·16:10 자동 수집)로 표·추세·경고 지표 | 자동 | [탭](https://hanlimy-sinkbig.github.io/research/#portfolio-dashboard) | [열기](https://hanlimy-sinkbig.github.io/research/portfolio-dashboard/) |
 | [high-school](high-school/) | 고등학교 진학 가이드 — 양천구·잠원동 탭, 페이지 [업데이트] 버튼으로 NEIS 오픈 API·자사고 경쟁률 수동 갱신 | 수동 | [탭](https://hanlimy-sinkbig.github.io/research/#high-school) | [열기](https://hanlimy-sinkbig.github.io/research/high-school/) |
 | [living](living/) | 생활정보 — 동네 탭(신정동 87곳 · 잠원동 100곳), 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·음식점·카페·약국·병원·은행·관공서 지도 | 2026-12-04 | [탭](https://hanlimy-sinkbig.github.io/research/#living) | [열기](https://hanlimy-sinkbig.github.io/research/living/) |
-| [trip-advisor](trip-advisor/) | 여행 계획 — 여행 탭(삿포로 2701), 일정표 + 동선 선택(일정표 동선 흐림·내 동선 진함, 드래그로 순서 변경)·동선 요약 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [탭](https://hanlimy-sinkbig.github.io/research/#trip-advisor) | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
+| [trip-advisor](trip-advisor/) | 여행 계획 — 비밀번호로 잠근 페이지(자료 암호화), 여행 탭, 일정표 + 동선 선택(일정표 동선 흐림·내 동선 진함, 드래그로 순서 변경)·동선 요약 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [탭](https://hanlimy-sinkbig.github.io/research/#trip-advisor) | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
 | [git-history](git-history/) | 커밋 기록 — reports·research 저장소 main 커밋을 브랜치·합침 선 그래프로(PR 브랜치는 점선), 최근 30일 막대, 전체·직접 작업·PR 만 보기. 브라우저가 GitHub 공개 API를 바로 읽음(10분 저장) | 자동 | [탭](https://hanlimy-sinkbig.github.io/research/#git-history) | [열기](https://hanlimy-sinkbig.github.io/research/git-history/) |
 | [simagent-ui](simagent-ui/) | SimAgent 하단 중심 UI 시안 — 좌/우 패널 주요 버튼을 입력창 높이의 하단에 모은 화면, 순수 HTML 파일 하나(내용은 예시) | 2026-12-10 | [탭](https://hanlimy-sinkbig.github.io/research/#simagent-ui) | [열기](https://hanlimy-sinkbig.github.io/research/simagent-ui/) |
 
@@ -31,7 +31,7 @@
 
 - `.github/workflows/portfolio-dashboard.yml` — 평일 시세 수집 → `market-data` 브랜치 (페이지는 main 그대로 게시)
 - `.github/workflows/high-school.yml` — 수동 실행(페이지 버튼) → `high-school/*.json` 을 main 에 커밋
-- `.github/workflows/trip-advisor.yml` — 수동 실행(페이지 [구글 시트에서 일정표 갱신] 버튼) → 구글 시트 일정표를 받아 `trip-advisor/<여행>/data/*.json`·`index.html` 을 main 에 커밋
+- `.github/workflows/trip-advisor.yml` — 수동 실행(페이지 [구글 시트에서 일정표 갱신] 버튼) → 구글 시트 일정표를 받아 암호화(`TRIP_PASSWORD` Secret)한 `trip-advisor/<여행>/data.enc.json`·`index.html` 을 main 에 커밋 (평문 자료는 올리지 않음)
 - `journal` 브랜치 — 암호화된 매매일지·목표가격 (맥 `~/kiwoom/publish_journal.py`)
 - `_shared/net_retry.py` — 네트워크 재시도 공통 모듈
 - `shared/top.css`·`shared/top.js` — 네 페이지 공통 상단 스타일(어두운 화면 색, 알약 중간탭, 세그먼트 섹션 탭)과 섹션 탭 스크롤 표시. 새 페이지는 `<head>` 끝에서 두 파일을 불러오면 같은 모양이 됩니다 (`_shared`는 GitHub Pages가 게시하지 않아 `shared`에 둠).

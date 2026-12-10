@@ -143,6 +143,10 @@ details.key .row input{flex:1;min-width:200px;font-size:.8rem}
 .upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:.88rem}
 .upd #syncBtn{margin-left:auto}.upd #syncBtn:disabled{opacity:.6;cursor:wait}
 .upd .bad{color:var(--warn);font-weight:600}.upd a{color:var(--acc)}
+body.locked #trips,body.locked .meta,body.locked .upd,body.locked #syncNote,body.locked #secnav,body.locked #app{display:none}
+#lock{max-width:420px;margin:28px 0 40px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lock input{flex:1;min-width:180px}#lock .msg{flex-basis:100%;font-size:.85rem;color:var(--sub)}#lock .msg.bad{color:var(--warn)}
+body:not(.locked) #lock{display:none}
 #syncNote{font-size:.8rem;color:#a35a00;margin:4px 2px 0}
 dialog{border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:440px;font-size:.88rem}
 dialog::backdrop{background:rgba(0,0,0,.35)}
@@ -298,7 +302,7 @@ window.FitBox=(()=>{const L=new Set();
 <link rel="stylesheet" href="../shared/top.css?v=20261208c">
 <script src="../shared/top.js?v=20261208b" defer></script>
 </head>
-<body>
+<body class="locked">
 <nav class="areas" id="trips" data-label="여행 계획" aria-label="여행"></nav>
 <header>
 <h1>여행 계획</h1>
@@ -309,6 +313,11 @@ window.FitBox=(()=>{const L=new Set();
  <button class="btn pri" id="syncBtn" type="button">↻ 구글 시트에서 일정표 갱신</button>
 </div>
 <div id="syncNote"></div>
+<form id="lock" autocomplete="on" onsubmit="return false">
+ <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" aria-label="여행 계획 비밀번호">
+ <button class="btn pri" id="pwGo" type="submit">열기</button>
+ <span class="msg" id="pwMsg">🔒 비밀번호로 잠긴 페이지예요. 한 번 열면 이 기기 브라우저에 기억해요.</span>
+</form>
 </header>
 <nav class="secnav" id="secnav" aria-label="섹션"><a href="#s-plan"><b>01</b>일정표</a><a href="#s-route"><b>02</b>동선</a><a href="#s-map"><b>03</b>지도·장소</a><a href="#s-src">출처</a></nav>
 <dialog id="tokdlg">
@@ -359,14 +368,15 @@ window.FitBox=(()=>{const L=new Set();
 </main>
 <div class="toast hidden" id="toast"></div>
 <script>
-const TRIPS = /*__TRIPS__*/;
+const TRIPS_ENC = /*__TRIPS__*/;   // 암호화된 여행 자료 (build.py) — 비밀번호로 풀어 TRIPS에 넣음
+let TRIPS = null;
 </script>
 <script>
 // ---------- 공통 ----------
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 const CATS = {food:['🍽️','맛집','#a0522d'], shop:['🛍️','쇼핑','#e07b26'], stay:['🏨','숙박','#2f6f5e'], sight:['📍','관광','#8e5bd6'], move:['🚉','교통','#5f6b7a']};
-const SLOTDAY = {'수':0,'목':1,'금':2,'토':3};
+let SLOTDAY = {};   // 끼니 구분의 요일 → 날짜 순번 (예: '목 점심' → 그 여행의 목요일), 여행 자료의 날짜 라벨에서 만듦
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function dist(a,b){ const R=6371000,toR=x=>x*Math.PI/180,dp=toR(b.lat-a.lat),dl=toR(b.lng-a.lng); const h=Math.sin(dp/2)**2+Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dl/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 function leg(a,b){ const d=dist(a,b)*1.3;
@@ -390,6 +400,7 @@ const getVis = () => Object.assign({base:true,my:true}, store.get(K('vis2'),{}))
 const clickAdd = () => store.get('trip-advisor-clickadd',true);
 
 function indexTrip(){
+  SLOTDAY={}; DAYS.forEach((d,i)=>{ const w=(String(d.label).match(/\(([일월화수목금토])\)/)||[])[1]; if(w&&!(w in SLOTDAY)) SLOTDAY[w]=i; });
   ALL=P.places; BY=Object.fromEntries(ALL.map((p,i)=>[p.id,Object.assign(p,{_i:i})]));
   // 일정 포함 여부·날짜
   ALL.forEach(p=>{ p._days=[]; p._first=999; });
@@ -712,8 +723,11 @@ const say=h=>{ $('#syncSt').innerHTML=h; };
 const gh=(url,tok,opt={})=>fetch(url,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let SYNC=null;
+async function syncStamp(){   // 공개 파일에는 마지막 갱신 시각만 있음 (자세한 결과는 암호화된 자료 안)
+  try{ const r=await fetch(`${T}/sync.json?t=${Date.now()}`,{cache:'no-store'}); return r.ok?await r.json():null; }catch(e){ return null; }
+}
 async function loadSync(){
-  try{ const r=await fetch(`${T}/data/sync.json?t=${Date.now()}`,{cache:'no-store'}); SYNC=r.ok?await r.json():null; }catch(e){ SYNC=null; }
+  SYNC=TRIPS[T].sync||null;
   $('#syncAt').textContent = SYNC&&SYNC.synced ? SYNC.synced : (S.trip.synced || '아직 없음 — 버튼으로 처음 갱신');
   const notes=[];
   if(SYNC&&SYNC.unmatched&&SYNC.unmatched.length) notes.push(`시트 맛집 목록에 있지만 지도에 없는 곳 ${SYNC.unmatched.length}곳: ${SYNC.unmatched.map(u=>esc(u.slot+' '+u.name)).join(', ')} (좌표를 넣어 장소 목록에 추가해야 지도·동선에 나와요)`);
@@ -738,7 +752,7 @@ async function runSync(tok){
       if(run.conclusion!=='success'){ say(`<span class="bad">작업 실패</span> · <a href="${run.html_url}" target="_blank">기록 보기</a> (Secret TRIP_SHEET_${T.toUpperCase().replace(/[^A-Z0-9]/g,'_')} 확인)`); return; }
       break; }
     if(!run||run.status!=='completed'){ say(`시간이 오래 걸려요 · <a href="${ACT_URL}" target="_blank">진행 보기</a>`); return; }
-    for(let i=0;i<18;i++){ say('게시 반영 중… (보통 1분 안팎)'); await sleep(10000); const d=await loadSync();
+    for(let i=0;i<18;i++){ say('게시 반영 중… (보통 1분 안팎)'); await sleep(10000); const d=await syncStamp();
       if(d&&d.synced&&d.synced!==before){ say('갱신 완료 — 새 일정표로 다시 불러와요'); await sleep(800); location.reload(); return; } }
     say('작업은 끝났지만 게시 반영이 늦어요. 잠시 뒤 새로고침하세요.');
   }catch(e){ say(`<span class="bad">오류: ${esc(e.message)}</span> · <a href="${ACT_URL}" target="_blank">Actions에서 직접 실행</a>`); }
@@ -750,7 +764,41 @@ $('#tokno').onclick=()=>$('#tokdlg').close();
 $('#tokdel').onclick=()=>{ tokStore.del(); $('#tok').value=''; say('저장된 토큰을 지웠어요'); };
 $('#tokgo').onclick=()=>{ const t=$('#tok').value.trim(); if(!t){ $('#tok').focus(); return; } if($('#tokkeep').checked) tokStore.set(t); $('#tokdlg').close(); runSync(t); };
 
-// ---------- 시작 ----------
+// ---------- 잠금 풀기 (portfolio-dashboard 매매일지와 같은 방식: PBKDF2-SHA256 + HMAC 스트림, gzip) ----------
+const PW_KEY='trip_pw_v1', PF_PW_KEY='pf_pw_v1';   // 포트폴리오와 비밀번호가 같으면 거기 저장된 것으로도 열림
+const pwStore={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(v){try{v==null?localStorage.removeItem(PW_KEY):localStorage.setItem(PW_KEY,v)}catch(e){}}};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptTrips(j,pw){
+  const cs=crypto.subtle, te=new TextEncoder();
+  const base=await cs.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await cs.deriveBits({name:'PBKDF2',salt:b64d(j.salt),iterations:j.iter,hash:'SHA-256'},base,512));
+  const ek=await cs.importKey('raw',bits.slice(0,32),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const mk=await cs.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  const nonce=b64d(j.nonce), ct=b64d(j.ct), tag=b64d(j.tag);
+  const md=new Uint8Array(nonce.length+ct.length); md.set(nonce); md.set(ct,nonce.length);
+  if(!await cs.verify('HMAC',mk,tag,md)) throw new Error('비밀번호가 맞지 않아요');
+  const n=Math.ceil(ct.length/32), ps=[];
+  for(let i=0;i<n;i++){ const m=new Uint8Array(nonce.length+4); m.set(nonce); new DataView(m.buffer).setUint32(nonce.length,i); ps.push(cs.sign('HMAC',ek,m)); }
+  const ks=await Promise.all(ps), pt=new Uint8Array(ct.length);
+  for(let i=0;i<n;i++){ const k=new Uint8Array(ks[i]); for(let b=0;b<32&&i*32+b<ct.length;b++) pt[i*32+b]=ct[i*32+b]^k[b]; }
+  const buf=j.gz ? await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : pt.buffer;
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function unlock(pw,keep){ TRIPS=await decryptTrips(TRIPS_ENC,pw); if(keep) pwStore.set(pw); document.body.classList.remove('locked'); boot(); }
+(async()=>{
+  const msg=$('#pwMsg');
+  if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined'){ msg.textContent='이 브라우저에서는 열 수 없어요 (최신 Chrome·Safari·Edge에서 열어 주세요).'; msg.classList.add('bad'); return; }
+  for(const k of [PW_KEY,PF_PW_KEY]){ const pw=pwStore.get(k); if(!pw) continue;
+    try{ await unlock(pw,true); return; }catch(e){ if(k===PW_KEY) pwStore.set(null); } }
+  $('#lock').onsubmit=async e=>{ e.preventDefault(); const pw=$('#pw').value; if(!pw){ $('#pw').focus(); return; }
+    $('#pwGo').disabled=true; msg.classList.remove('bad'); msg.textContent='여는 중…';
+    try{ await unlock(pw,true); }catch(err){ msg.textContent=err.message||'열지 못했어요'; msg.classList.add('bad'); $('#pw').select(); }
+    finally{ $('#pwGo').disabled=false; } };
+  $('#pw').focus();
+})();
+
+// ---------- 시작 (잠금을 푼 뒤) ----------
+function boot(){
 $('#trips').innerHTML=Object.entries(TRIPS).map(([k,t])=>`<button data-t="${k}">${esc(t.schedule.trip.tab)}</button>`).join('');
 $$('#trips button').forEach(b=>b.onclick=()=>{ location.hash=b.dataset.t; });
 $('#clickAdd').onchange=e=>{ store.set('trip-advisor-clickadd',e.target.checked); };
@@ -778,7 +826,8 @@ if(GKEY){
   s.onerror=()=>start(typeof L!=='undefined'?leafletEngine:()=>{throw 0;}); document.head.appendChild(s);
 } else {
   const go=()=>start(typeof L!=='undefined'?leafletEngine:()=>{throw 0;});
-  if(typeof L!=='undefined') go(); else window.addEventListener('load',go);
+  if(typeof L!=='undefined'||document.readyState==='complete') go(); else window.addEventListener('load',go);
+}
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

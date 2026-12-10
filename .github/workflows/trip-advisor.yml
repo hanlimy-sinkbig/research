@@ -1,9 +1,12 @@
 # 여행 계획 (페이지: https://hanlimy-sinkbig.github.io/research/trip-advisor/)
 #  구글 시트 「일정표」 탭을 Apps Script 웹 앱(trip-advisor/apps_script.gs)으로 받아
-#  예약번호 등을 지운 뒤 trip-advisor/<여행>/data/*.json 과 index.html 을 main 브랜치에 커밋합니다(→ Pages 자동 반영).
+#  예약번호 등을 지운 뒤 여행 자료를 비밀번호로 암호화해 trip-advisor/<여행>/data.enc.json 과 index.html 을
+#  main 브랜치에 커밋합니다(→ Pages 자동 반영). 평문 자료(<여행>/data/)는 커밋하지 않습니다.
 #  - 예약 실행 없음. 페이지 맨 위 [구글 시트에서 일정표 갱신] 버튼(또는 Actions 탭 → trip-advisor → Run workflow)으로 실행
 #  - 저장소 Secrets: TRIP_SHEET_<여행 폴더 이름 대문자, '-'는 '_'>  예) TRIP_SHEET_SAPPORO_2701 = 웹 앱 URL
 #    (새 여행은 Secret 추가 + 아래 '구글 시트 일정표 받기' 단계 env에 한 줄 추가)
+#  - 저장소 Secrets: TRIP_PASSWORD = 페이지 비밀번호 (암호화에 씀, 바꾸면 다음 실행부터 새 비밀번호)
+#    ※ 비밀번호를 바꿀 때는 기존 암호문을 옛 비밀번호로 풀어야 하므로 TRIP_PASSWORD_OLD 에 옛 비밀번호를 잠시 넣어 두세요.
 name: trip-advisor
 
 on:
@@ -42,6 +45,11 @@ jobs:
       - name: 패키지 설치
         run: pip install -q -r "$REPORT/requirements.txt"
 
+      - name: 암호화된 자료 풀기
+        env:
+          TRIP_PASSWORD: ${{ secrets.TRIP_PASSWORD_OLD || secrets.TRIP_PASSWORD }}
+        run: python "$REPORT/tripcrypt.py" unpack
+
       - name: 구글 시트 일정표 받기
         env:
           # 여행을 새로 추가하면 같은 형식으로 한 줄 추가 (TRIP_SHEET_<폴더 이름 대문자, '-'는 '_'>)
@@ -49,13 +57,16 @@ jobs:
           TRIP: ${{ inputs.trip }}
         run: python "$REPORT/sync_sheet.py" $TRIP
 
-      - name: 페이지 다시 만들기
+      - name: 페이지 다시 만들기 (암호화)
+        env:
+          TRIP_PASSWORD: ${{ secrets.TRIP_PASSWORD }}
         run: python "$REPORT/build.py"
 
       - name: main 브랜치에 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -q --cached --ignore-unmatch "$REPORT"/*/data   # 평문 자료는 커밋하지 않음 (처음 전환 때 지움)
           git add -A "$REPORT"
           if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git commit -q -m "trip-advisor: 구글 시트 일정표 갱신 $(date '+%Y-%m-%d %H:%M')"

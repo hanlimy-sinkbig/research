@@ -13,12 +13,13 @@
        - 글만 다듬어서 나오는 장소(kw)가 그대로면 지난번 연결을 그대로 씀
        - 장소가 바뀌었거나 새 칸이면 places.json 의 kw(장소 이름 키워드)가 나오는 순서대로 연결
          (단 '사 둔 도시락', '전날 둘러봄'처럼 다른 때를 되짚는 줄은 빼고 찾음)
-       - 하루 동선이 한 곳만 들렀다 되돌아오면(공항 › 삿포로역 › 공항, 숙소 제외) sync.json 의 revisits 와 페이지 ⚠️로 알려 줌
+       - 하루 동선이 한 곳만 들렀다 되돌아오면(공항 › 역 › 공항, 숙소 제외) sync.json 의 revisits 와 페이지 ⚠️로 알려 줌
        - '(선택)'으로 시작하면 선택 일정(기본 동선에서 빠짐)
   4. 일정표 아래 '고려할 맛집' 목록으로 장소의 끼니 구분·평점·메모·예약완료를 갱신
        - 장소 목록에 없는 새 가게는 sync.json 의 unmatched 로 알려 줌 (좌표를 넣어 places.json 에 추가해야 지도에 나옴)
 
-출력: <여행>/data/schedule.json, places.json, sync.json  →  이어서 build.py 로 index.html 생성
+출력: <여행>/data/schedule.json, places.json, sync.json (평문, 커밋 안 됨)
+      →  이어서 build.py 가 암호화해 <여행>/data.enc.json·index.html 생성 (먼저 tripcrypt.py unpack 으로 풀어 둠)
 
     python3 trip-advisor/sync_sheet.py              # 환경변수의 URL에서 받기
     python3 trip-advisor/sync_sheet.py --file x.json sapporo-2701   # 받아 둔 JSON으로 시험
@@ -174,7 +175,7 @@ def base_route(rows: list[dict], by: dict) -> list[str]:
 
 
 def revisits(days: list[dict], by: dict) -> list[dict]:
-    """하루 동선에서 한 곳만 들렀다 바로 되돌아오는 경우 (예: 공항 › 삿포로역 › 공항).
+    """하루 동선에서 한 곳만 들렀다 바로 되돌아오는 경우 (예: 공항 › 역 › 공항).
     칸에 그 시각에 없는 장소가 적혀 지도에 잘못 찍혔을 때 생김. 숙소로 돌아오는 건 정상이라 뺌"""
     out = []
     for d in days:
