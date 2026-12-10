@@ -30,7 +30,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent
 .btn.pri:hover{background:var(--accent-hover)}
 .btn.sm{height:28px;border-radius:6px}
 .btn.sm.icon{width:28px}
-.avatar{width:24px;height:24px;border-radius:50%;background:#1E5C56;color:#CDEDEA;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.avatar{flex:none;width:24px;height:24px;border-radius:50%;background:#1E5C56;color:#CDEDEA;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .label{padding:10px 16px 0;font-size:11px;color:var(--muted);font-weight:600}
 .list{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
 .list button{text-align:left;border-radius:6px;padding:7px 10px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -220,6 +220,19 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 #right .rz{left:-3px}
 body.resizing{cursor:col-resize;user-select:none}
 .no-hit{display:none !important}
+.brand{display:inline-flex;align-items:center;gap:8px;padding:0 4px;font-size:14px;font-weight:700;color:var(--text);flex:none}
+.logo{flex:none;display:block}
+#left .head{gap:4px}
+#left .head .user{margin-left:auto;min-width:0}
+#left .head .user svg{flex:none}
+.uname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#leftRail .head{padding:0;justify-content:center}
+/* 세션 진행 표시, 최근 목록 */
+.sess-row .live{width:6px;height:6px;border-radius:50%;background:#5BD08A;flex:none;margin-right:4px}
+#recents button{display:flex;align-items:center;gap:8px}
+#recents .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#recents .pj{flex:none;font-size:11px;color:var(--faint)}
+#recents .more-btn{color:var(--muted);font-size:12px}
 .lview{flex:1;min-height:0;display:flex;flex-direction:column}
 .lview[data-lview="project"]{overflow:auto}
 .lview[data-lview="project"]>*{flex-shrink:0}
@@ -238,13 +251,16 @@ body.resizing{cursor:col-resize;user-select:none}
 </style>
 </head>
 <body>
+<!-- SimAgent 로고 (인라인 SVG 한 번 정의 후 <use>로 재사용) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="simagent-logo" viewBox="96 92 320 320"><rect x="96" y="92" width="320" height="320" rx="72" style="fill:#1d4ed8"/><ellipse cx="256" cy="404" rx="90" ry="8" style="fill:#0a1a4a;opacity:0.35"/><g transform="translate(256 262) rotate(0) scale(1)"><path d="M-18 34 V60 M18 34 V60" style="fill:none;stroke:#d3dcea;stroke-width:20;stroke-linecap:round;stroke-linejoin:round"/><rect x="-34" y="56" width="30" height="16" rx="8" style="fill:#d3dcea"/><rect x="4" y="56" width="30" height="16" rx="8" style="fill:#d3dcea"/><path d="M-40 -16 L-40 30" style="fill:none;stroke:#d3dcea;stroke-width:18;stroke-linecap:round;stroke-linejoin:round"/><path d="M40 -16 L40 30" style="fill:none;stroke:#d3dcea;stroke-width:18;stroke-linecap:round;stroke-linejoin:round"/><rect x="-42" y="-40" width="84" height="80" rx="38" style="fill:#d3dcea"/><path d="M-10 -14 V-19 M0 -14 V-19 M10 -14 V-19 M-10 14 V19 M0 14 V19 M10 14 V19 M-14 -10 H-19 M-14 0 H-19 M-14 10 H-19 M14 -10 H19 M14 0 H19 M14 10 H19" style="fill:none;stroke:#3b6fd9;stroke-width:3;stroke-linecap:butt;stroke-linejoin:round"/><rect x="-14" y="-14" width="28" height="28" rx="6" style="fill:#0a1a4a"/><rect x="-6" y="-6" width="12" height="12" rx="2" style="fill:#3b6fd9"/><path d="M12 -118 V-134 H24 V-142" style="fill:none;stroke:#d3dcea;stroke-width:7;stroke-linecap:butt;stroke-linejoin:miter"/><circle cx="24" cy="-149" r="9" style="fill:#8cb8ff"/><circle cx="24" cy="-149" r="3.5" style="fill:#0a1a4a"/><path d="M-52 -86 H-61 M-52 -70 H-61 M52 -86 H61 M52 -70 H61" style="fill:none;stroke:#d3dcea;stroke-width:7;stroke-linecap:butt;stroke-linejoin:round"/><rect x="-52" y="-120" width="104" height="86" rx="40" style="fill:#d3dcea"/><path d="M-27 -112 V-42 M-9 -112 V-42 M9 -112 V-42 M27 -112 V-42 M-44 -96 H44 M-44 -78 H44 M-44 -60 H44" style="fill:none;stroke:#0a1a4a;stroke-width:1;opacity:0.1"/><rect x="-30" y="-92" width="17" height="21" rx="7" style="fill:#0a1a4a"/><rect x="13" y="-92" width="17" height="21" rx="7" style="fill:#0a1a4a"/><circle cx="-24" cy="-86" r="3" style="fill:#d3dcea"/><circle cx="19" cy="-86" r="3" style="fill:#d3dcea"/><path d="M-10 -60 Q0 -51 10 -60" style="fill:none;stroke:#0a1a4a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/><circle cx="-36" cy="-104" r="4" style="fill:#0a1a4a"/></g><g transform="translate(256 300)"><circle cx="0" cy="0" r="100" style="fill:#0a1a4a"/><circle cx="0" cy="0" r="97" style="fill:none;stroke:#d3dcea;stroke-width:4"/><rect x="-89.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-89.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-89.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="-33.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-75.5" y="-19.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-75.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="-5.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-47.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-5.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-47.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-47.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-33.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-5.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-33.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-33.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-89.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-19.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="8.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-19.5" y="22.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-19.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="78.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-89.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="78.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-89.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-33.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="-19.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="8.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="22.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="36.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="78.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-47.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="22.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="22.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-47.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="36.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="36.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-47.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="50.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="50.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="64.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="64.5" y="-33.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="-19.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="8.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="22.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="36.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="78.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="78.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="78.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><polygon points="-7,101 0,91 7,101" style="fill:#1d4ed8"/></g><circle cx="206" cy="213" r="13" style="fill:#d3dcea"/><circle cx="306" cy="213" r="13" style="fill:#d3dcea"/></symbol></svg>
 <div class="app">
 
   <!-- 좌측 패널 (펼침) -->
   <aside id="left" class="col">
     <div class="rz" data-resize="left" role="separator" aria-orientation="vertical" aria-label="좌측 영역 크기 조절" tabindex="0" title="드래그해서 크기 조절, 더블클릭하면 기본 크기"></div>
     <div class="head">
-      <button class="btn" style="color:var(--text);font-size:13px;font-weight:600"><span class="avatar">씽</span>씽크빅
+      <span class="brand"><svg class="logo" width="26" height="26" role="img" aria-label="SimAgent 로고"><use href="#simagent-logo"/></svg>SimAgent</span>
+      <button class="btn user" style="color:var(--text);font-size:13px;font-weight:600"><span class="avatar">씽</span><span class="uname">씽크빅</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
     <div class="lview" data-lview="project">
@@ -283,7 +299,7 @@ body.resizing{cursor:col-resize;user-select:none}
 
   <!-- 좌측 패널 (접힘) -->
   <aside id="leftRail" class="col" hidden>
-    <div class="head"><span class="avatar">씽</span></div>
+    <div class="head"><svg class="logo" width="26" height="26" role="img" aria-label="SimAgent 로고"><use href="#simagent-logo"/></svg></div>
     <div class="grow"></div>
     <div class="rail">
       <div class="rail-items" id="leftRailItems">
@@ -549,13 +565,17 @@ body.resizing{cursor:col-resize;user-select:none}
     acts.appendChild(more); acts.appendChild(pw);
     row.appendChild(name); row.appendChild(acts); wrap.appendChild(row);
     var list = document.createElement('div'); list.className = 'sessions';
-    ages.forEach(function (age, i) {
+    // 하단 정렬: 가장 최근에 쓴 세션이 맨 아래. 시간은 생성일이 아니라 마지막 활동 시각.
+    ages.map(function (age, i) { return [age, i]; }).reverse().forEach(function (it) {
+      var age = it[0], i = it[1];
       var r = document.createElement('div'); r.className = 'sess-row';
             var n = document.createElement('button'); n.className = 'name'; n.textContent = '세션 ' + (i + 1);
-      var a = document.createElement('button'); a.className = 'age'; a.setAttribute('aria-label', '세션 추가 명령');
+      var a = document.createElement('button'); a.className = 'age'; a.setAttribute('aria-label', '마지막 활동 ' + age + ' 전, 세션 추가 명령');
       a.innerHTML = '<span class="t"></span><span class="dots">…</span>'; a.firstChild.textContent = age;
       a.addEventListener('click', function (e) { e.stopPropagation(); showCtx(r); });
-      r.appendChild(n); r.appendChild(a); list.appendChild(r);
+      r.appendChild(n);
+      if (p.open && i === 0) { var lv = document.createElement('span'); lv.className = 'live'; lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', '응답 진행 중'); lv.title = '응답 진행 중'; r.appendChild(lv); }
+      r.appendChild(a); list.appendChild(r);
     });
     wrap.appendChild(list); $('projects').appendChild(wrap);
   });
@@ -595,9 +615,24 @@ body.resizing{cursor:col-resize;user-select:none}
   });
 
   // 최근 대화 목록
-  ['사내 API 문서 요약','회의록 액션 아이템 정리','SQL 쿼리 최적화','신규 입사자 온보딩 FAQ','보안 정책 문서 번역','데이터 파이프라인 오류 분석','주간 업무 보고 작성','고객 문의 답변 초안']
-    .reverse() // 하단 정렬: 가장 최근 대화가 맨 아래(검색창 바로 위)에 오도록
-    .forEach(function (t) { var b = document.createElement('button'); b.textContent = t; $('recents').appendChild(b); });
+  // 최근 대화: 가장 최근 것이 맨 아래(검색창 바로 위). 5개만 보이고 나머지는 "더보기"로 펼침.
+  var RECENTS = [['사내 API 문서 요약','프로젝트 1'],['회의록 액션 아이템 정리','프로젝트 1'],['SQL 쿼리 최적화','프로젝트 2'],['신규 입사자 온보딩 FAQ','프로젝트 3'],['보안 정책 문서 번역','프로젝트 2'],['데이터 파이프라인 오류 분석','프로젝트 1'],['주간 업무 보고 작성','프로젝트 3'],['고객 문의 답변 초안','프로젝트 2']];
+  var RECENT_SHOW = 5, moreBtn = document.createElement('button');
+  moreBtn.className = 'more-btn'; $('recents').appendChild(moreBtn);
+  RECENTS.slice().reverse().forEach(function (t, i) {
+    var b = document.createElement('button'), old = i < RECENTS.length - RECENT_SHOW;
+    b.innerHTML = '<span class="nm"></span><span class="pj"></span>'; b.firstChild.textContent = t[0]; b.lastChild.textContent = t[1];
+    if (old) { b.className = 'old'; b.hidden = true; }
+    $('recents').appendChild(b);
+  });
+  function setMore(open) {
+    document.querySelectorAll('#recents .old').forEach(function (b) { b.hidden = !open; });
+    moreBtn.textContent = open ? '접기' : '더보기 (' + (RECENTS.length - RECENT_SHOW) + ')';
+    moreBtn.setAttribute('aria-expanded', String(open));
+    var pv = document.querySelector('[data-lview="project"]'); pv.scrollTop = pv.scrollHeight;
+  }
+  moreBtn.addEventListener('click', function () { setMore(moreBtn.getAttribute('aria-expanded') !== 'true'); });
+  setMore(false);
   setLeftView('project'); // 목록이 길면 맨 아래(가장 최근)부터 보이도록
 
   // 우측 패널 탭: 아이콘 버튼을 누르면 위쪽 내용 전체가 바뀜
