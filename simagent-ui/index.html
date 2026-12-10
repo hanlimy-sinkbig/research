@@ -1406,14 +1406,10 @@ body.d2 .raw{padding:1px 0}
     }
     var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', (path || '새 파일') + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
     hb.addEventListener('click', function () {
-      var ci = L.cards.indexOf(c);
       showCtx(r, [
         [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }]
-      ].concat(
-        ci > 0 ? [['위로 이동', '', function () { L.cards.splice(ci - 1, 0, L.cards.splice(ci, 1)[0]); renderRules(); }]] : [],
-        ci < L.cards.length - 1 ? [['아래로 이동', '', function () { L.cards.splice(ci + 1, 0, L.cards.splice(ci, 1)[0]); renderRules(); }]] : [],
-        [['삭제', 'danger', function () { L.cards.splice(L.cards.indexOf(c), 1); renderRules(); }]]
-      ));
+        ,['삭제', 'danger', function () { L.cards.splice(L.cards.indexOf(c), 1); renderRules(); }]
+      ]);
     });
     r.appendChild(hb); k.appendChild(r); if (err) k.appendChild(err);
     var fdk = c.chk === 'ok' && dirKey(path);
