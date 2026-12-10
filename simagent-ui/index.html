@@ -323,7 +323,8 @@ body.resizing{cursor:col-resize;user-select:none}
 .lsec.dragging{position:relative;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.5);border-radius:8px}
 .lsec.dragging::before{visibility:hidden}
 .lsec.dragging>.label{cursor:grabbing}
-.sess-scroll{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.sess-scroll{display:flex;flex-direction:column;gap:1px}
+.sess-scroll.all{max-height:300px}
 .sessions .gtoggle{padding:6px 8px}
 #recents .sel,#pinned>.sel{background:#262624;color:var(--text)}
 #recents .more-btn{color:var(--muted);font-size:12px}
@@ -404,6 +405,11 @@ body.d2 .file-list button{padding:4px 8px}
 body.d2 .job-list{padding:4px 0;gap:0}
 body.d2 .job-list li{padding:3px 8px}
 body.d2 .raw{padding:1px 0}
+/* 스크롤 영역은 스크롤 막대 자리를 항상 잡아 둠: 펼쳐서 내용이 길어져도 글자 폭이 줄지 않음(막대는 얇게) */
+.grow,.lview[data-lview="project"],.lview[data-lview="home"],.lview[data-lview="search"],.sess-scroll,.khist,.pane-wrap.viewing{overflow-x:hidden;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:#3A3A37 transparent}
+.grow::-webkit-scrollbar,.lview::-webkit-scrollbar,.sess-scroll::-webkit-scrollbar,.khist::-webkit-scrollbar{width:6px;height:6px}
+.grow::-webkit-scrollbar-thumb,.lview::-webkit-scrollbar-thumb,.sess-scroll::-webkit-scrollbar-thumb,.khist::-webkit-scrollbar-thumb{background:#3A3A37;border-radius:3px}
+.grow::-webkit-scrollbar-track,.lview::-webkit-scrollbar-track,.sess-scroll::-webkit-scrollbar-track,.khist::-webkit-scrollbar-track{background:transparent}
 [hidden]{display:none !important}
 </style>
 </head>
@@ -900,7 +906,7 @@ body.d2 .raw{padding:1px 0}
       var box = el('div', 'sessions');
       var list = p.sessions.filter(function (x) { return x.group !== 'arch'; });   // 진행 중이 먼저, 그다음 최근 순
       var arch = p.sessions.filter(function (x) { return x.group === 'arch'; });
-      var rows = el('div', p.all ? 'sess-scroll' : '');                              // 펼친 뒤에는 이 안에서 스크롤
+      var rows = el('div', 'sess-scroll' + (p.all ? ' all' : ''));  // 접힌 상태에서도 스크롤 막대 자리를 잡아 둬 글자 폭이 같음                              // 펼친 뒤에는 이 안에서 스크롤
       (p.all ? list : list.slice(0, SESS_SHOW)).forEach(function (s) {
         var r = sessRow(s); r.setAttribute('data-key', s.sid); rows.appendChild(r);
         dragRow(rows, r, r.querySelector('.name'), 'sess', function () { // 보이는 줄의 새 순서 + 안 보이는 나머지 + 보관함
