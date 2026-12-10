@@ -232,6 +232,7 @@ body.resizing{cursor:col-resize;user-select:none}
 #recents button{display:flex;align-items:center;gap:8px}
 #recents .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #recents .pj{flex:none;font-size:11px;color:var(--faint)}
+#recents .sel{background:#262624;color:var(--text)}
 #recents .more-btn{color:var(--muted);font-size:12px}
 .lview{flex:1;min-height:0;display:flex;flex-direction:column}
 .lview[data-lview="project"]{overflow:auto}
@@ -289,7 +290,7 @@ body.resizing{cursor:col-resize;user-select:none}
         <button class="btn icon" data-key="settings" aria-label="설정" data-tip="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
         <span class="spacer" data-key="spacer"></span>
         <button class="btn icon" data-key="project" aria-label="프로젝트" data-tip="프로젝트 목록"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-        <button class="btn icon" data-key="newchat" aria-label="새 채팅" data-tip="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="btn icon" data-key="newchat" aria-label="새 세션" data-tip="새 세션"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
         <span class="vsep"></span>
         <button class="btn icon" data-toggle="left" aria-label="사이드바 접기" data-tip="사이드바 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button>
@@ -307,7 +308,7 @@ body.resizing{cursor:col-resize;user-select:none}
       <button class="btn icon" data-key="settings" aria-label="설정" data-tip="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
       <button class="btn icon" data-key="spacer" data-rail-search="left" aria-label="대화 검색" data-tip="대화 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="btn icon" data-key="project" aria-label="프로젝트" data-tip="프로젝트 목록"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-      <button class="btn icon" data-key="newchat" aria-label="새 채팅" data-tip="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="btn icon" data-key="newchat" aria-label="새 세션" data-tip="새 세션"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <span class="hsep2"></span>
       <button class="btn icon" data-toggle="left" aria-label="사이드바 펼치기" data-tip="사이드바 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button>
@@ -493,12 +494,27 @@ body.resizing{cursor:col-resize;user-select:none}
       if (k === 'help' || k === 'settings' || k === 'project') b.setAttribute('aria-pressed', String(k === v));
     });
   }
+  // 새 세션: 최근 목록 맨 아래(가장 최근 자리)에 "새 세션" 항목을 만들고 선택 표시.
+  // 아직 아무것도 입력하지 않은 새 세션이 이미 있으면 또 만들지 않고 그 항목을 다시 선택.
+  function newSession() {
+    var list = $('recents'), b = list.querySelector('.fresh');
+    if (!b) {
+      b = document.createElement('button'); b.className = 'fresh';
+      b.innerHTML = '<span class="nm">새 세션</span><span class="pj">방금</span>';
+      list.appendChild(b);
+    }
+    list.querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); });
+    b.classList.add('sel');
+    document.querySelector('main .head').textContent = '새 세션';
+    document.querySelector('main .thread').hidden = true; // 새 세션은 빈 대화로 시작
+    var pv = document.querySelector('[data-lview="project"]'); pv.scrollTop = pv.scrollHeight;
+  }
   [$('leftIcons'), $('leftRailItems')].forEach(function (box) {
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-key]'); if (!b) return;
       var k = b.getAttribute('data-key'); if (k === 'spacer') return;
       e.preventDefault(); setSide('left', true);
-      if (k === 'newchat') { setLeftView('project'); document.querySelector('.composer textarea').focus(); }
+      if (k === 'newchat') { setLeftView('project'); newSession(); document.querySelector('.composer textarea').focus(); }
       else setLeftView(k);
     });
   });
