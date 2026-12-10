@@ -38,7 +38,7 @@ jobs:
 
       - name: 한글(HWP) 해석 도구 설치 (자사고 경쟁률용, 실패해도 계속)
         continue-on-error: true
-        run: pip install -q pyhwp
+        run: pip install -q pyhwp six   # pyhwp 가 six 를 쓰는데 같이 설치되지 않아 hwp5html 이 죽었음(2026-12)
 
       - name: 기본 정보·경쟁률 받기
         env:

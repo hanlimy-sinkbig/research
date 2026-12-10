@@ -69,9 +69,12 @@ def norm(name: str) -> str:
 # ── 1. 보도자료 찾기 ─────────────────────────────────────────────
 def scan_titles(page: str, found: dict, diag: list) -> int:
     n = 0
-    for m in re.finditer(r"bbsSn=(\d+)", page):
+    ms = list(re.finditer(r"bbsSn=(\d+)", page))
+    for i, m in enumerate(ms):
         sn = int(m.group(1))
-        t = TITLE.search(text_of(page[m.end(): m.end() + 800])[:220])
+        # 이 글의 칸만 본다: 다음 글 링크가 나오면 거기서 끊음 (예전엔 800자를 통째로 봐서 앞 글이 다음 글 제목을 가져감)
+        end = next((x.start() for x in ms[i + 1:] if x.group(1) != m.group(1)), m.end() + 1500)
+        t = TITLE.search(text_of(page[m.end(): min(end, m.end() + 1500)])[:220])
         if t and sn not in found:
             found[sn] = {"year": int(t.group(1)), "title": t.group(0), "sn": sn}
             n += 1
