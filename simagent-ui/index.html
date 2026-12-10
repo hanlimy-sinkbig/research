@@ -159,21 +159,26 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .kv th{text-align:left;font-weight:400;color:var(--muted);padding:4px 12px 4px 0;white-space:nowrap;width:1%;vertical-align:top}
 .kv td{padding:4px 0;color:var(--text);overflow-wrap:anywhere}
 .sec-h{margin:14px 0 8px;font-size:12px;font-weight:700;color:var(--text)}
-.raw{margin-bottom:12px}
-.raw-h{display:flex;gap:8px;align-items:baseline;font-size:11px;color:var(--faint)}
+.raw{display:flex;align-items:baseline;gap:8px;padding:3px 0;cursor:pointer}
+.raw.open{flex-wrap:wrap}
+.raw.open pre{flex-basis:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.raw-h{display:flex;flex:none;gap:8px;align-items:baseline;font-size:11px;color:var(--faint)}
 .raw-h b{color:var(--text-2);font-weight:600}
-.raw-h .t{margin-left:auto}
-.raw pre{margin:4px 0 0;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#C4C3BD;white-space:pre-wrap;overflow-wrap:anywhere}
+.raw.open .raw-h{flex:1}
+.raw.open .raw-h .t{margin-left:auto}
+.raw pre{flex:1;min-width:0;margin:0;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#C4C3BD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pane-wrap>[data-pane="jobs"]{flex:1 0 auto;display:flex;flex-direction:column}
 .job-list{list-style:none;margin:auto 0 0;padding:8px 0;display:flex;flex-direction:column;gap:2px}
-.job-list li{display:grid;grid-template-columns:8px auto 1fr auto;column-gap:8px;row-gap:1px;align-items:center;padding:6px 8px;border-radius:6px;font-size:12px}
+.job-list li{display:grid;grid-template-columns:8px auto auto 1fr auto;column-gap:8px;align-items:center;padding:6px 8px;border-radius:6px;font-size:12px}
 .job-list li:hover{background:#262624}
 .job-list .dot{width:8px;height:8px;border-radius:50%}
 .job-list .dot.run{background:#5BD08A}.job-list .dot.wait{background:#E5C04B}.job-list .dot.stop{background:#F0625A}
 .job-list .st{color:var(--text);font-weight:600}
 .job-list .id{color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
 .job-list .el{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
-.job-list .sub{grid-column:2 / -1;color:var(--faint);font-size:11px}
+.job-list .sub{grid-column:4;grid-row:1;min-width:0;color:var(--faint);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-list .el{grid-column:5;grid-row:1}
+.kv td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
 /* 아이콘 드래그 순서 변경 */
 .sortable{flex:1;display:flex;align-items:center;gap:2px;min-width:0}
 .rail-items{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -217,6 +222,14 @@ body.resizing{cursor:col-resize;user-select:none}
 .lview{flex:1;min-height:0;display:flex;flex-direction:column}
 .empty{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px;font-size:12px;color:var(--faint)}
 #leftIcons [aria-pressed="true"],#leftRailItems [aria-pressed="true"]{background:var(--hover);color:var(--text)}
+/* 아이콘 설명 풍선: 마우스를 올리면 한 줄로 표시 (순수 CSS) */
+[data-tip]::after{content:attr(data-tip);display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#3A3A37;color:var(--text);font-size:11px;font-weight:400;line-height:1;padding:6px 8px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.45);z-index:20;pointer-events:none}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{display:block}
+[data-tip]:active::after{display:none}
+#left .dock [data-tip]::after{left:0;transform:none}
+#right .dock [data-tip]::after{left:auto;right:0;transform:none}
+#leftRail [data-tip]::after{bottom:auto;top:50%;left:calc(100% + 8px);transform:translateY(-50%)}
+#rightRail [data-tip]::after{bottom:auto;top:50%;left:auto;right:calc(100% + 8px);transform:translateY(-50%)}
 [hidden]{display:none !important}
 </style>
 </head>
@@ -252,14 +265,14 @@ body.resizing{cursor:col-resize;user-select:none}
       </label>
       <div class="row" style="gap:2px">
         <div class="sortable" id="leftIcons">
-        <a class="btn icon" data-key="help" draggable="false" href="#help" aria-label="도움말" title="도움말"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
-        <button class="btn icon" data-key="settings" aria-label="설정" title="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+        <a class="btn icon" data-key="help" draggable="false" href="#help" aria-label="도움말" data-tip="도움말"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
+        <button class="btn icon" data-key="settings" aria-label="설정" data-tip="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
         <span class="spacer" data-key="spacer"></span>
-        <button class="btn icon" data-key="project" aria-label="프로젝트" title="프로젝트"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-        <button class="btn icon" data-key="newchat" aria-label="새 채팅" title="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="btn icon" data-key="project" aria-label="프로젝트" data-tip="프로젝트 목록"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button class="btn icon" data-key="newchat" aria-label="새 채팅" data-tip="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
         <span class="vsep"></span>
-        <button class="btn icon" data-toggle="left" aria-label="사이드바 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button>
+        <button class="btn icon" data-toggle="left" aria-label="사이드바 접기" data-tip="사이드바 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button>
       </div>
     </div>
   </aside>
@@ -270,14 +283,14 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="grow"></div>
     <div class="rail">
       <div class="rail-items" id="leftRailItems">
-      <a class="btn icon" data-key="help" href="#help" aria-label="도움말" title="도움말"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
-      <button class="btn icon" data-key="settings" aria-label="설정" title="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
-      <button class="btn icon" data-key="spacer" data-rail-search="left" aria-label="대화 검색" title="대화 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      <button class="btn icon" data-key="project" aria-label="프로젝트" title="프로젝트"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-      <button class="btn icon" data-key="newchat" aria-label="새 채팅" title="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <a class="btn icon" data-key="help" href="#help" aria-label="도움말" data-tip="도움말"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
+      <button class="btn icon" data-key="settings" aria-label="설정" data-tip="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+      <button class="btn icon" data-key="spacer" data-rail-search="left" aria-label="대화 검색" data-tip="대화 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="btn icon" data-key="project" aria-label="프로젝트" data-tip="프로젝트 목록"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="btn icon" data-key="newchat" aria-label="새 채팅" data-tip="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <span class="hsep2"></span>
-      <button class="btn icon" data-toggle="left" aria-label="사이드바 펼치기" title="사이드바 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button>
+      <button class="btn icon" data-toggle="left" aria-label="사이드바 펼치기" data-tip="사이드바 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button>
     </div>
   </aside>
 
@@ -299,7 +312,7 @@ body.resizing{cursor:col-resize;user-select:none}
         <div class="composer">
           <textarea aria-label="메시지 입력" placeholder="SimAgent에게 메시지 보내기"></textarea>
           <div class="bar">
-            <button class="btn sm icon" aria-label="파일 첨부"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="btn sm icon" aria-label="파일 첨부" data-tip="파일 첨부"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             <span class="pick"><button class="btn sm" id="modeBtn" aria-label="모드 선택" aria-haspopup="true" aria-expanded="false"><span id="modeName">Auto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="modeMenu" style="width:160px" hidden></div></span>
             <span class="pick"><button class="btn sm" id="modelBtn" aria-label="모델 선택" aria-haspopup="true" aria-expanded="false" style="white-space:nowrap"><span id="modelName">GLM-5.3 Flash</span><span id="modelSub" style="color:var(--faint)">/ SimAgent LLM</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="modelMenu" style="width:260px" hidden></div></span>
             <span class="pick"><button class="btn sm" id="levelBtn" aria-label="응답 수준 선택" aria-haspopup="true" aria-expanded="false"><span id="levelName">Default</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="levelMenu" style="width:140px" hidden></div></span>
@@ -312,7 +325,7 @@ body.resizing{cursor:col-resize;user-select:none}
               </div>
             </span>
             <span class="spacer"></span>
-            <button class="btn sm icon send" aria-label="보내기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+            <button class="btn sm icon send" aria-label="보내기" data-tip="보내기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
           </div>
         </div>
       </div>
@@ -404,15 +417,15 @@ body.resizing{cursor:col-resize;user-select:none}
         <input id="infoSearch" type="search" placeholder="정보 검색" aria-label="지침, 진행상황, 스킬, 파일 검색">
       </label>
       <div class="row" style="gap:2px">
-        <button class="btn icon" data-toggle="right" aria-label="패널 접기" title="패널 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M9 10l2 2-2 2"/></svg></button>
+        <button class="btn icon" data-toggle="right" aria-label="패널 접기" data-tip="패널 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M9 10l2 2-2 2"/></svg></button>
         <span class="vsep"></span>
         <div class="icon-tabs" role="tablist" aria-label="우측 패널 탭">
-          <button class="btn icon" role="tab" data-tab="files" data-title="파일" aria-selected="false" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
-          <button class="btn icon" role="tab" data-tab="info" aria-selected="true" aria-label="인포" title="인포"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
-          <button class="btn icon" role="tab" data-tab="context" aria-selected="false" aria-label="컨텍스트 사용량 42%" title="컨텍스트 사용량 42%"><svg class="donut" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="#3A3A37" stroke-width="3.5"/><circle class="donut-fill" cx="12" cy="12" r="7.5" stroke="#5BD08A" stroke-width="3.5" stroke-dasharray="47.12" stroke-dashoffset="27.33" transform="rotate(-90 12 12)"/></svg></button>
-          <button class="btn icon" role="tab" data-tab="jobs" aria-selected="false" aria-label="Job" title="Job"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/></svg></button>
-          <button class="btn icon" role="tab" data-tab="monitor" aria-selected="false" aria-label="모니터" title="모니터"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
-          <button class="btn icon" role="tab" data-tab="more" data-title="더보기" aria-selected="false" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="files" data-title="파일" aria-selected="false" aria-label="파일 표시" data-tip="파일"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
+          <button class="btn icon" role="tab" data-tab="info" aria-selected="true" aria-label="인포" data-tip="인포 (지침 · 진행상황 · 스킬)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="context" aria-selected="false" aria-label="컨텍스트 사용량 42%" data-tip="컨텍스트 사용량 42%"><svg class="donut" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="#3A3A37" stroke-width="3.5"/><circle class="donut-fill" cx="12" cy="12" r="7.5" stroke="#5BD08A" stroke-width="3.5" stroke-dasharray="47.12" stroke-dashoffset="27.33" transform="rotate(-90 12 12)"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="jobs" aria-selected="false" aria-label="Job" data-tip="Job (내 작업 목록)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="monitor" aria-selected="false" aria-label="모니터" data-tip="모니터 (서버 상태)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="more" data-title="더보기" aria-selected="false" aria-label="더보기" data-tip="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
         </div>
       </div>
     </div>
@@ -423,16 +436,16 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="grow"></div>
     <div class="rail">
       <div class="rail-items" id="rightRailItems">
-      <button class="btn icon" data-rail-tab="more" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-      <button class="btn icon" data-rail-tab="monitor" aria-label="모니터" title="모니터"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
-      <button class="btn icon" data-rail-tab="jobs" aria-label="Job" title="Job"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/></svg></button>
-      <button class="btn icon" data-rail-tab="context" aria-label="컨텍스트 사용량 42%" title="컨텍스트 사용량 42%"><svg class="donut" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="#3A3A37" stroke-width="3.5"/><circle class="donut-fill" cx="12" cy="12" r="7.5" stroke="#5BD08A" stroke-width="3.5" stroke-dasharray="47.12" stroke-dashoffset="27.33" transform="rotate(-90 12 12)"/></svg></button>
-      <button class="btn icon" data-rail-tab="info" aria-label="인포" title="인포"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
-      <button class="btn icon" data-rail-tab="files" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
+      <button class="btn icon" data-rail-tab="more" aria-label="더보기" data-tip="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+      <button class="btn icon" data-rail-tab="monitor" aria-label="모니터" data-tip="모니터 (서버 상태)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      <button class="btn icon" data-rail-tab="jobs" aria-label="Job" data-tip="Job (내 작업 목록)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/></svg></button>
+      <button class="btn icon" data-rail-tab="context" aria-label="컨텍스트 사용량 42%" data-tip="컨텍스트 사용량 42%"><svg class="donut" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="#3A3A37" stroke-width="3.5"/><circle class="donut-fill" cx="12" cy="12" r="7.5" stroke="#5BD08A" stroke-width="3.5" stroke-dasharray="47.12" stroke-dashoffset="27.33" transform="rotate(-90 12 12)"/></svg></button>
+      <button class="btn icon" data-rail-tab="info" aria-label="인포" data-tip="인포 (지침 · 진행상황 · 스킬)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+      <button class="btn icon" data-rail-tab="files" aria-label="파일 표시" data-tip="파일"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
       </div>
-      <button class="btn icon" data-rail-search="right" aria-label="정보 검색" title="정보 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="btn icon" data-rail-search="right" aria-label="정보 검색" data-tip="정보 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <span class="hsep2"></span>
-      <button class="btn icon" data-toggle="right" aria-label="패널 펼치기" title="패널 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 10l-2 2 2 2"/></svg></button>
+      <button class="btn icon" data-toggle="right" aria-label="패널 펼치기" data-tip="패널 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 10l-2 2 2 2"/></svg></button>
     </div>
   </aside>
 </div>
@@ -725,6 +738,9 @@ body.resizing{cursor:col-resize;user-select:none}
     var rail = $('leftRailItems');
     order.forEach(function (k) { rail.appendChild(rail.querySelector('[data-key="' + k + '"]')); });
   });
+
+  // 원시 메시지: 기본은 한 줄, 누르면 전체 내용을 펼침
+  document.querySelectorAll('.raw').forEach(function (r) { r.addEventListener('click', function () { r.classList.toggle('open'); }); });
 
   // Job 탭: 실행중인 작업의 경과 시간을 1초마다 올림
   setInterval(function () {
