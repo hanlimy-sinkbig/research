@@ -98,6 +98,8 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .ctx-sec summary::-webkit-details-marker{display:none}
 .ctx-sec .chev{transition:transform .15s}
 .ctx-sec[open]>summary{margin-bottom:8px}
+.ctx-sec>*:not(summary){margin-left:18px}
+.hsep{height:1px;background:#333331;margin:8px 16px 0;flex-shrink:0}
 .ctx-sec[open]>summary .chev{transform:rotate(90deg)}
 .ctx-sec p{margin:0;font-size:12px;line-height:1.6;color:var(--text-2)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-2)}
@@ -169,6 +171,7 @@ body.resizing{cursor:col-resize;user-select:none}
     </div>
     <div class="label" style="padding-top:4px">프로젝트</div>
     <div class="tree" id="projects"></div>
+    <div class="hsep"></div>
     <div class="label">최근</div>
     <div class="list grow" id="recents"></div>
     <div class="dock">
