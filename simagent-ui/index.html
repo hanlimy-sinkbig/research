@@ -352,28 +352,7 @@ body.resizing{cursor:col-resize;user-select:none}
 #scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:18;background:rgba(0,0,0,.4)}
 body.ov-left #left{position:fixed;top:0;bottom:0;left:0;z-index:20;max-width:calc(100vw - 56px);box-shadow:8px 0 24px rgba(0,0,0,.5)}
 body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:calc(100vw - 56px);box-shadow:-8px 0 24px rgba(0,0,0,.5)}
-/* 터치 기기: 보이는 모양은 거의 그대로 두고 누르는 영역만 키움 */
-@media (pointer:coarse){
-.btn,.btn.sm{height:40px}
-.btn.icon,.btn.sm.icon{width:40px}
-#left .dock .btn.icon{width:36px}
-.proj-row>.name,.sess-row>.name,#recents button,#pinned>button,#mainMenu button,.gtoggle,.more-btn,.ctx button{min-height:40px}
-.mini,.sess-row .age{min-width:40px;min-height:40px}
-.lsec>.label{min-height:40px}
-.ctx-sec summary{padding:10px 0}
-.rule-top select{height:36px}
-.layer .lname,.layer .lsum,.layer input[type=text],.kcard input[type=text],.kpath{height:40px;line-height:normal}
-.layer .lname{display:inline-flex;align-items:center}
-.klink,.kbtn{height:40px;min-width:40px}
-.sw{width:40px;height:22px;border-radius:11px}
-.sw::after{top:3px;left:3px;width:16px;height:16px}
-.sw:checked::after{left:21px}
-.khist{max-height:208px}
-.khist div{min-height:40px}
-.file-tabs .ft .x{min-width:36px;min-height:36px}
-}
-/* ── 간격 시안(임시, 사용자가 고르면 하나만 남김): 주소 끝에 ?d=1 / ?d=2 / ?d=3 ──
-   d1 = 터치 확대 없이 원래 크기.  d2 = 촘촘.  d3 = 아주 촘촘(d2에 더 줄임) */
+/* 촘촘한 간격(사용자 선택, 2026-12-10): 줄 28px, 버튼 28px, 상단 44px, 하단 112px. 마우스와 터치 화면 모두 같은 크기 */
 body.d2{--dock-h:112px}
 body.d2 .head{height:44px}
 body.d2 .dock{padding:8px 10px 10px;gap:6px}
@@ -415,40 +394,10 @@ body.d2 .file-list button{padding:4px 8px}
 body.d2 .job-list{padding:4px 0;gap:0}
 body.d2 .job-list li{padding:3px 8px}
 body.d2 .raw{padding:1px 0}
-body.d3{--dock-h:96px;font-size:12px}
-body.d3 .head{height:36px}
-body.d3 .dock{padding:6px 8px 8px;gap:4px}
-body.d3 .composer-wrap{padding:6px 12px}
-body.d3 .composer{padding:4px 6px;border-radius:10px}
-body.d3 .composer textarea{height:22px;font-size:13px}
-body.d3 .btn{height:24px}
-body.d3 .btn.icon{width:26px}
-body.d3 .btn.sm{height:22px}
-body.d3 .search{height:24px}
-body.d3 .label{padding:4px 12px 0}
-body.d3 .list{padding:1px 4px}
-body.d3 .list button{padding:2px 8px}
-body.d3 .proj-row>.name{padding:2px 6px}
-body.d3 .sess-row .name{padding:1px 6px}
-body.d3 .sess-row .age,body.d3 .mini{height:20px}
-body.d3 .lsec+.lsec{margin-top:2px}
-body.d3 .msgs{padding:10px}
-body.d3 .thread{gap:10px;font-size:13px;line-height:1.5}
-body.d3 .thread p{margin-bottom:4px}
-body.d3 .me{padding:4px 10px}
-body.d3 .pane-wrap{padding:2px 10px 0}
-body.d3 .ctx-sec{padding:5px 0}
-body.d3 .layer-row{min-height:22px}
-body.d3 .layer .lname,body.d3 .layer .lsum,body.d3 .layer input[type=text],body.d3 .kcard input[type=text],body.d3 .kpath{height:22px;line-height:22px}
-body.d3 .kcard{padding:1px 0;border-top:0}
-body.d3 .kbtn,body.d3 .klink{height:20px}
-body.d3 .steps{gap:1px}
-body.d3 .file-list button{padding:2px 8px}
-body.d3 .job-list li{padding:1px 8px}
 [hidden]{display:none !important}
 </style>
 </head>
-<body>
+<body class="d2">
 <!-- SimAgent 로고 (인라인 SVG 한 번 정의 후 <use>로 재사용) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="simagent-logo" viewBox="96 92 320 320"><rect x="96" y="92" width="320" height="320" rx="72" style="fill:#1d4ed8"/><ellipse cx="256" cy="404" rx="90" ry="8" style="fill:#0a1a4a;opacity:0.35"/><g transform="translate(256 262) rotate(0) scale(1)"><path d="M-18 34 V60 M18 34 V60" style="fill:none;stroke:#d3dcea;stroke-width:20;stroke-linecap:round;stroke-linejoin:round"/><rect x="-34" y="56" width="30" height="16" rx="8" style="fill:#d3dcea"/><rect x="4" y="56" width="30" height="16" rx="8" style="fill:#d3dcea"/><path d="M-40 -16 L-40 30" style="fill:none;stroke:#d3dcea;stroke-width:18;stroke-linecap:round;stroke-linejoin:round"/><path d="M40 -16 L40 30" style="fill:none;stroke:#d3dcea;stroke-width:18;stroke-linecap:round;stroke-linejoin:round"/><rect x="-42" y="-40" width="84" height="80" rx="38" style="fill:#d3dcea"/><path d="M-10 -14 V-19 M0 -14 V-19 M10 -14 V-19 M-10 14 V19 M0 14 V19 M10 14 V19 M-14 -10 H-19 M-14 0 H-19 M-14 10 H-19 M14 -10 H19 M14 0 H19 M14 10 H19" style="fill:none;stroke:#3b6fd9;stroke-width:3;stroke-linecap:butt;stroke-linejoin:round"/><rect x="-14" y="-14" width="28" height="28" rx="6" style="fill:#0a1a4a"/><rect x="-6" y="-6" width="12" height="12" rx="2" style="fill:#3b6fd9"/><path d="M12 -118 V-134 H24 V-142" style="fill:none;stroke:#d3dcea;stroke-width:7;stroke-linecap:butt;stroke-linejoin:miter"/><circle cx="24" cy="-149" r="9" style="fill:#8cb8ff"/><circle cx="24" cy="-149" r="3.5" style="fill:#0a1a4a"/><path d="M-52 -86 H-61 M-52 -70 H-61 M52 -86 H61 M52 -70 H61" style="fill:none;stroke:#d3dcea;stroke-width:7;stroke-linecap:butt;stroke-linejoin:round"/><rect x="-52" y="-120" width="104" height="86" rx="40" style="fill:#d3dcea"/><path d="M-27 -112 V-42 M-9 -112 V-42 M9 -112 V-42 M27 -112 V-42 M-44 -96 H44 M-44 -78 H44 M-44 -60 H44" style="fill:none;stroke:#0a1a4a;stroke-width:1;opacity:0.1"/><rect x="-30" y="-92" width="17" height="21" rx="7" style="fill:#0a1a4a"/><rect x="13" y="-92" width="17" height="21" rx="7" style="fill:#0a1a4a"/><circle cx="-24" cy="-86" r="3" style="fill:#d3dcea"/><circle cx="19" cy="-86" r="3" style="fill:#d3dcea"/><path d="M-10 -60 Q0 -51 10 -60" style="fill:none;stroke:#0a1a4a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/><circle cx="-36" cy="-104" r="4" style="fill:#0a1a4a"/></g><g transform="translate(256 300)"><circle cx="0" cy="0" r="100" style="fill:#0a1a4a"/><circle cx="0" cy="0" r="97" style="fill:none;stroke:#d3dcea;stroke-width:4"/><rect x="-89.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-89.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-89.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="-33.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-75.5" y="-19.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-75.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-75.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="-5.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-61.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-61.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-47.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="-5.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-47.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-47.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-47.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-33.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="-5.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-33.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="36.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-33.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-33.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-89.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-47.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-19.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="8.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-19.5" y="22.5" width="11" height="11" rx="2" style="fill:#d3dcea"/><rect x="-19.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-19.5" y="78.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-89.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="-5.5" y="78.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-89.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="-33.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="-19.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="8.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="22.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="36.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="8.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="8.5" y="78.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-47.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="22.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="22.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="22.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-75.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-47.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="36.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="36.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="36.5" y="64.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-61.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-47.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="50.5" y="-33.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="50.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="22.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="36.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="50.5" y="50.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="64.5" y="-47.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="64.5" y="-33.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="-19.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="-5.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="8.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="22.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="64.5" y="36.5" width="11" height="11" rx="2" style="fill:#8cb8ff"/><rect x="78.5" y="-19.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="78.5" y="-5.5" width="11" height="11" rx="2" style="fill:#1e4199"/><rect x="78.5" y="8.5" width="11" height="11" rx="2" style="fill:#1e4199"/><polygon points="-7,101 0,91 7,101" style="fill:#1d4ed8"/></g><circle cx="206" cy="213" r="13" style="fill:#d3dcea"/><circle cx="306" cy="213" r="13" style="fill:#d3dcea"/></symbol></svg>
 <div id="scrim" hidden></div>
@@ -1558,13 +1507,6 @@ body.d3 .job-list li{padding:1px 8px}
   pickers.push(makePicker('levelBtn', 'levelMenu', 'levelName', ['MAX', 'High', 'Low', 'Default']));
   pickers.push(makePicker('modelBtn', 'modelMenu', 'modelName', [['SimAgent LLM', 'GLM-5.3 Flash'], ['DS Assistant API', 'GLM-5.3 Flash(DS API)']]));
   fitSides(); // 처음 열 때 창 폭에 맞춤
-  // 간격 시안 고르기(임시): ?d=1(원래 크기) / ?d=2(촘촘) / ?d=3(아주 촘촘). 시안에서는 터치 확대 규칙을 끔
-  (function () {
-    var m = /[?&]d=([123])/.exec(location.search); if (!m) return;
-    var d = +m[1]; if (d >= 2) document.body.classList.add('d2'); if (d === 3) document.body.classList.add('d3');
-    var sh = document.styleSheets[0];
-    for (var i = sh.cssRules.length - 1; i >= 0; i--) { var r = sh.cssRules[i]; if (r.media && /coarse/.test(r.media.mediaText)) sh.deleteRule(i); }
-  })();
 })();
 </script>
 </body>
