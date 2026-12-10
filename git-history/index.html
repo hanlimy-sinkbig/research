@@ -44,7 +44,13 @@ a{color:var(--acc)}
 .gleg svg{vertical-align:-3px;margin-right:4px}
 
 /* 커밋 줄: 왼쪽 선 그림 + 오른쪽 글 */
-#graph{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0;overflow:hidden}
+/* 긴 그래프는 상자 안에서 스크롤 (화면 높이의 약 70%) · 날짜 줄은 상자 위에 붙어 지금 보는 날을 알려 줌 */
+#graph{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 0 6px;overflow-x:hidden;overflow-y:auto;
+ max-height:max(360px,min(70vh,760px));max-height:max(360px,min(70dvh,760px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#graph::-webkit-scrollbar{width:6px}#graph::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:0 0 6px}
+.ghead button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:3px 10px;cursor:pointer}
+.ghead button[hidden]{display:none}
 .row{display:flex;align-items:stretch;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .row:hover{background:#1f1f1d}
 .row.open{background:#20201e}
@@ -64,7 +70,8 @@ a{color:var(--acc)}
 .det pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0 0 8px;color:var(--sub)}
 .det .lk{display:flex;flex-wrap:wrap;gap:6px 14px}
 .det .lk a{text-decoration:none;font-weight:600}
-.day{display:flex;align-items:stretch;min-height:30px}
+.day{display:flex;align-items:stretch;min-height:30px;position:sticky;top:0;z-index:2;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.day:first-child{padding-top:6px}
 .day .lab{padding:8px 14px 2px 4px;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.2px}
 .more{text-align:center;font-size:12.5px;color:var(--muted);padding:12px 0 4px}
 </style>
@@ -89,6 +96,7 @@ a{color:var(--acc)}
 </div>
 <h2>🌿 커밋 그래프 <small style="font-weight:400;font-size:12px;color:var(--muted)">main · 위가 최신</small></h2>
 <div class="gleg" id="gleg"></div>
+<div class="ghead"><span id="gcount"></span><button type="button" id="gtop" hidden>↑ 맨 위로</button></div>
 <div id="graph"><div class="empty">불러오는 중…</div></div>
 </main>
 <script>
@@ -252,7 +260,7 @@ function render() {
   updLine();
   const F = [["all", "전체", order.length], ["mine", "직접 작업", nMine], ["pr", "PR 만", nPr]];
   $("#filters").innerHTML = F.map(([id, l, n]) => `<button type="button" data-f="${id}" class="${filter === id ? "on" : ""}">${l} <span class="n">${n}</span></button>`).join("");
-  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; store("git-history-filter", filter); render(); });
+  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; store("git-history-filter", filter); render(); $("#graph").scrollTop = 0; $("#gtop").hidden = true; });
   drawChart(order);
   drawGraph(layout(order, bySha, open));
 }
@@ -287,6 +295,8 @@ function drawGraph(rows) {
       <div class="det">${n.body ? `<pre>${esc(n.body)}</pre>` : ""}<div class="lk"><a href="${url}/commit/${n.sha}" target="_blank" rel="noopener">커밋 보기 ↗</a>${pr ? `<a href="${url}/pull/${pr.n}" target="_blank" rel="noopener">PR #${pr.n} 보기 ↗</a>` : ""}</div></div>
     </div></div>`;
   }).join("") + (data.full ? "" : `<div class="more">최근 ${data.commits.length}개까지 보여 줘요 · <a href="${url}/commits/main" target="_blank" rel="noopener">GitHub에서 전체 보기 ↗</a></div>`);
+  const nRows = rows.filter(r => !r.day && !r.n.open).length;
+  $("#gcount").textContent = `커밋 ${nRows}개 · 상자 안에서 위아래로 넘겨 보세요`;
   $("#graph").querySelectorAll(".row").forEach(el => el.onclick = e => {
     if (e.target.closest("a")) return;
     const on = !el.classList.contains("open");
@@ -342,6 +352,8 @@ function pick(id) {
   load(r.id, false);
 }
 $("#refresh").onclick = () => load(repo, true);
+$("#gtop").onclick = () => $("#graph").scrollTo({top: 0, behavior: "smooth"});
+$("#graph").addEventListener("scroll", () => { $("#gtop").hidden = $("#graph").scrollTop < 200; }, {passive: true});
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => data && render(), 200); });
 addEventListener("hashchange", () => pick(location.hash.slice(1)));
 pick(location.hash.slice(1));
