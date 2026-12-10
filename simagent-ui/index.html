@@ -167,8 +167,9 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .raw.open .raw-h{flex:1}
 .raw.open .raw-h .t{margin-left:auto}
 .raw pre{flex:1;min-width:0;margin:0;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#C4C3BD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pane-wrap>[data-pane="jobs"]{flex:1 0 auto;display:flex;flex-direction:column}
-.job-list{list-style:none;margin:auto 0 0;padding:8px 0;display:flex;flex-direction:column;gap:2px}
+/* 정렬 원칙: 자주 누르는 목록(파일, 더보기 메뉴, 프로젝트·최근)은 하단 정렬, 읽는 정보(인포, 컨텍스트, Job, 모니터)는 상단 정렬 */
+.pane-wrap>[data-pane="more"]{flex:1 0 auto;justify-content:flex-end}
+.job-list{list-style:none;margin:0;padding:8px 0;display:flex;flex-direction:column;gap:2px}
 .job-list li{display:grid;grid-template-columns:8px auto auto 1fr auto;column-gap:8px;align-items:center;padding:6px 8px;border-radius:6px;font-size:12px}
 .job-list li:hover{background:#262624}
 .job-list .dot{width:8px;height:8px;border-radius:50%}
@@ -220,6 +221,9 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 body.resizing{cursor:col-resize;user-select:none}
 .no-hit{display:none !important}
 .lview{flex:1;min-height:0;display:flex;flex-direction:column}
+.lview[data-lview="project"]{overflow:auto}
+.lview[data-lview="project"]>*{flex-shrink:0}
+.lview[data-lview="project"]>:first-child{margin-top:auto}
 .empty{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px;font-size:12px;color:var(--faint)}
 #leftIcons [aria-pressed="true"],#leftRailItems [aria-pressed="true"]{background:var(--hover);color:var(--text)}
 /* 아이콘 설명 풍선: 마우스를 올리면 한 줄로 표시 (순수 CSS) */
@@ -248,7 +252,7 @@ body.resizing{cursor:col-resize;user-select:none}
       <div class="tree" id="projects"></div>
       <div class="hsep"></div>
       <div class="label">최근</div>
-      <div class="list grow" id="recents"></div>
+      <div class="list" id="recents"></div>
     </div>
     <div class="lview" data-lview="help" hidden>
       <div class="label" style="padding-top:4px">도움말</div>
@@ -467,6 +471,7 @@ body.resizing{cursor:col-resize;user-select:none}
   // 누르면 패널이 펼쳐지고 해당 화면으로 바뀜. 내용이 아직 없는 화면은 빈 상태로 표시.
   function setLeftView(v) {
     document.querySelectorAll('[data-lview]').forEach(function (p) { p.hidden = p.getAttribute('data-lview') !== v; });
+    if (v === 'project') { var pv = document.querySelector('[data-lview="project"]'); pv.scrollTop = pv.scrollHeight; }
     document.querySelectorAll('#leftIcons [data-key], #leftRailItems [data-key]').forEach(function (b) {
       var k = b.getAttribute('data-key');
       if (k === 'help' || k === 'settings' || k === 'project') b.setAttribute('aria-pressed', String(k === v));
@@ -591,7 +596,9 @@ body.resizing{cursor:col-resize;user-select:none}
 
   // 최근 대화 목록
   ['사내 API 문서 요약','회의록 액션 아이템 정리','SQL 쿼리 최적화','신규 입사자 온보딩 FAQ','보안 정책 문서 번역','데이터 파이프라인 오류 분석','주간 업무 보고 작성','고객 문의 답변 초안']
+    .reverse() // 하단 정렬: 가장 최근 대화가 맨 아래(검색창 바로 위)에 오도록
     .forEach(function (t) { var b = document.createElement('button'); b.textContent = t; $('recents').appendChild(b); });
+  setLeftView('project'); // 목록이 길면 맨 아래(가장 최근)부터 보이도록
 
   // 우측 패널 탭: 아이콘 버튼을 누르면 위쪽 내용 전체가 바뀜
   var curTab = 'info';
