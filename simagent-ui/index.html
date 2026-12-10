@@ -148,6 +148,14 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .kpath .kp-dir{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpath .kp-name{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .kpath:hover{text-decoration:underline}
+.kpath .kp-ic{flex:none;display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:var(--text-2)}
+.kpath .kp-ic .chev{transition:transform .15s}
+.kcard.fold-open .kp-ic .chev{transform:rotate(90deg)}
+.kpath .kp-cnt{flex:none;margin-left:8px;font-size:10px;color:var(--muted)}
+.kfiles{display:flex;flex-direction:column;margin:0 0 2px 46px;border-left:1px solid #3A3A37;padding-left:6px}
+.kfiles button{text-align:left;height:22px;padding:0 6px;border-radius:4px;font-size:11px;color:#8DBFEA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kfiles button:hover{background:#262624;text-decoration:underline}
+.kcard.off .kfiles{opacity:.5}
 .kerr{font-size:10px;line-height:1.3;color:#F08A80;padding-left:8px}
 .kbtn{flex:none;height:24px;padding:0 8px;border-radius:6px;font-size:11px;color:var(--text-2);background:#262624}
 .kbtn:hover{color:var(--text);background:#30302E}
@@ -1298,6 +1306,7 @@ body.d2 .raw{padding:1px 0}
     { on: true, open: false, chk: 'ok', hist: [['11-04', '~/simagent/rules/summary-v1.md'], ['11-10', '~/simagent/rules/summary-v2.md'], ['11-14', '~/simagent/rules/summary-v3.md'], ['11-18', '~/simagent/rules/summary-v4.md'], ['11-21', '~/simagent/rules/summary-v5.md'], ['11-27', '~/simagent/rules/summary-v6.md'], ['12-08', '~/simagent/rules/report-summary.md']] },
     { on: true, open: false, chk: 'ok', hist: [['12-02', '~/simagent/rules/sql-style.md']] },
     { on: true, open: false, chk: 'ok', hist: [['12-09', '~/simagent/rules/team-doc.md']] },
+    { on: true, open: false, chk: 'ok', fold: true, hist: [['12-10', '~/simagent/rules/team']] },
     { on: false, open: false, chk: 'ok', hist: [['11-30', '~/simagent/rules/english-terms.md']] }
   ];
   // 경로가 가리키는 파일(예시). 실제로는 서버가 해당 경로의 파일을 읽어 옴
@@ -1307,6 +1316,16 @@ body.d2 .raw{padding:1px 0}
     '~/simagent/rules/sql-style.md': ['키워드는 대문자로 쓴다', 'SELECT * 는 쓰지 않는다', '쿼리는 실행 계획 설명과 함께 제시한다'],
     '~/simagent/rules/english-terms.md': ['설비 용어는 영문 원어를 괄호로 병기한다']
   };
+  // 경로가 폴더이면 그 아래(하위 폴더 포함)의 모든 .md 파일을 읽어 옴. 값은 폴더 기준 상대 경로 목록(예시)
+  var RULE_DIRS = {
+    '~/simagent/rules/team': ['code-review.md', 'meeting-notes.md', 'sub/release-checklist.md'],
+    '~/simagent/rules/empty': []
+  };
+  RULE_FILES['~/simagent/rules/team/code-review.md'] = ['리뷰 의견은 근거와 함께 적는다', '수정 제안은 코드로 보여 준다'];
+  RULE_FILES['~/simagent/rules/team/meeting-notes.md'] = ['회의록은 결정 사항을 먼저 적는다', '담당자와 기한을 함께 적는다'];
+  RULE_FILES['~/simagent/rules/team/sub/release-checklist.md'] = ['배포 전 점검 항목을 순서대로 확인한다'];
+  function dirKey(t) { t = (t || '').trim().replace(/[\/]+$/, ''); return RULE_DIRS[t] ? t : ''; }
+  var FOLDI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   for (var sv = 1; sv <= 6; sv++) RULE_FILES['~/simagent/rules/summary-v' + sv + '.md'] = ['요약 형식 ' + sv + '번째 판'];
   // 글이 아니라 경로인지 판별: 내용이 / 또는 ~ 로 시작하면 경로로 본다(사용자 확정, 2026-12-10)
   function isPath(t) { return /^[\/~]/.test((t || '').trim()); }
@@ -1332,7 +1351,7 @@ body.d2 .raw{padding:1px 0}
       row.appendChild(el('span', 'ord', idx + 1)); row.appendChild(grip);
       if (key === 'user' || L.locked) { // 사용자·전역: 입력칸 없이 접기 버튼(꺾쇠 + 요약)만. 아래 항목을 접고 폄
         var onN = CARDS.filter(function (c) { return c.on; }).length;
-        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', key === 'user' ? '파일 ' + CARDS.length + ' · 켜짐 ' + onN : '항목 ' + L.locked.length + ' · 잠금'));
+        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', key === 'user' ? '항목 ' + CARDS.length + ' · 켜짐 ' + onN : '항목 ' + L.locked.length + ' · 잠금'));
         sum.setAttribute('aria-expanded', String(!!L.open));
         sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
         row.appendChild(sum);
@@ -1350,7 +1369,7 @@ body.d2 .raw{padding:1px 0}
       if (key === 'user' && L.open) {
         var cs = el('div', 'layer-sub'); cs.style.gap = '0';
         CARDS.forEach(function (c) { cs.appendChild(cardEl(c, cs)); });
-        var add = el('button', 'klink', '+ 파일 추가'); add.style.alignSelf = 'flex-start'; add.style.marginLeft = '-6px';
+        var add = el('button', 'klink', '+ 경로 추가'); add.style.alignSelf = 'flex-start'; add.style.marginLeft = '-6px';
         add.addEventListener('click', function () { var c = addCard(''); c.el.querySelector('input.kbody').focus(); });
         cs.appendChild(add); lay.appendChild(cs);
       }
@@ -1371,8 +1390,15 @@ body.d2 .raw{padding:1px 0}
     if (c.chk === 'ok') {
       // 한 줄 항목이라 경로 글자를 누른 채 끌면 순서 변경, 그냥 누르면 파일 탭에서 열림
       var pb = el('button', 'kpath'), cut = path.lastIndexOf('/') + 1; pb.title = path; // 좁을 때는 폴더 쪽을 줄이고 파일 이름은 끝까지 보여 줌
+      var dk = dirKey(path);
+      if (dk) { // 폴더: 꺾쇠 + 폴더 아이콘 + 경로 + 읽어온 .md 개수. 누르면 아래에 파일 목록이 펼쳐짐
+        cut = path.replace(/[\/]+$/, '').lastIndexOf('/') + 1;
+        var ic = el('span', 'kp-ic'); ic.innerHTML = CHEV + FOLDI; pb.appendChild(ic); pb.title = path + ' (폴더, 누르면 파일 목록)';
+        pb.setAttribute('aria-expanded', String(!!c.fold)); if (c.fold) k.classList.add('fold-open');
+      }
       pb.appendChild(el('span', 'kp-dir', path.slice(0, cut))); pb.appendChild(el('span', 'kp-name', path.slice(cut)));
-      pb.addEventListener('click', function () { openFile(cardText(c).trim()); });
+      if (dk) pb.appendChild(el('span', 'kp-cnt', 'md ' + RULE_DIRS[dk].length));
+      pb.addEventListener('click', function () { if (dk) { c.fold = !c.fold; renderRules(); } else openFile(cardText(c).trim()); });
       var eb = el('button', 'kbtn', '수정');
       eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input.kbody'); i.focus(); i.select(); });
       r.appendChild(pb); r.appendChild(eb);
@@ -1380,14 +1406,14 @@ body.d2 .raw{padding:1px 0}
         CARDS = Array.prototype.filter.call(cs.children, function (x) { return x.card; }).map(function (x) { return x.card; });
       });
     } else {
-      var inp = el('input', 'kbody' + (c.chk ? ' miss' : '')); inp.type = 'text'; inp.value = path; inp.placeholder = '파일 경로 ( / 또는 ~ 로 시작 )'; inp.setAttribute('aria-label', '지침 파일 경로');
+      var inp = el('input', 'kbody' + (c.chk ? ' miss' : '')); inp.type = 'text'; inp.value = path; inp.placeholder = '파일 또는 폴더 경로 ( / 또는 ~ 로 시작 )'; inp.setAttribute('aria-label', '지침 파일 또는 폴더 경로');
       var ok = el('button', 'kbtn', '확인');
-      err = el('div', 'kerr', c.chk === 'bad' ? '파일 경로만 넣을 수 있습니다. / 또는 ~ 로 시작해야 합니다.' : '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = !c.chk;
+      err = el('div', 'kerr', c.chk === 'bad' ? '파일이나 폴더 경로만 넣을 수 있습니다. / 또는 ~ 로 시작해야 합니다.' : c.chk === 'empty' ? '폴더에 .md 파일이 없습니다.' : '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = !c.chk;
       var commit = function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); c.chk = ''; return true; } return false; }; // 경로를 바꾸면 이력에 남음
       inp.addEventListener('input', function () { inp.classList.remove('miss'); err.hidden = true; });
       inp.addEventListener('change', function () { if (commit() && c.open) setTimeout(renderRules, 200); }); // 바로 다시 그리면 확인 버튼 누름이 사라지므로 조금 늦춤
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
-      ok.addEventListener('click', function () { commit(); var t = cardText(c).trim(); c.chk = !isPath(t) ? 'bad' : (RULE_FILES[t] ? 'ok' : 'miss'); renderRules(); });
+      ok.addEventListener('click', function () { commit(); var t = cardText(c).trim(); var d = dirKey(t); c.chk = !isPath(t) ? 'bad' : d ? (RULE_DIRS[d].length ? 'ok' : 'empty') : (RULE_FILES[t] ? 'ok' : 'miss'); if (c.chk === 'ok' && d) c.fold = true; renderRules(); });
       r.appendChild(inp); r.appendChild(ok);
     }
     var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', (path || '새 파일') + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
@@ -1402,6 +1428,12 @@ body.d2 .raw{padding:1px 0}
       ));
     });
     r.appendChild(hb); k.appendChild(r); if (err) k.appendChild(err);
+    var fdk = c.chk === 'ok' && dirKey(path);
+    if (fdk && c.fold) { // 폴더에서 읽어온 .md 파일들. 이름을 누르면 파일 탭에서 열림
+      var fl = el('div', 'kfiles');
+      RULE_DIRS[fdk].forEach(function (n) { var fb = el('button', '', n); fb.title = fdk + '/' + n; fb.addEventListener('click', function () { openFile(fdk + '/' + n); }); fl.appendChild(fb); });
+      k.appendChild(fl);
+    }
     if (c.open) {
       var h = el('div', 'khist');
       c.hist.slice().reverse().forEach(function (v, i) {
