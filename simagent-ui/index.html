@@ -113,7 +113,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .layer.dragging{box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .layer-row{display:flex;align-items:center;gap:6px;font-size:12px;min-height:32px}
 .layer .ord{flex:none;width:14px;text-align:center;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
-.layer .lname{flex:none;width:52px;height:28px;line-height:28px;font-weight:600;color:var(--text);white-space:nowrap;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:4px}
+.layer .lname{flex:none;width:52px;height:28px;line-height:28px;font-weight:600;color:var(--text);white-space:nowrap;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:4px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .layer .lname:hover,.kgrip:hover{background:#262624}
 .dragging .lname,.dragging .kgrip{cursor:grabbing}
 .kcard.dragging{background:var(--panel);box-shadow:0 4px 12px rgba(0,0,0,.45)}
@@ -143,7 +143,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .kgrip:hover{color:var(--text)}
 .krow{position:relative}
 .kcard input.miss{color:#F08A80}
-.kpath{touch-action:none;cursor:pointer;flex:1;min-width:0;height:28px;padding:0 8px;text-align:left;background:#1F1F1E;color:#6CB4F5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.kpath{cursor:pointer;flex:1;min-width:0;height:28px;padding:0 8px;text-align:left;background:#1F1F1E;color:#6CB4F5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kpath{display:flex;align-items:center}
 .kpath .kp-dir{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpath .kp-name{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -244,7 +244,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 /* 아이콘 드래그 순서 변경 */
 .sortable{flex:1;display:flex;align-items:center;gap:2px;min-width:0}
 .rail-items{display:flex;flex-direction:column;align-items:center;gap:2px}
-.sortable>[data-key]:not(.spacer),.icon-tabs>[data-tab]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sortable>[data-key]:not(.spacer),.icon-tabs>[data-tab]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dragging{position:relative;z-index:10;background:var(--hover) !important;color:var(--text) !important;box-shadow:0 4px 12px rgba(0,0,0,.45);cursor:grabbing}
 /* 프로젝트 트리 */
 .tree{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
@@ -306,7 +306,7 @@ body.resizing{cursor:col-resize;user-select:none}
 .lsec+.lsec{margin-top:8px}
 .lsec+.lsec::before{content:"";display:block;height:1px;background:#333331;margin:0 16px}
 .lsec:first-child>.label{padding-top:4px}
-.lsec>.label{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;gap:6px;padding-bottom:2px}
+.lsec>.label{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;gap:6px;padding-bottom:2px}
 .lsec>.label::after{content:"";flex:none;width:10px;height:6px;margin-left:auto;margin-right:2px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.35}
 .lsec>.label:hover{color:var(--text)}
 .lsec>.label:hover::after{opacity:.8}
@@ -775,48 +775,74 @@ body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:
       e.stopPropagation();
       showCtx(r, s.group === 'arch'
         ? [['보관 해제', '', function () { s.group = s.prev || 'older'; refreshLeft(); }], ['삭제', 'danger']]
-        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }], ['공유'], ['보관', '', function () { s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); }], ['삭제', 'danger']]);
+        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }]].concat(moveMenu(r), [['공유'], ['보관', '', function () { s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); }], ['삭제', 'danger']]));
     });
     r.appendChild(a);
     return r;
   }
-  // 한 줄 항목의 순서 변경: 줄 자체를 누른 채 끌면 같은 묶음(data-grp)의 이웃과 자리를 바꿈
-  // 마우스는 6px 넘게 움직이면 드래그, 터치는 0.35초 누르고 있으면 드래그(그 전에 움직이면 목록 스크롤)
+  // ── 순서 변경 공통 규칙 ──────────────────────────────────────────
+  // 마우스: 누른 채 6px 넘게 움직이면 드래그.  터치: 0.35초 누르고 있으면 드래그(그 전에 움직이면 스크롤)
+  // 끌고 난 뒤의 누름(펼치기, 열기)은 무시.  모든 드래그(좌측 줄, 구역 제목, 지침 층, 지침 파일, 하단 아이콘)가 이 함수를 씀
+  function dragGate(handle, e, begin, move, end) {
+    var x0 = e.clientX, y0 = e.clientY, on = false, dead = false, touch = e.pointerType === 'touch', timer = null;
+    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    function go() { on = true; begin(); }
+    if (touch) timer = setTimeout(go, 350);
+    function mv(ev) {
+      if (dead) return;
+      if (!on) {
+        if (Math.abs(ev.clientX - x0) < 6 && Math.abs(ev.clientY - y0) < 6) return;
+        if (touch) { dead = true; clearTimeout(timer); return; }
+        go();
+      }
+      move(ev);
+    }
+    function tm(ev) { if (on) ev.preventDefault(); } // 드래그 중에는 화면이 같이 밀리지 않게
+    function eat(ev) { ev.stopPropagation(); ev.preventDefault(); }
+    function up() {
+      clearTimeout(timer);
+      handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.removeEventListener('touchmove', tm);
+      if (!on) return;
+      handle.addEventListener('click', eat, true);
+      setTimeout(function () { handle.removeEventListener('click', eat, true); end(); }, 0);
+    }
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+    handle.addEventListener('touchmove', tm, { passive: false });
+  }
+  // 세로 목록에서 item을 handle로 끌어 ok(이웃)인 이웃과 자리를 바꿈
   // 끌고 있는 요소를 다시 끼우면 포인터 캡처가 풀리므로 이웃 요소를 옮긴다
-  function dragRow(list, item, handle, grp, done) {
-    item.setAttribute('data-grp', grp);
+  function vDrag(list, item, handle, ok, cls, done) {
     handle.addEventListener('pointerdown', function (e) {
       if (e.button || (e.target.closest && e.target.closest('.acts'))) return;
-      var y0 = e.clientY, x0 = e.clientX, grab = y0 - item.getBoundingClientRect().top, on = false, dead = false, touch = e.pointerType === 'touch', timer = null;
-      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
-      function start() { on = true; closeCtx(); item.classList.add('row-drag'); item.style.position = 'relative'; item.style.zIndex = 5; }
-      if (touch) timer = setTimeout(start, 350);
-      function ok(x) { return x && x.getAttribute('data-grp') === grp; }
-      function move(ev) {
-        if (dead) return;
-        if (!on) {
-          if (Math.abs(ev.clientY - y0) < 6 && Math.abs(ev.clientX - x0) < 6) return;
-          if (touch) { dead = true; clearTimeout(timer); return; }
-          start();
-        }
+      var grab = e.clientY - item.getBoundingClientRect().top;
+      dragGate(handle, e, function () {
+        closeCtx(); item.classList.add(cls); item.style.position = 'relative'; item.style.zIndex = 5;
+      }, function (ev) {
         item.style.transform = '';
         var prev = item.previousElementSibling, next = item.nextElementSibling;
         if (ok(prev)) { var pr = prev.getBoundingClientRect(); if (ev.clientY < pr.top + pr.height / 2) list.insertBefore(prev, item.nextSibling); }
         if (ok(next)) { var nr = next.getBoundingClientRect(); if (ev.clientY > nr.top + nr.height / 2) list.insertBefore(next, item); }
         item.style.transform = 'translateY(' + (ev.clientY - grab - item.getBoundingClientRect().top) + 'px)';
-      }
-      function tmove(ev) { if (on) ev.preventDefault(); } // 드래그 중에는 화면이 같이 밀리지 않게
-      function eat(ev) { ev.stopPropagation(); ev.preventDefault(); }
-      function up() {
-        clearTimeout(timer);
-        handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.removeEventListener('touchmove', tmove);
-        if (!on) return;
-        handle.addEventListener('click', eat, true);            // 끌고 난 뒤의 누름(펼치기, 열기)은 무시
-        setTimeout(function () { handle.removeEventListener('click', eat, true); done(); }, 0);
-      }
-      handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
-      handle.addEventListener('touchmove', tmove, { passive: false });
+      }, function () {
+        item.classList.remove(cls); item.style.transform = ''; item.style.position = ''; item.style.zIndex = '';
+        done();
+      });
     });
+  }
+  // 한 줄 항목(좌측 프로젝트, 세션, 고정됨): 줄 자체를 끌어 같은 묶음(data-grp) 안에서 순서 변경
+  function dragRow(list, item, handle, grp, done) {
+    item.setAttribute('data-grp', grp); item._done = done;
+    vDrag(list, item, handle, function (x) { return x && x.getAttribute('data-grp') === grp; }, 'row-drag', done);
+  }
+  // 끌기의 대안: … 메뉴의 "위로 이동", "아래로 이동". 같은 묶음의 이웃이 있을 때만 메뉴에 나옴
+  function moveMenu(item) {
+    var grp = item.getAttribute('data-grp'), out = [];
+    if (!grp || !item._done) return out;
+    var sib = function (d) { var x = d < 0 ? item.previousElementSibling : item.nextElementSibling; return x && x.getAttribute('data-grp') === grp ? x : null; };
+    var go = function (d) { return function () { var x = sib(d); if (!x) return; if (d < 0) item.parentNode.insertBefore(item, x); else item.parentNode.insertBefore(x, item); item._done(); }; };
+    if (sib(-1)) out.push(['위로 이동', '', go(-1)]);
+    if (sib(1)) out.push(['아래로 이동', '', go(1)]);
+    return out;
   }
   // 사용자가 바꾼 순서(브라우저에 저장). 목록에 없는 항목은 원래 순서대로 뒤에 붙음
   function loadOrder(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (err) { return []; } }
@@ -839,7 +865,7 @@ body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:
     if (p.open) { // 펼친 프로젝트: … 와 + 표시
       var acts = el('span', 'acts');
       var more = el('button', 'mini', '…'); more.setAttribute('aria-label', '프로젝트 추가 명령');
-      more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row, [['이름 변경'], [p.pinned ? '고정 해제' : '고정', '', function () { p.pinned = !p.pinned; refreshLeft(); }], ['공유'], ['삭제', 'danger']]); });
+      more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row, [['이름 변경'], [p.pinned ? '고정 해제' : '고정', '', function () { p.pinned = !p.pinned; refreshLeft(); }]].concat(moveMenu(wrap), [['공유'], ['삭제', 'danger']])); });
       var pw = el('span', 'plus-wrap'), plus = el('button', 'mini'); plus.innerHTML = PLUS; plus.setAttribute('aria-label', '새로운 세션 생성');
       var hint = el('span', 'hint', '새로운 세션 생성'); hint.setAttribute('role', 'tooltip');
       pw.appendChild(plus); pw.appendChild(hint); acts.appendChild(more); acts.appendChild(pw); row.appendChild(acts);
@@ -1004,27 +1030,17 @@ body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:
       handle.title = '끌어서 구역 순서 변경';
       handle.addEventListener('pointerdown', function (e) {
         if (e.button) return;
-        var y0 = e.clientY, grab = e.clientY - sec.getBoundingClientRect().top, dragging = false;
-        try { handle.setPointerCapture(e.pointerId); } catch (err) {} // 손가락이 제목 밖으로 나가도 계속 따라오게
-        function move(ev) {
-          if (!dragging) {
-            if (Math.abs(ev.clientY - y0) < 6) return;
-            dragging = true; sec.classList.add('dragging');
-          }
-          ev.preventDefault();
+        var grab = e.clientY - sec.getBoundingClientRect().top;
+        dragGate(handle, e, function () { sec.classList.add('dragging'); }, function (ev) {
           sec.style.transform = '';
           var prev = sec.previousElementSibling, next = sec.nextElementSibling;
           if (prev) { var pr = prev.getBoundingClientRect(); if (ev.clientY - grab < pr.top + pr.height / 2) box.insertBefore(prev, sec.nextSibling); } // 끄는 쪽이 아니라 상대를 옮김(끄는 요소를 옮기면 포인터 잡기가 풀림)
           if (next) { var nr = next.getBoundingClientRect(), me = sec.getBoundingClientRect(); if (ev.clientY - grab + me.height > nr.top + nr.height / 2) box.insertBefore(next, sec); }
           sec.style.transform = 'translateY(' + (ev.clientY - grab - sec.getBoundingClientRect().top) + 'px)';
-        }
-        function up() {
-          handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
-          if (!dragging) return;
+        }, function () {
           sec.style.transform = ''; sec.classList.remove('dragging');
           try { localStorage.setItem(KEY, JSON.stringify(secs().map(function (x) { return x.getAttribute('data-sec'); }))); } catch (err) {}
-        }
-        handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+        });
       });
     });
   })();
@@ -1202,31 +1218,18 @@ body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:
       el.addEventListener('dragstart', function (e) { e.preventDefault(); });
       el.addEventListener('pointerdown', function (e) {
         if (e.button) return;
-        var x0 = e.clientX, grab = e.clientX - el.getBoundingClientRect().left, dragging = false;
-        function move(ev) {
-          if (!dragging) {
-            if (Math.abs(ev.clientX - x0) < 6) return;
-            dragging = true; el.classList.add('dragging');
-            try { el.setPointerCapture(ev.pointerId); } catch (err) {}
-          }
+        var grab = e.clientX - el.getBoundingClientRect().left;
+        dragGate(el, e, function () { el.classList.add('dragging'); }, function (ev) {
           el.style.transform = '';
           var prev = el.previousElementSibling, next = el.nextElementSibling;
           if (prev && prev.hasAttribute(attr)) { var pr = prev.getBoundingClientRect(); if (ev.clientX < pr.left + Math.min(pr.width / 2, 16)) box.insertBefore(prev, el.nextSibling); }
           if (next && next.hasAttribute(attr)) { var nr = next.getBoundingClientRect(); if (ev.clientX > nr.right - Math.min(nr.width / 2, 16)) box.insertBefore(next, el); }
           el.style.transform = 'translateX(' + (ev.clientX - grab - el.getBoundingClientRect().left) + 'px)';
-        }
-        function up() {
-          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
-          if (!dragging) return;
+        }, function () {
           el.style.transform = ''; el.classList.remove('dragging');
-          // 끌고 난 직후의 클릭은 탭 열기로 처리하지 않음
-          var block = function (ce) { ce.stopPropagation(); ce.preventDefault(); };
-          el.addEventListener('click', block, true);
-          setTimeout(function () { el.removeEventListener('click', block, true); }, 0);
           try { localStorage.setItem(storeKey, JSON.stringify(keys())); } catch (err) {}
           onChange(keys());
-        }
-        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        });
       });
     });
   }
@@ -1367,10 +1370,14 @@ body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:
     }
     var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', (path || '새 파일') + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
     hb.addEventListener('click', function () {
+      var ci = CARDS.indexOf(c);
       showCtx(r, [
-        [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }],
-        ['삭제', 'danger', function () { CARDS.splice(CARDS.indexOf(c), 1); renderRules(); }]
-      ]);
+        [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }]
+      ].concat(
+        ci > 0 ? [['위로 이동', '', function () { CARDS.splice(ci - 1, 0, CARDS.splice(ci, 1)[0]); renderRules(); }]] : [],
+        ci < CARDS.length - 1 ? [['아래로 이동', '', function () { CARDS.splice(ci + 1, 0, CARDS.splice(ci, 1)[0]); renderRules(); }]] : [],
+        [['삭제', 'danger', function () { CARDS.splice(CARDS.indexOf(c), 1); renderRules(); }]]
+      ));
     });
     r.appendChild(hb); k.appendChild(r); if (err) k.appendChild(err);
     if (c.open) {
@@ -1391,31 +1398,9 @@ body.ov-right #right{position:fixed;top:0;bottom:0;right:0;z-index:20;max-width:
     CARDS.push(c); LAYERS.user.open = true; renderRules();
     return c;
   }
-  // 세로 순서 드래그: 글자 영역(handle)을 누른 채 끌면 같은 종류(cls)의 이웃과 자리를 바꿈. 층과 카드가 함께 씀
-  // 끌고 있는 요소를 다시 끼우면 포인터 캡처가 풀리므로 이웃 요소를 옮긴다
+  // 지침 층(이름 글자)과 지침 파일(경로 글자)의 순서 드래그. 공통 규칙(dragGate)을 따름
   function dragSort(list, item, handle, cls, done) {
-    handle.addEventListener('pointerdown', function (e) {
-      if (e.button) return; e.preventDefault();
-      var y0 = e.clientY, grab = e.clientY - item.getBoundingClientRect().top, on = false;
-      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
-      function ok(x) { return x && x.classList.contains(cls); }
-      function move(ev) {
-        if (!on) { if (Math.abs(ev.clientY - y0) < 6) return; on = true; item.classList.add('dragging'); item.style.position = 'relative'; item.style.zIndex = 5; }
-        item.style.transform = '';
-        var prev = item.previousElementSibling, next = item.nextElementSibling;
-        if (ok(prev)) { var pr = prev.getBoundingClientRect(); if (ev.clientY < pr.top + pr.height / 2) list.insertBefore(prev, item.nextSibling); }
-        if (ok(next)) { var nr = next.getBoundingClientRect(); if (ev.clientY > nr.top + nr.height / 2) list.insertBefore(next, item); }
-        item.style.transform = 'translateY(' + (ev.clientY - grab - item.getBoundingClientRect().top) + 'px)';
-      }
-      function up() {
-        handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
-        if (!on) return;
-        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
-        handle.addEventListener('click', eat, true); // 끌고 난 뒤의 누름은 무시
-        setTimeout(function () { handle.removeEventListener('click', eat, true); done(); renderRules(); }, 0);
-      }
-      handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
-    });
+    vDrag(list, item, handle, function (x) { return x && x.classList.contains(cls); }, 'dragging', function () { done(); renderRules(); });
   }
   renderRules();
   // 3) 대화에서 바로 저장: 메시지 내용을 새 지침 파일로 만들고(예시 경로) 그 경로를 사용자 지침에 추가
