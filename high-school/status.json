@@ -1,11 +1,10 @@
 {
- "attempted": "2026-12-08 09:15 KST",
+ "attempted": "2026-12-10 15:00 KST",
  "key_used": true,
  "schools_found": 46,
  "schools_expected": 46,
  "fails": [
-  "2026학년도 경쟁률 첨부 내려받기",
-  "2025학년도 경쟁률 첨부 내려받기"
+  "2027학년도 경쟁률 표 해석"
  ],
  "ok": true
 }
