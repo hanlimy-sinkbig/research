@@ -10,7 +10,7 @@
    competition.json 으로 씁니다.  일반전형·사회통합전형의 모집정원·지원자·지원율.
 
 실패해도 지난 competition.json 은 그대로 둡니다.  무엇을 봤는지는 raw_comp/ 에 남깁니다
-(목록·글 HTML, 첨부 원본, 표 텍스트, diag.json) — 사이트 구조가 바뀌었을 때 고치는 근거입니다.
+(목록·글 HTML, 첨부 변환본 attach.html, diag.json — 첨부 원본은 커밋하지 않음) — 사이트 구조가 바뀌었을 때 고치는 근거입니다.
 """
 from __future__ import annotations
 
@@ -412,6 +412,8 @@ def parse_comp(tables: list[list[list[str]]], targets: dict[str, str], diag: dic
 def run(site: Path, curated: dict) -> None:
     raw = site / "raw_comp"
     raw.mkdir(parents=True, exist_ok=True)
+    for old in raw.glob("view_*.html"):          # 지난 실행이 본 글은 지움 (이번에 본 글만 남김)
+        old.unlink()
     diag: dict = {"attempted": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")}
     targets = {norm(s["n"]): s["n"] for r in curated["regions"] for s in r["schools"]
                if any(t in s.get("type", "") for t in TYPES)}

@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 trip-advisor/*/data/
+# 경쟁률 첨부 원본(한글·PDF)은 1MB 안팎이라 커밋하지 않음. 고칠 때 볼 변환본(attach.html)·진단(diag.json)·목록·글 HTML 은 남김
+high-school/raw_comp/attach.hwp
+high-school/raw_comp/attach.hwpx
+high-school/raw_comp/attach.pdf
