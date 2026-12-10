@@ -122,6 +122,27 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .vsep{width:1px;height:16px;background:#333331;margin:0 6px}
 .icon-tabs{display:flex;gap:2px}
 .icon-tabs [aria-selected="true"]{background:var(--hover);color:var(--text)}
+/* 파일 뷰어와 내부 탭 */
+#ctxFiles button{display:flex;align-items:center;gap:8px;flex:1;text-align:left;color:inherit;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+#ctxFiles button:hover{background:#262624;color:var(--text)}
+#fileList .card{display:block;width:100%;text-align:left}
+#fileList .card:hover{background:#2A2A28}
+.file-view{padding:8px 0;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;color:#D6D5D0}
+.file-view.doc{font-family:inherit;font-size:13px;line-height:1.7}
+.file-view .ln{display:flex;gap:12px;white-space:pre}
+.file-view.doc .ln{white-space:pre-wrap}
+.file-view .no{flex:none;width:24px;text-align:right;color:var(--faint);user-select:none}
+.file-view.doc .no{display:none}
+.file-view .tx{flex:1;min-width:0}
+.pane-wrap.viewing{overflow:auto}
+.file-tabs{flex:none;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.file-tabs .ft{flex:none;display:inline-flex;align-items:center;height:28px;border-radius:6px;color:var(--muted);font-size:12px}
+.file-tabs .ft:hover{background:var(--hover);color:var(--text)}
+.file-tabs .ft.on{background:var(--hover);color:var(--text)}
+.file-tabs .ft .nm{padding:0 4px 0 8px;height:28px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-tabs .ft .x{width:20px;height:20px;margin-right:4px;border-radius:4px;color:var(--faint);line-height:1}
+.file-tabs .ft .x:hover{background:#3A3A37;color:var(--text)}
+.file-tabs .ft.listbtn{width:28px;justify-content:center}
 /* 프로젝트 트리 */
 .tree{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
 .proj-row,.sess-row{position:relative;display:flex;align-items:center;border-radius:6px}
@@ -269,18 +290,18 @@ body.resizing{cursor:col-resize;user-select:none}
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">번역</span><span class="avail">사용 가능</span></li>
           </ul></details>
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>파일</summary>
-          <ul class="steps"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>분기보고서_초안.docx</li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>수정 제안.md</li></ul></details>
+          <ul class="steps" id="ctxFiles"></ul></details>
       </div>
-      <div data-pane="files" class="cards" hidden>
-        <div class="card"><b>분기보고서_초안.docx</b><span>업로드한 파일</span></div>
-        <div class="card"><b>수정 제안.md</b><span>생성된 문서 · 방금</span></div>
-        <div class="card"><b>핵심 요약.md</b><span>생성된 문서 · 방금</span></div>
+      <div data-pane="files" hidden>
+        <div class="cards" id="fileList"></div>
+        <div class="file-view" id="fileView" hidden></div>
       </div>
       <div data-pane="more" class="list" hidden>
         <button>에이전트 설정</button><button>대화 내보내기</button><button>대화 공유</button>
       </div>
     </div>
     <div class="dock">
+      <div class="file-tabs" id="fileTabs" role="tablist" aria-label="열린 파일" hidden></div>
       <label class="search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="infoSearch" type="search" placeholder="정보 검색" aria-label="지침, 진행상황, 스킬, 파일 검색">
@@ -419,13 +440,99 @@ body.resizing{cursor:col-resize;user-select:none}
     .forEach(function (t) { var b = document.createElement('button'); b.textContent = t; $('recents').appendChild(b); });
 
   // 우측 패널 탭: 아이콘 버튼을 누르면 위쪽 내용 전체가 바뀜
+  var curTab = 'context';
   document.querySelectorAll('[data-tab]').forEach(function (t) {
     t.addEventListener('click', function () {
-      var id = t.getAttribute('data-tab');
+      curTab = t.getAttribute('data-tab');
       document.querySelectorAll('[data-tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
-      document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== id; });
+      document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== curTab; });
+      renderFiles();
     });
   });
+
+  // 파일 뷰어: 누른 파일이 아래쪽 내부 탭으로 쌓이고, 위에는 파일 내용이 보임
+  var FILE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+  var LIST_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  var FILES = [
+    { name: 'summarize.py', meta: '생성된 코드 · 방금', code: true, text: [
+      'import re', 'from pathlib import Path', '', '',
+      'def split_sentences(text: str) -> list[str]:',
+      '    """문단을 문장 단위로 나눈다."""',
+      '    parts = re.split(r"(?<=[.!?])\\s+", text.strip())',
+      '    return [p for p in parts if p]', '', '',
+      'def summarize(path: str, limit: int = 3) -> list[str]:',
+      '    """초안에서 핵심 문장을 limit개 고른다."""',
+      '    sentences = split_sentences(Path(path).read_text(encoding="utf-8"))',
+      '    ranked = sorted(sentences, key=len, reverse=True)',
+      '    return ranked[:limit]', '', '',
+      'if __name__ == "__main__":',
+      '    for line in summarize("분기보고서_초안.txt"):',
+      '        print("-", line)' ].join('\n') },
+    { name: '수정 제안.md', meta: '생성된 문서 · 방금', code: true, text: [
+      '# 수정 제안', '',
+      '## 1. 표현이 어색한 문장',
+      '- 원문: [원문 문장 1]',
+      '- 제안: [수정 문장 1]', '',
+      '## 2. 중복 표현',
+      '- 원문: [원문 문장 2]',
+      '- 제안: [수정 문장 2]' ].join('\n') },
+    { name: '핵심 요약.md', meta: '생성된 문서 · 방금', code: true, text: ['# 핵심 요약', '', '1. [핵심 요약 1]', '2. [핵심 요약 2]', '3. [핵심 요약 3]'].join('\n') },
+    { name: '분기보고서_초안.docx', meta: '업로드한 파일', code: false, text: ['분기 보고서 초안', '', '1. 개요', '[보고서 개요 문단]', '', '2. 주요 실적', '[주요 실적 문단]', '', '3. 다음 분기 계획', '[계획 문단]'].join('\n') }
+  ];
+  var openFiles = [], activeFile = null;
+  function fileByName(n) { return FILES.filter(function (f) { return f.name === n; })[0]; }
+  function openFile(name) {
+    if (openFiles.indexOf(name) === -1) openFiles.push(name);
+    activeFile = name;
+    if (curTab !== 'files') document.querySelector('[data-tab="files"]').click(); else renderFiles();
+  }
+  function closeFile(name) {
+    var i = openFiles.indexOf(name); if (i === -1) return;
+    openFiles.splice(i, 1);
+    if (activeFile === name) activeFile = openFiles[Math.min(i, openFiles.length - 1)] || null;
+    renderFiles();
+  }
+  function renderFiles() {
+    var f = activeFile && fileByName(activeFile), view = $('fileView');
+    $('fileList').hidden = !!f; view.hidden = !f;
+    if (f) {
+      view.className = 'file-view' + (f.code ? '' : ' doc'); view.innerHTML = '';
+      f.text.split('\n').forEach(function (line, i) {
+        var row = document.createElement('div'); row.className = 'ln';
+        var no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1;
+        var tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = line || ' ';
+        row.appendChild(no); row.appendChild(tx); view.appendChild(row);
+      });
+    }
+    var bar = $('fileTabs'); bar.innerHTML = '';
+    bar.hidden = curTab !== 'files' || openFiles.length === 0;
+    var lb = document.createElement('button'); lb.className = 'ft listbtn' + (activeFile ? '' : ' on');
+    lb.innerHTML = LIST_ICON; lb.title = '파일 목록'; lb.setAttribute('aria-label', '파일 목록');
+    lb.addEventListener('click', function () { activeFile = null; renderFiles(); });
+    bar.appendChild(lb);
+    openFiles.forEach(function (name) {
+      var t = document.createElement('span'); t.className = 'ft' + (name === activeFile ? ' on' : '');
+      var nm = document.createElement('button'); nm.className = 'nm'; nm.textContent = name; nm.title = name;
+      nm.setAttribute('role', 'tab'); nm.setAttribute('aria-selected', String(name === activeFile));
+      nm.addEventListener('click', function () { activeFile = name; renderFiles(); });
+      var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', name + ' 닫기');
+      x.addEventListener('click', function () { closeFile(name); });
+      t.appendChild(nm); t.appendChild(x); bar.appendChild(t);
+    });
+  }
+  FILES.forEach(function (f) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.innerHTML = FILE_ICON; b.appendChild(document.createTextNode(f.name));
+    b.addEventListener('click', function () { openFile(f.name); });
+    li.appendChild(b); $('ctxFiles').appendChild(li);
+    var c = document.createElement('button'); c.className = 'card';
+    var n = document.createElement('b'); n.textContent = f.name;
+    var m = document.createElement('span'); m.textContent = f.meta;
+    c.appendChild(n); c.appendChild(m);
+    c.addEventListener('click', function () { openFile(f.name); });
+    $('fileList').appendChild(c);
+  });
+  renderFiles();
 
   // 우측 정보 검색: 지침/진행상황/스킬/파일 항목을 글자로 걸러냄
   $('infoSearch').addEventListener('input', function () {
