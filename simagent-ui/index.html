@@ -123,8 +123,6 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .icon-tabs{display:flex;gap:2px}
 .icon-tabs [aria-selected="true"]{background:var(--hover);color:var(--text)}
 /* 파일 뷰어와 내부 탭 */
-#ctxFiles button{display:flex;align-items:center;gap:8px;flex:1;text-align:left;color:inherit;border-radius:6px;padding:2px 4px;margin:-2px -4px}
-#ctxFiles button:hover{background:#262624;color:var(--text)}
 .pane-wrap{display:flex;flex-direction:column}
 .pane-wrap>[data-pane]{flex:none}
 .pane-wrap>[data-pane="files"]{flex:1 0 auto;display:flex;flex-direction:column}
@@ -149,6 +147,10 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .file-tabs .ft .x{width:20px;height:20px;margin-right:4px;border-radius:4px;color:var(--faint);line-height:1}
 .file-tabs .ft .x:hover{background:#3A3A37;color:var(--text)}
 .file-tabs .ft.listbtn{width:28px;justify-content:center}
+.btn.icon{position:relative}
+.badge{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#3A3A37;color:var(--text);font-size:9px;font-weight:700;line-height:14px;text-align:center}
+.badge:empty{display:none}
+.file-list .none{padding:6px 8px;font-size:12px;color:var(--faint)}
 /* 프로젝트 트리 */
 .tree{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
 .proj-row,.sess-row{position:relative;display:flex;align-items:center;border-radius:6px}
@@ -299,8 +301,6 @@ body.resizing{cursor:col-resize;user-select:none}
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">표 데이터 추출</span><span class="avail">사용 가능</span></li>
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">번역</span><span class="avail">사용 가능</span></li>
           </ul></details>
-        <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>파일</summary>
-          <ul class="steps" id="ctxFiles"></ul></details>
       </div>
       <div data-pane="files" hidden>
         <div class="file-list" id="fileList"></div>
@@ -321,7 +321,7 @@ body.resizing{cursor:col-resize;user-select:none}
         <span class="vsep"></span>
         <div class="icon-tabs" role="tablist" aria-label="우측 패널 탭">
           <button class="btn icon" role="tab" data-tab="context" data-title="컨텍스트" aria-selected="true" aria-label="컨텍스트 패널" title="컨텍스트 패널"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
-          <button class="btn icon" role="tab" data-tab="files" data-title="파일" aria-selected="false" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="files" data-title="파일" aria-selected="false" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
           <button class="btn icon" role="tab" data-tab="more" data-title="더보기" aria-selected="false" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
         </div>
       </div>
@@ -333,7 +333,7 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="grow"></div>
     <div class="rail">
       <button class="btn icon" data-rail-tab="more" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-      <button class="btn icon" data-rail-tab="files" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></button>
+      <button class="btn icon" data-rail-tab="files" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
       <button class="btn icon" data-rail-tab="context" aria-label="컨텍스트 패널" title="컨텍스트 패널"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
       <button class="btn icon" data-rail-search="right" aria-label="정보 검색" title="정보 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <span class="hsep2"></span>
@@ -551,10 +551,6 @@ body.resizing{cursor:col-resize;user-select:none}
     });
   }
   FILES.forEach(function (f) {
-    var li = document.createElement('li'), b = document.createElement('button');
-    b.innerHTML = FILE_ICON; b.appendChild(document.createTextNode(f.name));
-    b.addEventListener('click', function () { openFile(f.name); });
-    li.appendChild(b); $('ctxFiles').appendChild(li);
     var c = document.createElement('button');
     var n = document.createElement('span'); n.className = 'nm'; n.textContent = f.name;
     var m = document.createElement('span'); m.className = 'meta'; m.textContent = f.meta;
@@ -562,30 +558,37 @@ body.resizing{cursor:col-resize;user-select:none}
     c.addEventListener('click', function () { openFile(f.name); });
     $('fileList').appendChild(c);
   });
+  document.querySelectorAll('[data-file-count]').forEach(function (b) { b.textContent = FILES.length; });
   renderFiles();
 
-  // 우측 정보 검색: 지침/진행상황/스킬/파일 항목을 글자로 걸러냄
+  // 우측 정보 검색: 지침/진행상황/스킬 항목과 파일 목록을 글자로 걸러냄
   $('infoSearch').addEventListener('input', function () {
-    var q = this.value.trim().toLowerCase();
-    if (q) { // 검색 중에는 컨텍스트 탭으로 전환
-      var ctxTab = document.querySelector('[data-tab="context"]');
-      if (ctxTab.getAttribute('aria-selected') !== 'true') ctxTab.click();
-    }
+    var q = this.value.trim().toLowerCase(), ctxHits = 0, fileHits = 0;
     document.querySelectorAll('[data-pane="context"] .ctx-sec').forEach(function (sec) {
       var title = sec.querySelector('summary').textContent.toLowerCase();
-      var titleHit = q && title.indexOf(q) !== -1;
-      var any = false;
+      var titleHit = q && title.indexOf(q) !== -1, any = false;
       sec.querySelectorAll('li, tr').forEach(function (item) {
         var input = item.querySelector('input');
         var text = (item.textContent + ' ' + (input ? input.value : '')).toLowerCase();
         var hit = !q || titleHit || text.indexOf(q) !== -1;
         item.classList.toggle('no-hit', !hit); if (hit) any = true;
       });
-      var p = sec.querySelector('p');
-      if (p) { var ph = !q || titleHit || p.textContent.toLowerCase().indexOf(q) !== -1; p.classList.toggle('no-hit', !ph); if (ph) any = true; }
       sec.classList.toggle('no-hit', !!q && !any && !titleHit);
-      if (q && (any || titleHit)) sec.open = true;
+      if (q && (any || titleHit)) { sec.open = true; ctxHits++; }
     });
+    var fileTitleHit = q && '파일'.indexOf(q) !== -1;
+    $('fileList').querySelectorAll('button').forEach(function (b) {
+      var hit = !q || fileTitleHit || b.textContent.toLowerCase().indexOf(q) !== -1;
+      b.classList.toggle('no-hit', !hit); if (q && hit) fileHits++;
+    });
+    var none = $('fileList').querySelector('.none');
+    if (q && !fileHits) { if (!none) { none = document.createElement('div'); none.className = 'none'; none.textContent = '맞는 파일이 없습니다'; $('fileList').appendChild(none); } }
+    else if (none) none.remove();
+    if (!q) return;
+    // 파일 탭에서 검색하면 목록을 보여 주고, 다른 탭에서는 맞는 쪽 탭으로 이동
+    if (curTab === 'files' && (fileHits || !ctxHits)) { if (activeFile) { activeFile = null; renderFiles(); } }
+    else if (curTab !== 'files' && !ctxHits && fileHits) { activeFile = null; document.querySelector('[data-tab="files"]').click(); }
+    else if (curTab !== 'context') document.querySelector('[data-tab="context"]').click();
   });
 
   // 위로 열리는 선택 메뉴 (모드 / 모델)
