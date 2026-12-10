@@ -66,7 +66,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .menu .check{color:#5CC8BE;font-weight:700}
 /* 우측 */
 #right{position:relative;width:var(--right-w,340px);background:var(--panel);border-left:1px solid var(--line)}
-#right .head{padding:0 16px;font-weight:600}
+#right .head{padding:0 16px;font-weight:600;color:var(--text-2);flex:none}
 #rightRail{background:var(--panel);border-right:0;border-left:1px solid var(--line)}
 .cards{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .card{border-radius:10px;padding:10px 12px;background:var(--surface)}
@@ -356,6 +356,7 @@ body.resizing{cursor:col-resize;user-select:none}
   <!-- 우측 패널 (펼침) -->
   <aside id="right" class="col">
     <div class="rz" data-resize="right" role="separator" aria-orientation="vertical" aria-label="우측 영역 크기 조절" tabindex="0" title="드래그해서 크기 조절, 더블클릭하면 기본 크기"></div>
+    <div class="head" id="rightTitle" aria-live="polite">인포</div>
     <div class="grow pane-wrap">
       <div data-pane="info">
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>지침</summary>
@@ -652,10 +653,12 @@ body.resizing{cursor:col-resize;user-select:none}
   setLeftView('project'); // 목록이 길면 맨 아래(가장 최근)부터 보이도록
 
   // 우측 패널 탭: 아이콘 버튼을 누르면 위쪽 내용 전체가 바뀜
+  var TAB_TITLES = { files: '파일', info: '인포', context: '컨텍스트', jobs: 'Job', monitor: '모니터', more: '더보기' };
   var curTab = 'info';
   document.querySelectorAll('[data-tab]').forEach(function (t) {
     t.addEventListener('click', function () {
       curTab = t.getAttribute('data-tab');
+      $('rightTitle').textContent = TAB_TITLES[curTab]; // 상단 제목은 누른 탭 이름으로 바뀜
       document.querySelectorAll('[data-tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
       document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== curTab; });
       renderFiles();
