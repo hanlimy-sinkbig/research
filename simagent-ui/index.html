@@ -132,6 +132,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .kcard{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px solid #2A2A28}
 .kcard:first-child{border-top:0}
 .kcard.off input[type=text]{color:var(--faint)}
+.kcard.off .kpath{opacity:.5}
 .kcard.flash{animation:kflash 1.6s}
 @keyframes kflash{0%,40%{background:rgba(92,200,190,.18)}100%{background:transparent}}
 .krow{display:flex;align-items:center;gap:6px;font-size:12px}
@@ -142,7 +143,10 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .kgrip:hover{color:var(--text)}
 .krow{position:relative}
 .kcard input.miss{color:#F08A80}
-.kpath{flex:1;min-width:0;height:28px;padding:0 8px;text-align:left;background:#1F1F1E;color:#6CB4F5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.kpath{touch-action:none;cursor:pointer;flex:1;min-width:0;height:28px;padding:0 8px;text-align:left;background:#1F1F1E;color:#6CB4F5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.kpath{display:flex;align-items:center}
+.kpath .kp-dir{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpath .kp-name{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .kpath:hover{text-decoration:underline}
 .kerr{font-size:10px;line-height:1.3;color:#F08A80;padding-left:8px}
 .kbtn{flex:none;height:24px;padding:0 8px;border-radius:6px;font-size:11px;color:var(--text-2);background:#262624}
@@ -1220,17 +1224,21 @@ body.resizing{cursor:col-resize;user-select:none}
     user: { name: '사용자', open: true },
     global: { name: '전역', open: true, text: '한국어 존댓말로 간결하게 답변', locked: ['사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
   };
+  // 사용자 지침은 파일로만 넣는다(사용자 확정, 2026-12-10). 카드 한 줄 = 파일 경로 하나. hist는 경로를 바꾼 이력
   var CARDS = [
-    { title: '보고서 요약 형식', on: true, open: false, hist: [['11-04', '요약은 짧게'], ['11-10', '요약은 10줄 이내'], ['11-14', '요약은 7줄 이내'], ['11-18', '요약은 5줄 이내'], ['11-21', '요약은 5줄, 결론 먼저'], ['11-27', '요약은 3줄, 결론 먼저'], ['12-08', '요약은 3줄, 결론 먼저, 수치는 원문 그대로']] },
-    { title: 'SQL 답변 방식', on: true, open: false, hist: [['12-02', '쿼리는 실행 계획 설명과 함께 제시']] },
-    { title: '팀 문서 규칙', on: true, open: false, chk: 'ok', hist: [['12-09', '~/simagent/rules/team-doc.md']] },
-    { title: '영문 용어 표기', on: false, open: false, hist: [['11-30', '설비 용어는 영문 원어를 괄호로 병기']] }
+    { on: true, open: false, chk: 'ok', hist: [['11-04', '~/simagent/rules/summary-v1.md'], ['11-10', '~/simagent/rules/summary-v2.md'], ['11-14', '~/simagent/rules/summary-v3.md'], ['11-18', '~/simagent/rules/summary-v4.md'], ['11-21', '~/simagent/rules/summary-v5.md'], ['11-27', '~/simagent/rules/summary-v6.md'], ['12-08', '~/simagent/rules/report-summary.md']] },
+    { on: true, open: false, chk: 'ok', hist: [['12-02', '~/simagent/rules/sql-style.md']] },
+    { on: true, open: false, chk: 'ok', hist: [['12-09', '~/simagent/rules/team-doc.md']] },
+    { on: false, open: false, chk: 'ok', hist: [['11-30', '~/simagent/rules/english-terms.md']] }
   ];
-  // 경로로 적은 지침이 가리키는 파일(예시). 실제로는 서버가 해당 경로의 파일을 읽어 옴
+  // 경로가 가리키는 파일(예시). 실제로는 서버가 해당 경로의 파일을 읽어 옴
   var RULE_FILES = {
+    '~/simagent/rules/report-summary.md': ['요약은 3줄로 쓴다', '결론을 먼저 적는다', '수치는 원문 그대로 둔다'],
     '~/simagent/rules/team-doc.md': ['문서 제목은 명사형으로 끝낸다', '표에는 단위를 반드시 적는다', '약어는 처음 나올 때 풀어 쓴다', '날짜는 YYYY-MM-DD로 적는다'],
-    '~/simagent/rules/sql-style.md': ['키워드는 대문자로 쓴다', 'SELECT * 는 쓰지 않는다']
+    '~/simagent/rules/sql-style.md': ['키워드는 대문자로 쓴다', 'SELECT * 는 쓰지 않는다', '쿼리는 실행 계획 설명과 함께 제시한다'],
+    '~/simagent/rules/english-terms.md': ['설비 용어는 영문 원어를 괄호로 병기한다']
   };
+  for (var sv = 1; sv <= 6; sv++) RULE_FILES['~/simagent/rules/summary-v' + sv + '.md'] = ['요약 형식 ' + sv + '번째 판'];
   // 글이 아니라 경로인지 판별: 내용이 / 또는 ~ 로 시작하면 경로로 본다(사용자 확정, 2026-12-10)
   function isPath(t) { return /^[\/~]/.test((t || '').trim()); }
   // 모델별 프리셋: 층 순서(위가 우선). ''는 모든 모델에 쓰는 기본값
@@ -1255,7 +1263,7 @@ body.resizing{cursor:col-resize;user-select:none}
       row.appendChild(el('span', 'ord', idx + 1)); row.appendChild(grip);
       if (key === 'user') {
         var onN = CARDS.filter(function (c) { return c.on; }).length;
-        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', '카드 ' + CARDS.length + ' · 켜짐 ' + onN));
+        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', '파일 ' + CARDS.length + ' · 켜짐 ' + onN));
         sum.setAttribute('aria-expanded', String(!!L.open));
         sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
         row.appendChild(sum);
@@ -1278,8 +1286,8 @@ body.resizing{cursor:col-resize;user-select:none}
       if (key === 'user' && L.open) {
         var cs = el('div', 'layer-sub'); cs.style.gap = '0';
         CARDS.forEach(function (c) { cs.appendChild(cardEl(c, cs)); });
-        var add = el('button', 'klink', '+ 카드 추가'); add.style.alignSelf = 'flex-start'; add.style.marginLeft = '-6px';
-        add.addEventListener('click', function () { addCard('새 노하우', ''); });
+        var add = el('button', 'klink', '+ 파일 추가'); add.style.alignSelf = 'flex-start'; add.style.marginLeft = '-6px';
+        add.addEventListener('click', function () { var c = addCard(''); c.el.querySelector('input.kbody').focus(); });
         cs.appendChild(add); lay.appendChild(cs);
       }
       list.appendChild(lay);
@@ -1290,51 +1298,47 @@ body.resizing{cursor:col-resize;user-select:none}
   }
   function cardEl(c, cs) {
     var k = el('div', 'kcard' + (c.on ? '' : ' off')); c.el = k; k.card = c;
-    var r1 = el('div', 'krow');
-    var sw = el('input', 'sw'); sw.type = 'checkbox'; sw.checked = c.on; sw.setAttribute('aria-label', c.title + ' 켜기');
+    var r = el('div', 'krow'), path = cardText(c);
+    var sw = el('input', 'sw'); sw.type = 'checkbox'; sw.checked = c.on; sw.setAttribute('aria-label', (path || '새 파일') + ' 켜기');
     sw.addEventListener('change', function () { c.on = sw.checked; renderRules(); });
-    // 두 줄 이상인 항목은 손잡이(석 줄 아이콘)를 잡았을 때만 순서 변경. 제목은 바로 고칠 수 있음
-    var kt = el('span', 'kgrip'); kt.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 3h8M2 6h8M2 9h8"/></svg>';
-    kt.setAttribute('role', 'button'); kt.setAttribute('aria-label', c.title + ' 순서 이동');
-    var ti = el('input', 'ktitle'); ti.type = 'text'; ti.value = c.title; ti.placeholder = '제목'; ti.setAttribute('aria-label', '카드 제목');
-    ti.addEventListener('change', function () { c.title = ti.value.trim() || '제목 없음'; ti.value = c.title; });
-    ti.addEventListener('keydown', function (e) { if (e.key === 'Enter') ti.blur(); });
-    r1.appendChild(sw); r1.appendChild(kt); r1.appendChild(ti);
-    var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', c.title + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
+    r.appendChild(sw);
+    var err = null;
+    // 경로 확인 상태 c.chk: 'ok'(있음, 파랑) / 'miss'(없음, 빨강) / 'bad'(경로가 아님, 빨강) / 없음(아직 확인 안 함)
+    if (c.chk === 'ok') {
+      // 한 줄 항목이라 경로 글자를 누른 채 끌면 순서 변경, 그냥 누르면 파일 탭에서 열림
+      var pb = el('button', 'kpath'), cut = path.lastIndexOf('/') + 1; pb.title = path; // 좁을 때는 폴더 쪽을 줄이고 파일 이름은 끝까지 보여 줌
+      pb.appendChild(el('span', 'kp-dir', path.slice(0, cut))); pb.appendChild(el('span', 'kp-name', path.slice(cut)));
+      pb.addEventListener('click', function () { openFile(cardText(c).trim()); });
+      var eb = el('button', 'kbtn', '수정');
+      eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input.kbody'); i.focus(); i.select(); });
+      r.appendChild(pb); r.appendChild(eb);
+      dragSort(cs, k, pb, 'kcard', function () {
+        CARDS = Array.prototype.filter.call(cs.children, function (x) { return x.card; }).map(function (x) { return x.card; });
+      });
+    } else {
+      var inp = el('input', 'kbody' + (c.chk ? ' miss' : '')); inp.type = 'text'; inp.value = path; inp.placeholder = '파일 경로 ( / 또는 ~ 로 시작 )'; inp.setAttribute('aria-label', '지침 파일 경로');
+      var ok = el('button', 'kbtn', '확인');
+      err = el('div', 'kerr', c.chk === 'bad' ? '파일 경로만 넣을 수 있습니다. / 또는 ~ 로 시작해야 합니다.' : '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = !c.chk;
+      var commit = function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); c.chk = ''; return true; } return false; }; // 경로를 바꾸면 이력에 남음
+      inp.addEventListener('input', function () { inp.classList.remove('miss'); err.hidden = true; });
+      inp.addEventListener('change', function () { if (commit() && c.open) setTimeout(renderRules, 200); }); // 바로 다시 그리면 확인 버튼 누름이 사라지므로 조금 늦춤
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
+      ok.addEventListener('click', function () { commit(); var t = cardText(c).trim(); c.chk = !isPath(t) ? 'bad' : (RULE_FILES[t] ? 'ok' : 'miss'); renderRules(); });
+      r.appendChild(inp); r.appendChild(ok);
+    }
+    var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', (path || '새 파일') + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
     hb.addEventListener('click', function () {
-      showCtx(r1, [
+      showCtx(r, [
         [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }],
         ['삭제', 'danger', function () { CARDS.splice(CARDS.indexOf(c), 1); renderRules(); }]
       ]);
     });
-    r1.appendChild(hb); k.appendChild(r1);
-    // 내용 줄. 경로 확인 상태 c.chk: 'ok'(있음, 파랑) / 'miss'(없음, 빨강) / 없음(아직 확인 안 함)
-    var r2 = el('div', 'krow');
-    if (c.chk === 'ok') {
-      var pb = el('button', 'kpath', cardText(c)); pb.title = '파일 탭에서 열기';
-      pb.addEventListener('click', function () { openFile(cardText(c).trim()); });
-      var eb = el('button', 'kbtn', '수정');
-      eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input.kbody'); i.focus(); i.select(); });
-      r2.appendChild(pb); r2.appendChild(eb); k.appendChild(r2);
-    } else {
-      var inp = el('input', 'kbody' + (c.chk === 'miss' ? ' miss' : '')); inp.type = 'text'; inp.value = cardText(c); inp.placeholder = '지침 내용 또는 파일 경로'; inp.setAttribute('aria-label', c.title + ' 내용');
-      var ok = el('button', 'kbtn', '확인'); ok.hidden = !isPath(inp.value);
-      var err = el('div', 'kerr', '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = c.chk !== 'miss';
-      var commit = function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); c.chk = ''; return true; } return false; }; // 고치면 새 버전으로 이력에 남음
-      inp.addEventListener('input', function () { ok.hidden = !isPath(inp.value); inp.classList.remove('miss'); err.hidden = true; });
-      inp.addEventListener('change', function () { if (commit() && c.open) setTimeout(renderRules, 200); }); // 바로 다시 그리면 확인 버튼 누름이 사라지므로 조금 늦춤
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !ok.hidden) ok.click(); });
-      ok.addEventListener('click', function () { commit(); c.chk = RULE_FILES[cardText(c).trim()] ? 'ok' : 'miss'; renderRules(); });
-      r2.appendChild(inp); r2.appendChild(ok); k.appendChild(r2); k.appendChild(err);
-    }
-    dragSort(cs, k, kt, 'kcard', function () {
-      CARDS = Array.prototype.filter.call(cs.children, function (x) { return x.card; }).map(function (x) { return x.card; });
-    });
+    r.appendChild(hb); k.appendChild(r); if (err) k.appendChild(err);
     if (c.open) {
       var h = el('div', 'khist');
       c.hist.slice().reverse().forEach(function (v, i) {
         var n = c.hist.length - i, d = el('div');
-        d.appendChild(el('span', 'v', 'v' + n + ' · ' + v[0])); d.appendChild(el('span', 'tx', v[1] || '(빈 내용)'));
+        d.appendChild(el('span', 'v', 'v' + n + ' · ' + v[0])); d.appendChild(el('span', 'tx', v[1] || '(빈 경로)'));
         if (i === 0) d.appendChild(el('span', 'cur', '현재'));
         else { var rb = el('button', 'klink', '되돌리기'); rb.addEventListener('click', function () { c.hist.push(['12-10', v[1]]); renderRules(); }); d.appendChild(rb); }
         h.appendChild(d);
@@ -1343,8 +1347,8 @@ body.resizing{cursor:col-resize;user-select:none}
     }
     return k;
   }
-  function addCard(title, text) {
-    var c = { title: title, on: true, open: false, hist: [['12-10', text]] };
+  function addCard(path, chk) {
+    var c = { on: true, open: false, chk: chk || '', hist: [['12-10', path]] };
     CARDS.push(c); LAYERS.user.open = true; renderRules();
     return c;
   }
@@ -1366,22 +1370,26 @@ body.resizing{cursor:col-resize;user-select:none}
       }
       function up() {
         handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
-        if (on) { done(); renderRules(); }
+        if (!on) return;
+        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+        handle.addEventListener('click', eat, true); // 끌고 난 뒤의 누름은 무시
+        setTimeout(function () { handle.removeEventListener('click', eat, true); done(); renderRules(); }, 0);
       }
       handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
     });
   }
   renderRules();
-  // 3) 대화에서 바로 저장: 메시지 내용을 새 노하우 카드로 넣고 우측 인포 탭의 지침으로 이동
+  // 3) 대화에서 바로 저장: 메시지 내용을 새 지침 파일로 만들고(예시 경로) 그 경로를 사용자 지침에 추가
+  var savedN = 0;
   document.querySelectorAll('[data-save-rule]').forEach(function (b) {
     b.addEventListener('click', function () {
       var src = b.closest('.me-wrap') ? b.closest('.me-wrap').querySelector('.me') : b.parentNode.querySelector('p');
-      var text = src.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 60) text = text.slice(0, 60) + '…';
-      var c = addCard('대화에서 저장한 지침', text);
+      var path = '~/simagent/rules/saved-' + (++savedN) + '.md';
+      RULE_FILES[path] = [src.textContent.replace(/\s+/g, ' ').trim()];
+      var c = addCard(path, 'ok');
       setSide('right', true); document.querySelector('[data-tab="info"]').click();
       $('rulesBox').closest('details').open = true;
       c.el.classList.add('flash'); c.el.scrollIntoView({ block: 'center' });
-      var inp = c.el.querySelector('input.kbody'); inp.focus(); inp.select();
       b.textContent = '지침으로 저장됨'; setTimeout(function () { b.textContent = '지침으로 저장'; }, 2000);
     });
   });
