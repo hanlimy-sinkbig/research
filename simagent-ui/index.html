@@ -151,6 +151,29 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .badge{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#3A3A37;color:var(--text);font-size:9px;font-weight:700;line-height:14px;text-align:center}
 .badge:empty{display:none}
 .file-list .none{padding:6px 8px;font-size:12px;color:var(--faint)}
+/* 컨텍스트·모니터·Job 탭 */
+.donut-fill{animation:donut-in 1.2s ease-out}
+@keyframes donut-in{from{stroke-dashoffset:47.12}}
+@media (prefers-reduced-motion:reduce){.donut-fill{animation:none}}
+.kv{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.kv th{text-align:left;font-weight:400;color:var(--muted);padding:4px 12px 4px 0;white-space:nowrap;width:1%;vertical-align:top}
+.kv td{padding:4px 0;color:var(--text);overflow-wrap:anywhere}
+.sec-h{margin:14px 0 8px;font-size:12px;font-weight:700;color:var(--text)}
+.raw{margin-bottom:12px}
+.raw-h{display:flex;gap:8px;align-items:baseline;font-size:11px;color:var(--faint)}
+.raw-h b{color:var(--text-2);font-weight:600}
+.raw-h .t{margin-left:auto}
+.raw pre{margin:4px 0 0;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#C4C3BD;white-space:pre-wrap;overflow-wrap:anywhere}
+.pane-wrap>[data-pane="jobs"]{flex:1 0 auto;display:flex;flex-direction:column}
+.job-list{list-style:none;margin:auto 0 0;padding:8px 0;display:flex;flex-direction:column;gap:2px}
+.job-list li{display:grid;grid-template-columns:8px auto 1fr auto;column-gap:8px;row-gap:1px;align-items:center;padding:6px 8px;border-radius:6px;font-size:12px}
+.job-list li:hover{background:#262624}
+.job-list .dot{width:8px;height:8px;border-radius:50%}
+.job-list .dot.run{background:#5BD08A}.job-list .dot.wait{background:#E5C04B}.job-list .dot.stop{background:#F0625A}
+.job-list .st{color:var(--text);font-weight:600}
+.job-list .id{color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
+.job-list .el{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.job-list .sub{grid-column:2 / -1;color:var(--faint);font-size:11px}
 /* 프로젝트 트리 */
 .tree{padding:4px 8px;display:flex;flex-direction:column;gap:1px}
 .proj-row,.sess-row{position:relative;display:flex;align-items:center;border-radius:6px}
@@ -278,7 +301,7 @@ body.resizing{cursor:col-resize;user-select:none}
   <aside id="right" class="col">
     <div class="rz" data-resize="right" role="separator" aria-orientation="vertical" aria-label="우측 영역 크기 조절" tabindex="0" title="드래그해서 크기 조절, 더블클릭하면 기본 크기"></div>
     <div class="grow pane-wrap">
-      <div data-pane="context">
+      <div data-pane="info">
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>지침</summary>
           <table class="rules"><tbody>
               <tr><th scope="row">전역</th><td><input aria-label="전역 지침" value="한국어 존댓말로 간결하게 답변"></td></tr>
@@ -306,6 +329,48 @@ body.resizing{cursor:col-resize;user-select:none}
         <div class="file-list" id="fileList"></div>
         <div class="file-view" id="fileView" hidden></div>
       </div>
+      <div data-pane="context" hidden>
+        <table class="kv"><tbody><tr><th scope="row">세션</th><td>분기 보고서 초안 검토</td></tr><tr><th scope="row">메시지</th><td>12</td></tr><tr><th scope="row">공급자</th><td>SimAgent LLM</td></tr><tr><th scope="row">모델</th><td>GLM-5.3 Flash</td></tr><tr><th scope="row">컨텍스트 제한</th><td>200,000</td></tr><tr><th scope="row">총 토큰</th><td>84,312</td></tr><tr><th scope="row">사용량</th><td>42%</td></tr><tr><th scope="row">입력 토큰</th><td>61,480</td></tr><tr><th scope="row">출력 토큰</th><td>9,214</td></tr><tr><th scope="row">추론 토큰</th><td>3,870</td></tr><tr><th scope="row">캐시 토큰</th><td>9,748</td></tr><tr><th scope="row">사용자 메시지</th><td>6</td></tr><tr><th scope="row">어시스턴트 메시지</th><td>6</td></tr><tr><th scope="row">총 비용</th><td>$0.00</td></tr><tr><th scope="row">세션 생성됨</th><td>2026-12-10 09:12</td></tr><tr><th scope="row">최근 활동</th><td>2026-12-10 10:58</td></tr></tbody></table>
+        <h3 class="sec-h">원시 메시지</h3>
+          <div class="raw"><div class="raw-h"><b>user</b><span>msg_0001</span><span class="t">09:12:04</span></div><pre>{
+  &quot;role&quot;: &quot;user&quot;,
+  &quot;content&quot;: &quot;첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.&quot;,
+  &quot;attachments&quot;: [&quot;분기보고서_초안.docx&quot;]
+}</pre></div>
+          <div class="raw"><div class="raw-h"><b>assistant</b><span>msg_0002</span><span class="t">09:12:31</span></div><pre>{
+  &quot;role&quot;: &quot;assistant&quot;,
+  &quot;model&quot;: &quot;GLM-5.3 Flash&quot;,
+  &quot;tool_calls&quot;: [{ &quot;name&quot;: &quot;read_file&quot;, &quot;path&quot;: &quot;분기보고서_초안.docx&quot; }],
+  &quot;usage&quot;: { &quot;input&quot;: 10240, &quot;output&quot;: 412, &quot;reasoning&quot;: 620 }
+}</pre></div>
+          <div class="raw"><div class="raw-h"><b>tool</b><span>msg_0003</span><span class="t">09:12:33</span></div><pre>{
+  &quot;role&quot;: &quot;tool&quot;,
+  &quot;name&quot;: &quot;read_file&quot;,
+  &quot;content&quot;: &quot;[파일 내용 18,204자]&quot;
+}</pre></div>
+          <div class="raw"><div class="raw-h"><b>assistant</b><span>msg_0004</span><span class="t">09:13:02</span></div><pre>{
+  &quot;role&quot;: &quot;assistant&quot;,
+  &quot;content&quot;: &quot;초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다. ...&quot;,
+  &quot;usage&quot;: { &quot;input&quot;: 15830, &quot;output&quot;: 1548, &quot;reasoning&quot;: 910, &quot;cache_read&quot;: 9748 }
+}</pre></div>
+      </div>
+      <div data-pane="monitor" hidden>
+        <table class="kv"><tbody><tr><th scope="row">GPU 사용률</th><td>73%</td></tr><tr><th scope="row">GPU 메모리</th><td>61.2 / 80 GB</td></tr><tr><th scope="row">대기 중인 요청</th><td>4</td></tr><tr><th scope="row">평균 응답 속도</th><td>256 tok/s</td></tr><tr><th scope="row">동시 사용자</th><td>10명</td></tr><tr><th scope="row">서버 상태</th><td>정상</td></tr></tbody></table>
+      </div>
+      <div data-pane="jobs" hidden>
+        <ul class="job-list" aria-label="내 작업 (상태 · Job ID · 실행 Pool · 실행 큐 · 실행 서버 · 경과 시간)">
+          <li><span class="dot run"></span><span class="st">실행중</span><span class="id">job-48213</span><span class="el" data-tick>01:42:17</span>
+            <span class="sub">gpu-a · train-long · sim-gpu-03</span></li>
+          <li><span class="dot run"></span><span class="st">실행중</span><span class="id">job-48220</span><span class="el" data-tick>00:08:54</span>
+            <span class="sub">cpu-std · batch · sim-cpu-11</span></li>
+          <li><span class="dot wait"></span><span class="st">대기</span><span class="id">job-48231</span><span class="el">00:03:10</span>
+            <span class="sub">gpu-a · train-long · 배정 전</span></li>
+          <li><span class="dot stop"></span><span class="st">중단</span><span class="id">job-48177</span><span class="el">05:20:41</span>
+            <span class="sub">gpu-b · interactive · sim-gpu-07</span></li>
+          <li><span class="dot stop"></span><span class="st">실패</span><span class="id">job-48102</span><span class="el">00:00:37</span>
+            <span class="sub">cpu-std · batch · sim-cpu-02</span></li>
+        </ul>
+      </div>
       <div data-pane="more" class="list" hidden>
         <button>에이전트 설정</button><button>대화 내보내기</button><button>대화 공유</button>
       </div>
@@ -320,8 +385,11 @@ body.resizing{cursor:col-resize;user-select:none}
         <button class="btn icon" data-toggle="right" aria-label="패널 접기" title="패널 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M9 10l2 2-2 2"/></svg></button>
         <span class="vsep"></span>
         <div class="icon-tabs" role="tablist" aria-label="우측 패널 탭">
-          <button class="btn icon" role="tab" data-tab="context" data-title="컨텍스트" aria-selected="true" aria-label="컨텍스트 패널" title="컨텍스트 패널"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="info" aria-selected="true" aria-label="인포" title="인포"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="context" aria-selected="false" aria-label="컨텍스트 사용량 42%" title="컨텍스트 사용량 42%"><svg class="donut" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="#3A3A37" stroke-width="3.5"/><circle class="donut-fill" cx="12" cy="12" r="7.5" stroke="#5BD08A" stroke-width="3.5" stroke-dasharray="47.12" stroke-dashoffset="27.33" transform="rotate(-90 12 12)"/></svg></button>
           <button class="btn icon" role="tab" data-tab="files" data-title="파일" aria-selected="false" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
+          <button class="btn icon" role="tab" data-tab="monitor" aria-selected="false" aria-label="모니터" title="모니터"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+          <button class="btn icon" role="tab" data-tab="jobs" aria-selected="false" aria-label="Job" title="Job"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/></svg></button>
           <button class="btn icon" role="tab" data-tab="more" data-title="더보기" aria-selected="false" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
         </div>
       </div>
@@ -333,8 +401,11 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="grow"></div>
     <div class="rail">
       <button class="btn icon" data-rail-tab="more" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+      <button class="btn icon" data-rail-tab="jobs" aria-label="Job" title="Job"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/></svg></button>
+      <button class="btn icon" data-rail-tab="monitor" aria-label="모니터" title="모니터"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
       <button class="btn icon" data-rail-tab="files" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="badge" data-file-count></span></button>
-      <button class="btn icon" data-rail-tab="context" aria-label="컨텍스트 패널" title="컨텍스트 패널"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+      <button class="btn icon" data-rail-tab="context" aria-label="컨텍스트 사용량 42%" title="컨텍스트 사용량 42%"><svg class="donut" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="#3A3A37" stroke-width="3.5"/><circle class="donut-fill" cx="12" cy="12" r="7.5" stroke="#5BD08A" stroke-width="3.5" stroke-dasharray="47.12" stroke-dashoffset="27.33" transform="rotate(-90 12 12)"/></svg></button>
+      <button class="btn icon" data-rail-tab="info" aria-label="인포" title="인포"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
       <button class="btn icon" data-rail-search="right" aria-label="정보 검색" title="정보 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <span class="hsep2"></span>
       <button class="btn icon" data-toggle="right" aria-label="패널 펼치기" title="패널 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 10l-2 2 2 2"/></svg></button>
@@ -470,7 +541,7 @@ body.resizing{cursor:col-resize;user-select:none}
     .forEach(function (t) { var b = document.createElement('button'); b.textContent = t; $('recents').appendChild(b); });
 
   // 우측 패널 탭: 아이콘 버튼을 누르면 위쪽 내용 전체가 바뀜
-  var curTab = 'context';
+  var curTab = 'info';
   document.querySelectorAll('[data-tab]').forEach(function (t) {
     t.addEventListener('click', function () {
       curTab = t.getAttribute('data-tab');
@@ -561,10 +632,19 @@ body.resizing{cursor:col-resize;user-select:none}
   document.querySelectorAll('[data-file-count]').forEach(function (b) { b.textContent = FILES.length; });
   renderFiles();
 
+  // Job 탭: 실행중인 작업의 경과 시간을 1초마다 올림
+  setInterval(function () {
+    document.querySelectorAll('[data-tick]').forEach(function (el) {
+      var p = el.textContent.split(':').map(Number), t = p[0] * 3600 + p[1] * 60 + p[2] + 1;
+      var z = function (n) { return (n < 10 ? '0' : '') + n; };
+      el.textContent = z(Math.floor(t / 3600)) + ':' + z(Math.floor(t / 60) % 60) + ':' + z(t % 60);
+    });
+  }, 1000);
+
   // 우측 정보 검색: 지침/진행상황/스킬 항목과 파일 목록을 글자로 걸러냄
   $('infoSearch').addEventListener('input', function () {
     var q = this.value.trim().toLowerCase(), ctxHits = 0, fileHits = 0;
-    document.querySelectorAll('[data-pane="context"] .ctx-sec').forEach(function (sec) {
+    document.querySelectorAll('[data-pane="info"] .ctx-sec').forEach(function (sec) {
       var title = sec.querySelector('summary').textContent.toLowerCase();
       var titleHit = q && title.indexOf(q) !== -1, any = false;
       sec.querySelectorAll('li, tr').forEach(function (item) {
@@ -588,7 +668,7 @@ body.resizing{cursor:col-resize;user-select:none}
     // 파일 탭에서 검색하면 목록을 보여 주고, 다른 탭에서는 맞는 쪽 탭으로 이동
     if (curTab === 'files' && (fileHits || !ctxHits)) { if (activeFile) { activeFile = null; renderFiles(); } }
     else if (curTab !== 'files' && !ctxHits && fileHits) { activeFile = null; document.querySelector('[data-tab="files"]').click(); }
-    else if (curTab !== 'context') document.querySelector('[data-tab="context"]').click();
+    else if (curTab !== 'info') document.querySelector('[data-tab="info"]').click();
   });
 
   // 위로 열리는 선택 메뉴 (모드 / 모델)
