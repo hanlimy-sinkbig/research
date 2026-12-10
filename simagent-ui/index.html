@@ -273,15 +273,16 @@ body.resizing{cursor:col-resize;user-select:none}
 #leftRail .head{padding:0;justify-content:center}
 /* 세션 진행 표시, 최근 목록 */
 .sess-row .live{width:6px;height:6px;border-radius:50%;background:#5BD08A;flex:none;margin-right:4px}
-#recents button,#pinned button,#mainMenu button{display:flex;align-items:center;gap:8px}
+#recents button,#pinned>button,#mainMenu button{display:flex;align-items:center;gap:8px}
 #recents .nm,#pinned .nm,#mainMenu .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #recents .pj,#pinned .pj,#mainMenu .pj{flex:none;font-size:11px;color:var(--faint)}
 #pinned svg{flex:none}
+#pinned{gap:1px}
 #mainMenu .todo-menu{color:var(--faint)}
 #mainMenu .todo-menu .nm::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:1px dashed #4A4A47;border-radius:4px}
 .sess-scroll{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:1px}
 .sessions .gtoggle{padding:6px 8px}
-#recents .sel{background:#262624;color:var(--text)}
+#recents .sel,#pinned>.sel{background:#262624;color:var(--text)}
 #recents .more-btn{color:var(--muted);font-size:12px}
 .lview{flex:1;min-height:0;display:flex;flex-direction:column}
 .lview[data-lview="project"],.lview[data-lview="home"],.lview[data-lview="search"]{overflow:auto}
@@ -683,7 +684,7 @@ body.resizing{cursor:col-resize;user-select:none}
   function sessRow(s) {
     var r = el('div', 'sess-row' + (s.group === 'arch' ? ' arch' : '') + (s === selSess ? ' sel' : ''));
     var n = el('button', 'name', s.title);
-    n.addEventListener('click', function () { selSess = s; document.querySelector('main .head').textContent = s.title; renderProjects(); });
+    n.addEventListener('click', function () { openSession(s); });
     r.appendChild(n);
     if (s.group === 'run') { var lv = el('span', 'live'); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', '응답 진행 중'); lv.title = '응답 진행 중'; r.appendChild(lv); }
     var a = el('button', 'age'); a.setAttribute('aria-label', '마지막 활동 ' + s.age + ', 세션 추가 명령');
@@ -691,8 +692,8 @@ body.resizing{cursor:col-resize;user-select:none}
     a.addEventListener('click', function (e) {
       e.stopPropagation();
       showCtx(r, s.group === 'arch'
-        ? [['보관 해제', '', function () { s.group = s.prev || 'older'; renderProjects(); }], ['삭제', 'danger']]
-        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; renderHome(); }], ['공유'], ['보관', '', function () { s.prev = s.group; s.group = 'arch'; s.pinned = false; renderProjects(); renderHome(); }], ['삭제', 'danger']]);
+        ? [['보관 해제', '', function () { s.group = s.prev || 'older'; refreshLeft(); }], ['삭제', 'danger']]
+        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }], ['공유'], ['보관', '', function () { s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); }], ['삭제', 'danger']]);
     });
     r.appendChild(a);
     return r;
@@ -702,12 +703,12 @@ body.resizing{cursor:col-resize;user-select:none}
     wrap.setAttribute('data-pid', p.id);
     name.innerHTML = CHEV + FOLDER; name.appendChild(el('span', '', p.name));
     name.setAttribute('aria-expanded', String(!!p.open));
-    name.addEventListener('click', function () { p.open = !p.open; if (!p.open) { p.all = false; p.arch = false; } renderProjects(); });
+    name.addEventListener('click', function () { p.open = !p.open; if (!p.open) { p.all = false; p.arch = false; } refreshLeft(); });
     row.appendChild(name);
     if (p.open) { // 펼친 프로젝트: … 와 + 표시
       var acts = el('span', 'acts');
       var more = el('button', 'mini', '…'); more.setAttribute('aria-label', '프로젝트 추가 명령');
-      more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row, [['이름 변경'], [p.pinned ? '고정 해제' : '고정', '', function () { p.pinned = !p.pinned; renderProjects(); renderHome(); }], ['공유'], ['삭제', 'danger']]); });
+      more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row, [['이름 변경'], [p.pinned ? '고정 해제' : '고정', '', function () { p.pinned = !p.pinned; refreshLeft(); }], ['공유'], ['삭제', 'danger']]); });
       var pw = el('span', 'plus-wrap'), plus = el('button', 'mini'); plus.innerHTML = PLUS; plus.setAttribute('aria-label', '새로운 세션 생성');
       var hint = el('span', 'hint', '새로운 세션 생성'); hint.setAttribute('role', 'tooltip');
       pw.appendChild(plus); pw.appendChild(hint); acts.appendChild(more); acts.appendChild(pw); row.appendChild(acts);
@@ -727,13 +728,13 @@ body.resizing{cursor:col-resize;user-select:none}
         var t = el('button', 'gtoggle'); t.innerHTML = CHEV;
         t.appendChild(el('span', '', p.all ? '접기' : '펼치기 (' + (list.length - SESS_SHOW) + '개 더)'));
         t.setAttribute('aria-expanded', String(!!p.all));
-        t.addEventListener('click', function () { p.all = !p.all; renderProjects(); });
+        t.addEventListener('click', function () { p.all = !p.all; refreshLeft(); });
         box.appendChild(t);
       }
       if (arch.length) {
         var at = el('button', 'gtoggle'); at.innerHTML = BOX; at.appendChild(el('span', '', '보관함 (' + arch.length + ')'));
         at.setAttribute('aria-expanded', String(!!p.arch));
-        at.addEventListener('click', function () { p.arch = !p.arch; renderProjects(); });
+        at.addEventListener('click', function () { p.arch = !p.arch; refreshLeft(); });
         box.appendChild(at);
         if (p.arch) {
           box.appendChild(el('div', 'note', '90일 넘게 쓰지 않은 세션은 자동으로 보관됩니다.'));
@@ -744,6 +745,7 @@ body.resizing{cursor:col-resize;user-select:none}
     }
     return wrap;
   }
+  function refreshLeft() { renderProjects(); renderHome(); } // 같은 프로젝트가 기본 탭과 프로젝트 탭 양쪽에 보일 수 있어 함께 다시 그림
   function renderProjects() {
     var pv = document.querySelector('[data-lview="project"]'), keepTop = pv.scrollTop, inner = {};
     document.querySelectorAll('#projects .proj').forEach(function (w) { var sc = w.querySelector('.sess-scroll'); if (sc) inner[w.getAttribute('data-pid')] = sc.scrollTop; });
@@ -776,18 +778,24 @@ body.resizing{cursor:col-resize;user-select:none}
 
   // 6) 기본 탭의 "고정됨": 고정한 프로젝트와 세션
   function renderHome() {
+    var hv = document.querySelector('[data-lview="home"]'), keepTop = hv.scrollTop;
     var box = $('pinned'); box.textContent = '';
-    PROJECTS.forEach(function (p) {
-      if (!p.pinned) return;
-      var b = el('button'); b.innerHTML = FOLDER; b.appendChild(el('span', 'nm', p.name)); b.appendChild(el('span', 'pj', '프로젝트'));
-      b.addEventListener('click', function () { goProject(p); }); box.appendChild(b);
-    });
+    // 고정한 프로젝트: 탭을 옮기지 않고 제자리에서 바로 아래에 세션이 펼쳐짐 (프로젝트 탭과 같은 동작)
+    PROJECTS.forEach(function (p) { if (p.pinned) box.appendChild(projBlock(p)); });
+    // 고정한 세션: 탭을 옮기지 않고 그 세션을 엶
     PROJECTS.forEach(function (p) { p.sessions.forEach(function (s) {
       if (!s.pinned) return;
-      var b = el('button'); b.appendChild(el('span', 'nm', s.title)); b.appendChild(el('span', 'pj', p.name));
-      b.addEventListener('click', function () { goProject(p, s); }); box.appendChild(b);
+      var b = el('button', s === selSess ? 'sel' : ''); b.appendChild(el('span', 'nm', s.title)); b.appendChild(el('span', 'pj', p.name));
+      b.addEventListener('click', function () { openSession(s); }); box.appendChild(b);
     }); });
     if (!box.firstChild) box.appendChild(el('div', 'note', '고정한 항목이 없습니다.'));
+    hv.scrollTop = keepTop;
+  }
+  // 세션 열기: 화면(탭)은 그대로 두고 가운데 대화만 그 세션으로 바꿈
+  function openSession(s) {
+    selSess = s; document.querySelector('main .head').textContent = s.title;
+    $('recents').querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); });
+    refreshLeft();
   }
 
   // 2) 검색: 프로젝트 이름과 세션 제목을 함께 찾고, 세션에는 소속 프로젝트를 표시
@@ -874,6 +882,11 @@ body.resizing{cursor:col-resize;user-select:none}
     var b = document.createElement('button'), old = i >= RECENT_SHOW;
     b.innerHTML = '<span class="nm"></span><span class="pj"></span>'; b.firstChild.textContent = t[0]; b.lastChild.textContent = t[1];
     if (old) { b.className = 'old'; b.hidden = true; }
+    b.addEventListener('click', function () { // 탭은 그대로 두고 그 세션을 엶
+      selSess = null; refreshLeft();
+      $('recents').querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); document.querySelector('main .head').textContent = t[0];
+    });
     $('recents').appendChild(b);
   });
   $('recents').appendChild(moreBtn);
