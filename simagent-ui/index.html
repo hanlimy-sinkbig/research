@@ -1222,7 +1222,7 @@ body.resizing{cursor:col-resize;user-select:none}
     folder: { name: '폴더', text: '수치와 고유명사는 바꾸지 않는다' },
     project: { name: '프로젝트', text: '사내 문체 가이드를 따른다' },
     user: { name: '사용자', open: true },
-    global: { name: '전역', open: true, text: '한국어 존댓말로 간결하게 답변', locked: ['사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
+    global: { name: '전역', open: true, locked: ['한국어 존댓말로 간결하게 답변', '사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
   };
   // 사용자 지침은 파일로만 넣는다(사용자 확정, 2026-12-10). 카드 한 줄 = 파일 경로 하나. hist는 경로를 바꾼 이력
   var CARDS = [
@@ -1261,18 +1261,13 @@ body.resizing{cursor:col-resize;user-select:none}
       var row = el('div', 'layer-row');
       var grip = el('span', 'lname', L.name); grip.setAttribute('aria-label', L.name + ' 지침 (끌어서 순서 변경)');
       row.appendChild(el('span', 'ord', idx + 1)); row.appendChild(grip);
-      if (key === 'user') {
+      if (key === 'user' || L.locked) { // 사용자·전역: 입력칸 없이 접기 버튼(꺾쇠 + 요약)만. 아래 항목을 접고 폄
         var onN = CARDS.filter(function (c) { return c.on; }).length;
-        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', '파일 ' + CARDS.length + ' · 켜짐 ' + onN));
+        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', key === 'user' ? '파일 ' + CARDS.length + ' · 켜짐 ' + onN : '항목 ' + L.locked.length + ' · 잠금'));
         sum.setAttribute('aria-expanded', String(!!L.open));
         sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
         row.appendChild(sum);
       } else {
-        if (L.locked) { // 아래 항목을 접고 펴는 버튼(사용자 지침의 접기와 같은 모양)
-          var fold = el('button', 'lfold'); fold.innerHTML = CHEV; fold.setAttribute('aria-expanded', String(!!L.open)); fold.setAttribute('aria-label', L.name + ' 지침 아래 항목 ' + (L.open ? '접기' : '펼치기'));
-          fold.addEventListener('click', function () { L.open = !L.open; renderRules(); });
-          row.appendChild(fold);
-        }
         var inp = el('input'); inp.type = 'text'; inp.value = L.text; inp.setAttribute('aria-label', L.name + ' 지침');
         inp.addEventListener('change', function () { L.text = inp.value; });
         row.appendChild(inp);
