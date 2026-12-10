@@ -1,11 +1,8 @@
 {
- "attempted": "2026-12-10 15:08 KST",
+ "attempted": "2026-12-10 15:58 KST",
  "key_used": true,
  "schools_found": 46,
  "schools_expected": 46,
- "fails": [
-  "2027학년도 경쟁률 표 해석",
-  "2026학년도 경쟁률 표 해석"
- ],
+ "fails": [],
  "ok": true
 }
