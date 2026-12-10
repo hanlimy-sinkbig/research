@@ -90,40 +90,38 @@ def find_releases(raw: Path, diag: dict) -> list[dict]:
         NR.fail("교육청 보도자료 목록", e)
     first_ids = set(re.findall(r"bbsSn=(\d+)", first))
 
-    # 검색어로 한 번에 찾기(파라미터 이름을 몰라 흔한 것들을 시도)
-    for kw in ({"searchKeyword": "원서접수 현황", "searchCondition": "1"}, {"srchWrd": "원서접수 현황"},
-               {"keyword": "원서접수 현황"}, {"searchWrd": "원서접수 현황", "searchCnd": "0"}):
+    # 목록은 POST 폼(listFrm): step1·step2·page_num·src(sj=제목)·srcTemp(검색어)
+    def post(label, **data):
+        def call():
+            r = SESSION.post(LIST, timeout=30, data={"step1": 3, "step2": 1, "viewMode": "list", **data})
+            r.raise_for_status()
+            return r
+        return NR.retry(call, label).text
+
+    for word in ("자기주도학습전형", "원서접수 현황"):
         if found:
             break
         try:
-            page = get(LIST, "보도자료 검색", params={"step1": 3, "step2": 1, **kw}).text
-            hits = scan_titles(page, found, tried)
-            tried.append({"search": kw, "hits": hits, "same_as_first": set(re.findall(r"bbsSn=(\d+)", page)) == first_ids})
+            page = post("보도자료 검색", page_num=1, src="sj", srcTemp=word)
+            (raw / "list_search.html").write_text(page, encoding="utf-8")
+            tried.append({"search": word, "hits": scan_titles(page, found, tried),
+                          "same_as_first": set(re.findall(r"bbsSn=(\d+)", page)) == first_ids})
         except Exception as e:  # noqa: BLE001
-            tried.append({"search": kw, "error": str(e)[:160]})
+            tried.append({"search": word, "error": str(e)[:160]})
 
-    # 페이지 넘기며 찾기 (12월 첫째~둘째 주 글이라 보통 앞쪽 몇 쪽 안에 있음)
-    if not found:
-        for pname in ("pageIndex", "page", "pageNo", "currentPage", "cpage"):
+    if not found:                                  # 검색이 안 되면 쪽을 넘기며 찾기
+        for pnum in range(2, 41):
             try:
-                p2 = get(LIST, "보도자료 2쪽", params={"step1": 3, "step2": 1, pname: 2}).text
+                page = post(f"보도자료 {pnum}쪽", page_num=pnum, src="sj", srcTemp="")
             except Exception as e:  # noqa: BLE001
-                tried.append({"param": pname, "error": str(e)[:160]})
-                continue
-            if set(re.findall(r"bbsSn=(\d+)", p2)) == first_ids:
-                tried.append({"param": pname, "works": False})
-                continue
-            tried.append({"param": pname, "works": True})
-            scan_titles(p2, found, tried)
-            for p in range(3, 21):
-                if found:
-                    break
-                try:
-                    scan_titles(get(LIST, f"보도자료 {p}쪽", params={"step1": 3, "step2": 1, pname: p}).text, found, tried)
-                except Exception as e:  # noqa: BLE001
-                    tried.append({"param": pname, "page": p, "error": str(e)[:160]})
-                    break
-            break
+                tried.append({"page": pnum, "error": str(e)[:160]})
+                break
+            if pnum == 2 and set(re.findall(r"bbsSn=(\d+)", page)) == first_ids:
+                tried.append({"paging": "page_num 이 듣지 않음"})
+                break
+            if scan_titles(page, found, tried):
+                tried.append({"page": pnum, "hit": True})
+                break
 
     # 마지막 수단: 알고 있는 글 번호
     for sn in KNOWN:
@@ -145,6 +143,10 @@ def find_releases(raw: Path, diag: dict) -> list[dict]:
 # ── 2. 첨부 내려받기 ─────────────────────────────────────────────
 def attachment_candidates(page: str, page_url: str) -> list[str]:
     urls: list[str] = []
+    # downFile2('경로', '저장이름', '원래이름') → /McmsAdmin/Common/inc/Download2.jsp?url=&name=&file= (인자는 이미 URL 인코딩됨)
+    for u, nm, fl in re.findall(r"downFile2\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)", page):
+        if re.search(r"\.hwpx?$", nm, re.I) or re.search(r"\.hwpx?$", fl, re.I):
+            urls.append(f"{BASE}/McmsAdmin/Common/inc/Download2.jsp?url={u}&name={nm}&file={fl}")
     for m in re.finditer(r"""(?:href|data-[\w-]+|src)\s*=\s*["']([^"'#][^"']*)["']""", page, re.I):
         u = H.unescape(m.group(1))
         if u.lower().startswith("javascript"):
