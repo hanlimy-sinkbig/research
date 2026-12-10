@@ -315,6 +315,52 @@ def tables_from_hwpx(f: Path, raw: Path, diag: dict) -> list[list[list[str]]]:
 NUM = re.compile(r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?")
 
 
+def parse_wide(tables: list[list[list[str]]], targets: dict[str, str], diag: dict) -> dict:
+    """학교가 한 줄, 열이 (학년도 × 전형 × 항목)인 표 (2026·2027학년도 보도자료 모양, 2026-12).
+    머리글 3줄: 학년도 / 일반전형·사회통합전형 / 모집 정원·충원 인원·최종 모집 인원·지원 인원·지원율.
+    모집인원은 '최종 모집 인원'이 있으면 그것, 없으면 '모집 정원'. 지원율은 직접 계산(지원 ÷ 모집)."""
+    res: dict = {}
+    seen: list = []
+
+    def num(c: str):
+        c = c.replace(",", "").replace(" ", "")
+        return float(c) if re.fullmatch(r"\d+(?:\.\d+)?", c) else None
+
+    for ti, rows in enumerate(tables):
+        hy = next((i for i, r in enumerate(rows[:4]) if sum(1 for c in r if re.search(r"20\d\d\s*학년도", c)) >= 2), None)
+        if hy is None or hy + 2 >= len(rows):
+            continue
+        ry, rk, rm = rows[hy], rows[hy + 1], rows[hy + 2]
+        cols = []                                   # (열 번호, 학년도, 전형, 항목)
+        for j in range(min(len(ry), len(rk), len(rm))):
+            y = re.search(r"(20\d\d)\s*학년도", ry[j])
+            kind = "사회통합" if re.search(r"사회\s*통합", rk[j]) else "일반" if "일반" in rk[j] else None
+            m = re.sub(r"[\s*]", "", rm[j])
+            what = "final" if "최종" in m else "quota" if "모집" in m else "apply" if "지원인원" in m else None
+            if y and kind and what:
+                cols.append((j, y.group(1), kind, what))
+        if not cols:
+            continue
+        for r in rows[hy + 3:]:
+            name = next((norm(c).strip("()") for c in r[:2] if re.fullmatch(r"\(?[가-힣]{1,10}고\)?", norm(c))), None)
+            school = targets.get(name) if name else None
+            if not school:
+                continue
+            seen.append({"table": ti, "school": school, "cells": r})
+            got: dict = {}
+            for j, y, kind, what in cols:
+                v = num(r[j]) if j < len(r) else None
+                if v is not None:
+                    got.setdefault((kind, y), {})[what] = v
+            for (kind, y), g in got.items():
+                q, a = g.get("final", g.get("quota")), g.get("apply")
+                if q and a is not None:
+                    res.setdefault(school, {}).setdefault(kind, {})[y] = {"q": int(q), "a": int(a), "r": round(a / q, 2)}
+    if seen:
+        diag["matched_rows"] = seen[:80]
+    return res
+
+
 def parse_comp(tables: list[list[list[str]]], targets: dict[str, str], diag: dict) -> dict:
     """targets: 정규화 이름 → 페이지 표시 이름.  결과: {이름: {"일반"|"사회통합": {연도: {q,a,r}}}}"""
     res: dict = {}
@@ -385,7 +431,7 @@ def run(site: Path, curated: dict) -> None:
             f, k = att
             tables = tables_from_hwp(f, raw, diag) if k == "hwp" else tables_from_hwpx(f, raw, diag) if k in ("hwpx", "zip") else []
             diag["tables"] = [{"rows": len(t), "head": t[:3]} for t in tables][:20]
-            comp = parse_comp(tables, targets, diag)
+            comp = parse_wide(tables, targets, diag) or parse_comp(tables, targets, diag)
             if comp:
                 years = sorted({y for s in comp.values() for kd in s.values() for y in kd})
                 out = {"generated": diag["attempted"], "source": {"title": rel["title"], "url": url, "year": rel["year"]},
