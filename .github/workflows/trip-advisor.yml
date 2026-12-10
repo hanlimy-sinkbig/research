@@ -32,11 +32,11 @@ jobs:
       TZ: Asia/Seoul
       REPORT: trip-advisor
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main   # 대기 후 실행돼도 버튼 누른 시점이 아닌 최신 main에서 시작
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
