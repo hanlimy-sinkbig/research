@@ -41,7 +41,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent
 /* 좌측 */
 #left{position:relative;width:var(--left-w,260px);background:var(--side);border-right:1px solid var(--line)}
 #leftRail,#rightRail{width:56px;background:var(--side);border-right:1px solid var(--line);align-items:center}
-#leftRail .dock{align-items:center;width:100%}
+.rail{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0 18px}
+.hsep2{width:16px;height:1px;background:#333331;margin:6px 0}
 /* 가운데 */
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 main .head{justify-content:center;font-weight:600;color:var(--text-2)}
@@ -66,8 +67,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 /* 우측 */
 #right{position:relative;width:var(--right-w,340px);background:var(--panel);border-left:1px solid var(--line)}
 #right .head{padding:0 16px;font-weight:600}
-#rightRail{background:var(--panel);border-right:0;border-left:1px solid var(--line);align-items:stretch}
-#rightRail .dock{align-items:flex-start}
+#rightRail{background:var(--panel);border-right:0;border-left:1px solid var(--line)}
 .cards{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .card{border-radius:10px;padding:10px 12px;background:var(--surface)}
 .card b{display:block;font-weight:600;margin-bottom:2px}
@@ -223,10 +223,14 @@ body.resizing{cursor:col-resize;user-select:none}
   <aside id="leftRail" class="col" hidden>
     <div class="head"><span class="avatar">씽</span></div>
     <div class="grow"></div>
-    <div class="dock">
-      <button class="btn icon" aria-label="대화 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <div class="rail">
+      <a class="btn icon" href="#help" aria-label="도움말" title="도움말"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
+      <button class="btn icon" aria-label="설정" title="설정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+      <button class="btn icon" data-rail-search="left" aria-label="대화 검색" title="대화 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="btn icon" data-rail-open="left" aria-label="프로젝트" title="프로젝트"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <button class="btn icon" aria-label="새 채팅" title="새 채팅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button class="btn icon" data-toggle="left" aria-label="사이드바 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button>
+      <span class="hsep2"></span>
+      <button class="btn icon" data-toggle="left" aria-label="사이드바 펼치기" title="사이드바 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button>
     </div>
   </aside>
 
@@ -327,8 +331,13 @@ body.resizing{cursor:col-resize;user-select:none}
   <!-- 우측 패널 (접힘) -->
   <aside id="rightRail" class="col" hidden>
     <div class="grow"></div>
-    <div class="dock">
-      <button class="btn icon" data-toggle="right" aria-label="패널 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 10l-2 2 2 2"/></svg></button>
+    <div class="rail">
+      <button class="btn icon" data-rail-tab="more" aria-label="더보기" title="더보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+      <button class="btn icon" data-rail-tab="files" aria-label="파일 표시" title="파일 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></button>
+      <button class="btn icon" data-rail-tab="context" aria-label="컨텍스트 패널" title="컨텍스트 패널"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+      <button class="btn icon" data-rail-search="right" aria-label="정보 검색" title="정보 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <span class="hsep2"></span>
+      <button class="btn icon" data-toggle="right" aria-label="패널 펼치기" title="패널 펼치기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 10l-2 2 2 2"/></svg></button>
     </div>
   </aside>
 </div>
@@ -338,12 +347,27 @@ body.resizing{cursor:col-resize;user-select:none}
   var $ = function (id) { return document.getElementById(id); };
 
   // 좌/우 패널 접기·펼치기
+  function setSide(side, open) { $(side).hidden = !open; $(side + 'Rail').hidden = open; }
   document.querySelectorAll('[data-toggle]').forEach(function (b) {
     b.addEventListener('click', function () {
       var side = b.getAttribute('data-toggle');
-      var open = $(side), rail = $(side + 'Rail');
-      var opening = open.hidden;
-      open.hidden = !opening; rail.hidden = opening;
+      setSide(side, $(side).hidden);
+    });
+  });
+  // 접힌 레일의 아이콘: 패널을 펼치면서 해당 기능으로 이동
+  document.querySelectorAll('[data-rail-open]').forEach(function (b) {
+    b.addEventListener('click', function () { setSide(b.getAttribute('data-rail-open'), true); });
+  });
+  document.querySelectorAll('[data-rail-search]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var side = b.getAttribute('data-rail-search'); setSide(side, true);
+      $(side).querySelector('.search input').focus();
+    });
+  });
+  document.querySelectorAll('[data-rail-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setSide('right', true);
+      document.querySelector('[data-tab="' + b.getAttribute('data-rail-tab') + '"]').click();
     });
   });
 
