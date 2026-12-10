@@ -280,6 +280,18 @@ body.resizing{cursor:col-resize;user-select:none}
 #pinned{gap:1px}
 #mainMenu .todo-menu{color:var(--faint)}
 #mainMenu .todo-menu .nm::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:1px dashed #4A4A47;border-radius:4px}
+/* 기본 탭 구역: 제목을 끌어 순서 변경 */
+.lsec{display:flex;flex-direction:column;background:var(--side)}
+.lsec+.lsec{margin-top:8px}
+.lsec+.lsec::before{content:"";display:block;height:1px;background:#333331;margin:0 16px}
+.lsec:first-child>.label{padding-top:4px}
+.lsec>.label{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;gap:6px;padding-bottom:2px}
+.lsec>.label::after{content:"";flex:none;width:10px;height:6px;margin-left:auto;margin-right:2px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.35}
+.lsec>.label:hover{color:var(--text)}
+.lsec>.label:hover::after{opacity:.8}
+.lsec.dragging{position:relative;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.5);border-radius:8px}
+.lsec.dragging::before{visibility:hidden}
+.lsec.dragging>.label{cursor:grabbing}
 .sess-scroll{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:1px}
 .sessions .gtoggle{padding:6px 8px}
 #recents .sel,#pinned>.sel{background:#262624;color:var(--text)}
@@ -332,19 +344,24 @@ body.resizing{cursor:col-resize;user-select:none}
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
     <!-- 기본 탭: 주요 메뉴(미정) / 고정됨 / 최근 항목 -->
-    <div class="lview" data-lview="home">
-      <div class="label" style="padding-top:4px">주요 메뉴</div>
+    <div class="lview" data-lview="home" id="homeView">
+      <!-- 구역 제목(주요 메뉴/고정됨/최근 항목)을 누른 채 위아래로 끌면 구역 순서가 바뀜 -->
+      <section class="lsec" data-sec="menu">
+      <div class="label">주요 메뉴</div>
       <div class="list" id="mainMenu">
         <button class="todo-menu"><span class="nm">메뉴 1</span><span class="pj">미정</span></button>
         <button class="todo-menu"><span class="nm">메뉴 2</span><span class="pj">미정</span></button>
         <button class="todo-menu"><span class="nm">메뉴 3</span><span class="pj">미정</span></button>
       </div>
-      <div class="hsep"></div>
+      </section>
+      <section class="lsec" data-sec="pinned">
       <div class="label">고정됨</div>
       <div class="list" id="pinned"></div>
-      <div class="hsep"></div>
+      </section>
+      <section class="lsec" data-sec="recents">
       <div class="label">최근 항목</div>
       <div class="list" id="recents"></div>
+      </section>
     </div>
     <!-- 프로젝트 탭: 프로젝트를 누르면 바로 아래에 세션이 펼쳐짐 -->
     <div class="lview" data-lview="project" hidden>
@@ -839,6 +856,46 @@ body.resizing{cursor:col-resize;user-select:none}
   });
   renderProjects(); renderHome();
 
+
+  // 기본 탭 구역 순서: 구역 제목을 누른 채 위아래로 끌어 바꿈 (마우스·터치 공통, 순서는 브라우저에 저장)
+  (function () {
+    var box = $('homeView'), KEY = 'simagent.homeSecs';
+    var secs = function () { return Array.prototype.slice.call(box.querySelectorAll(':scope > .lsec')); };
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null'), cur = secs().map(function (x) { return x.getAttribute('data-sec'); });
+      if (saved && saved.length === cur.length && saved.slice().sort().join() === cur.slice().sort().join())
+        saved.forEach(function (k) { box.appendChild(box.querySelector('.lsec[data-sec="' + k + '"]')); });
+    } catch (e) {}
+    secs().forEach(function (sec) {
+      var handle = sec.querySelector(':scope > .label');
+      handle.title = '끌어서 구역 순서 변경';
+      handle.addEventListener('pointerdown', function (e) {
+        if (e.button) return;
+        var y0 = e.clientY, grab = e.clientY - sec.getBoundingClientRect().top, dragging = false;
+        try { handle.setPointerCapture(e.pointerId); } catch (err) {} // 손가락이 제목 밖으로 나가도 계속 따라오게
+        function move(ev) {
+          if (!dragging) {
+            if (Math.abs(ev.clientY - y0) < 6) return;
+            dragging = true; sec.classList.add('dragging');
+          }
+          ev.preventDefault();
+          sec.style.transform = '';
+          var prev = sec.previousElementSibling, next = sec.nextElementSibling;
+          if (prev) { var pr = prev.getBoundingClientRect(); if (ev.clientY - grab < pr.top + pr.height / 2) box.insertBefore(prev, sec.nextSibling); } // 끄는 쪽이 아니라 상대를 옮김(끄는 요소를 옮기면 포인터 잡기가 풀림)
+          if (next) { var nr = next.getBoundingClientRect(), me = sec.getBoundingClientRect(); if (ev.clientY - grab + me.height > nr.top + nr.height / 2) box.insertBefore(next, sec); }
+          sec.style.transform = 'translateY(' + (ev.clientY - grab - sec.getBoundingClientRect().top) + 'px)';
+        }
+        function up() {
+          handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+          if (!dragging) return;
+          sec.style.transform = ''; sec.classList.remove('dragging');
+          try { localStorage.setItem(KEY, JSON.stringify(secs().map(function (x) { return x.getAttribute('data-sec'); }))); } catch (err) {}
+        }
+        handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+      });
+    });
+  })();
+
   // 경계선 드래그로 좌/우 영역 크기 조절 (Pointer Events, 라이브러리 없음)
   var SIZES = { left: { def: 260, min: 200, max: 420, dir: 1 }, right: { def: 340, min: 260, max: 560, dir: -1 } };
   function setWidth(side, w) {
@@ -1017,7 +1074,7 @@ body.resizing{cursor:col-resize;user-select:none}
           }
           el.style.transform = '';
           var prev = el.previousElementSibling, next = el.nextElementSibling;
-          if (prev && prev.hasAttribute(attr)) { var pr = prev.getBoundingClientRect(); if (ev.clientX < pr.left + Math.min(pr.width / 2, 16)) box.insertBefore(el, prev); }
+          if (prev && prev.hasAttribute(attr)) { var pr = prev.getBoundingClientRect(); if (ev.clientX < pr.left + Math.min(pr.width / 2, 16)) box.insertBefore(prev, el.nextSibling); }
           if (next && next.hasAttribute(attr)) { var nr = next.getBoundingClientRect(); if (ev.clientX > nr.right - Math.min(nr.width / 2, 16)) box.insertBefore(next, el); }
           el.style.transform = 'translateX(' + (ev.clientX - grab - el.getBoundingClientRect().left) + 'px)';
         }
@@ -1176,7 +1233,7 @@ body.resizing{cursor:col-resize;user-select:none}
       function move(ev) {
         lay.style.transform = '';
         var prev = lay.previousElementSibling, next = lay.nextElementSibling;
-        if (prev) { var pr = prev.getBoundingClientRect(); if (ev.clientY < pr.top + pr.height / 2) list.insertBefore(lay, prev); }
+        if (prev) { var pr = prev.getBoundingClientRect(); if (ev.clientY < pr.top + pr.height / 2) list.insertBefore(prev, lay.nextSibling); }
         if (next) { var nr = next.getBoundingClientRect(); if (ev.clientY > nr.top + nr.height / 2) list.insertBefore(next, lay); }
         lay.style.transform = 'translateY(' + (ev.clientY - grab - lay.getBoundingClientRect().top) + 'px)';
       }
