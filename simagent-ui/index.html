@@ -102,6 +102,50 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .ctx-sec>*:not(summary){margin-left:18px}
 .hsep{height:1px;background:#333331;margin:8px 16px 0;flex-shrink:0}
 .ctx-sec[open]>summary .chev{transform:rotate(90deg)}
+/* 지침: 층과 노하우 카드 */
+.me-wrap{align-self:flex-end;max-width:80%;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.me-wrap .me{max-width:100%}
+.save-rule{font-size:11px;color:var(--faint);padding:0 6px;margin-left:-6px}
+.me-wrap .save-rule{margin:0 -6px 0 0}
+.rule-top{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:6px}
+.rule-top select,.kcard select{height:24px;border:0;border-radius:6px;background:#262624;color:var(--text-2);font:inherit;font-size:11px;padding:0 4px;outline:none;min-width:0}
+.rule-hint{font-size:11px;color:var(--faint);margin-bottom:6px;line-height:1.5}
+.layer{border-radius:6px;padding:2px 0;background:var(--panel)}
+.layer.dragging{box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.layer-row{display:flex;align-items:center;gap:6px;font-size:12px;min-height:32px}
+.grip{flex:none;width:16px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint);cursor:grab;touch-action:none;border-radius:4px}
+.grip:hover{color:var(--text);background:#262624}
+.layer .ord{flex:none;width:14px;text-align:center;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.layer .lname{flex:none;width:52px;font-weight:600;color:var(--text);white-space:nowrap}
+.layer input[type=text],.kcard input[type=text]{flex:1;min-width:0;height:28px;border:0;border-radius:0;background:#1F1F1E;color:#D6D5D0;font:inherit;font-size:12px;padding:0 8px;outline:none}
+.layer input[type=text]:focus,.kcard input[type=text]:focus{background:#232321;color:var(--text)}
+.layer .lsum{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:6px;height:28px;padding:0 4px;border-radius:6px;color:var(--text-2);font-size:12px}
+.layer .lsum:hover{background:#262624}
+.layer .lsum .chev{transition:transform .15s}
+.layer.open .lsum .chev{transform:rotate(90deg)}
+.layer-sub{margin:2px 0 6px 42px;display:flex;flex-direction:column;gap:6px}
+.lock{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.lock svg{flex:none;color:#E5C04B}
+.lock .tag{margin-left:auto;flex:none;color:var(--faint)}
+.kcard{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px solid #2A2A28}
+.kcard:first-child{border-top:0}
+.kcard.off .ktitle,.kcard.off input[type=text],.kcard.na .ktitle,.kcard.na input[type=text]{color:var(--faint)}
+.kcard.flash{animation:kflash 1.6s}
+@keyframes kflash{0%,40%{background:rgba(92,200,190,.18)}100%{background:transparent}}
+.krow{display:flex;align-items:center;gap:6px;font-size:12px}
+.ktitle{flex:1;min-width:0;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kna{flex:none;font-size:10px;color:var(--faint)}
+.sw{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:14px;border-radius:7px;background:#3A3A37;position:relative;cursor:pointer;margin:0;outline:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#A3A29C;transition:left .15s}
+.sw:checked{background:#2F7D5B}
+.sw:checked::after{left:14px;background:#EFFFF6}
+.klink{flex:none;height:24px;padding:0 6px;border-radius:6px;font-size:11px;color:var(--muted)}
+.klink:hover{background:#262624;color:var(--text)}
+.khist{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.khist div{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.khist .v{flex:none;color:var(--faint);font-variant-numeric:tabular-nums}
+.khist .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.khist .cur{flex:none;color:#5BD08A;padding:0 6px}
 .ctx-sec p{margin:0;font-size:12px;line-height:1.6;color:var(--text-2)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-2)}
 .steps li{display:flex;align-items:center;gap:8px}
@@ -343,11 +387,13 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="head">분기 보고서 초안 검토</div>
     <div class="grow msgs">
       <div class="thread">
-        <div class="me">첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.</div>
+        <div class="me-wrap"><div class="me">첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.</div>
+          <button class="btn sm save-rule" data-save-rule>지침으로 저장</button></div>
         <div>
           <p>초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다.</p>
           <p>1. [핵심 요약 1]<br>2. [핵심 요약 2]<br>3. [핵심 요약 3]</p>
           <p style="margin:0">수정이 필요한 문장은 <b>수정 제안</b> 문서로 정리해 두었습니다. 오른쪽 패널의 컨텍스트와 파일 탭에서 확인할 수 있습니다.</p>
+          <button class="btn sm save-rule" data-save-rule style="margin-top:6px">지침으로 저장</button>
         </div>
       </div>
     </div>
@@ -383,12 +429,8 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="grow pane-wrap">
       <div data-pane="info">
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>지침</summary>
-          <table class="rules"><tbody>
-              <tr><th scope="row">전역</th><td><input aria-label="전역 지침" value="한국어 존댓말로 간결하게 답변"></td></tr>
-              <tr><th scope="row">프로젝트</th><td><input aria-label="프로젝트 지침" value="사내 문체 가이드를 따른다"></td></tr>
-              <tr><th scope="row">폴더</th><td><input aria-label="폴더 지침" value="수치와 고유명사는 바꾸지 않는다"></td></tr>
-              <tr><th scope="row">세션</th><td><input aria-label="세션 지침" value="수정 제안은 원문과 함께 표시"></td></tr>
-          </tbody></table></details>
+          <!-- 지침: 층(우선순위 순서) + 사용자 노하우 카드. 내용은 아래 스크립트가 그림 -->
+          <div id="rulesBox"></div></details>
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>진행상황</summary>
           <ul class="steps">
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BD08A" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>초안 파일 읽기</li>
@@ -970,15 +1012,161 @@ body.resizing{cursor:col-resize;user-select:none}
     });
   }, 1000);
 
+
+  // ===== 지침: 층(우선순위) + 사용자 노하우 카드 =====
+  //  1) 전역·사용자·프로젝트·폴더·세션 지침을 한 화면에 위아래로 놓고, 위에 있을수록 우선. 손잡이를 끌어 순서 변경
+  //  2) 사용자 지침은 "노하우 카드" 여러 개: 카드마다 켜기/끄기, 수정 이력, 이전 버전으로 되돌리기
+  //  3) 대화의 "지침으로 저장" 버튼으로 카드를 바로 추가
+  //  4) 카드마다 적용할 모델 선택 + 모델별로 층 순서를 따로 저장(프리셋)
+  var MODELS = ['GLM-5.3 Flash', 'GLM-5.3 Flash(DS API)'];
+  var GRIP = '<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="1.3"/><circle cx="7.5" cy="2.5" r="1.3"/><circle cx="2.5" cy="7" r="1.3"/><circle cx="7.5" cy="7" r="1.3"/><circle cx="2.5" cy="11.5" r="1.3"/><circle cx="7.5" cy="11.5" r="1.3"/></svg>';
+  var LOCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var LAYERS = {
+    session: { name: '세션', text: '수정 제안은 원문과 함께 표시' },
+    folder: { name: '폴더', text: '수치와 고유명사는 바꾸지 않는다' },
+    project: { name: '프로젝트', text: '사내 문체 가이드를 따른다' },
+    user: { name: '사용자', open: true },
+    global: { name: '전역', text: '한국어 존댓말로 간결하게 답변', locked: ['사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
+  };
+  var CARDS = [
+    { title: '보고서 요약 형식', on: true, model: '', open: false, hist: [['11-18', '요약은 5줄 이내'], ['11-27', '요약은 3줄, 결론 먼저'], ['12-08', '요약은 3줄, 결론 먼저, 수치는 원문 그대로']] },
+    { title: 'SQL 답변 방식', on: true, model: '', open: false, hist: [['12-02', '쿼리는 실행 계획 설명과 함께 제시']] },
+    { title: '긴 추론 줄이기', on: true, model: 'GLM-5.3 Flash', open: false, hist: [['12-01', '추론 과정은 생략하고 결과만'], ['12-05', '추론은 핵심 근거 2개까지만 표시']] },
+    { title: '영문 용어 표기', on: false, model: 'GLM-5.3 Flash(DS API)', open: false, hist: [['11-30', '설비 용어는 영문 원어를 괄호로 병기']] }
+  ];
+  // 모델별 프리셋: 층 순서(위가 우선). ''는 모든 모델에 쓰는 기본값
+  var PRESETS = { '': ['session', 'folder', 'project', 'user', 'global'], 'GLM-5.3 Flash': ['session', 'user', 'folder', 'project', 'global'], 'GLM-5.3 Flash(DS API)': ['session', 'folder', 'project', 'global', 'user'] };
+  var preset = '';
+  function cardText(c) { return c.hist[c.hist.length - 1][1]; }
+
+  function renderRules() {
+    var box = $('rulesBox'); box.textContent = '';
+    // 모델별 프리셋 선택
+    var top = el('div', 'rule-top'); top.appendChild(el('span', '', '적용 모델'));
+    var sel = el('select'); sel.setAttribute('aria-label', '모델별 지침 구성 선택');
+    [['', '모든 모델 (기본)']].concat(MODELS.map(function (m) { return [m, m]; })).forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = preset;
+    sel.addEventListener('change', function () { preset = sel.value; renderRules(); });
+    top.appendChild(sel); box.appendChild(top);
+    box.appendChild(el('div', 'rule-hint', '위에 있을수록 우선합니다. 손잡이를 끌어 순서를 바꾸면 선택한 모델의 구성으로 저장됩니다.'));
+    var list = el('div', 'layers'); box.appendChild(list);
+    PRESETS[preset].forEach(function (key, idx) {
+      var L = LAYERS[key], lay = el('div', 'layer' + (L.open ? ' open' : '')); lay.setAttribute('data-layer', key);
+      var row = el('div', 'layer-row');
+      var grip = el('span', 'grip'); grip.innerHTML = GRIP; grip.setAttribute('role', 'button'); grip.setAttribute('aria-label', L.name + ' 지침 순서 이동'); grip.title = '끌어서 우선순위 변경';
+      row.appendChild(grip); row.appendChild(el('span', 'ord', idx + 1)); row.appendChild(el('span', 'lname', L.name));
+      if (key === 'user') {
+        var onN = CARDS.filter(function (c) { return c.on; }).length;
+        var sum = el('button', 'lsum'); sum.innerHTML = CHEV; sum.appendChild(el('span', '', '노하우 카드 ' + CARDS.length + '개 · ' + onN + '개 켜짐'));
+        sum.setAttribute('aria-expanded', String(!!L.open));
+        sum.addEventListener('click', function () { L.open = !L.open; renderRules(); });
+        row.appendChild(sum);
+      } else {
+        var inp = el('input'); inp.type = 'text'; inp.value = L.text; inp.setAttribute('aria-label', L.name + ' 지침');
+        inp.addEventListener('change', function () { L.text = inp.value; });
+        row.appendChild(inp);
+      }
+      lay.appendChild(row);
+      if (L.locked) { // 덮어쓸 수 없는 전역 항목(예시): 순서와 관계없이 항상 적용
+        var sub = el('div', 'layer-sub');
+        L.locked.forEach(function (t) { var d = el('div', 'lock'); d.innerHTML = LOCK; d.appendChild(el('span', '', t)); d.appendChild(el('span', 'tag', '잠금 · 항상 적용')); sub.appendChild(d); });
+        lay.appendChild(sub);
+      }
+      if (key === 'user' && L.open) {
+        var cs = el('div', 'layer-sub'); cs.style.gap = '0';
+        CARDS.forEach(function (c) { cs.appendChild(cardEl(c)); });
+        var add = el('button', 'klink', '+ 카드 추가'); add.style.alignSelf = 'flex-start'; add.style.marginLeft = '-6px';
+        add.addEventListener('click', function () { addCard('새 노하우', ''); });
+        cs.appendChild(add); lay.appendChild(cs);
+      }
+      list.appendChild(lay);
+      dragLayer(list, lay, grip);
+    });
+  }
+  function cardEl(c) {
+    var na = preset && c.model && c.model !== preset; // 선택한 모델에는 적용되지 않는 카드
+    var k = el('div', 'kcard' + (c.on ? '' : ' off') + (na ? ' na' : '')); c.el = k;
+    var r1 = el('div', 'krow');
+    var sw = el('input', 'sw'); sw.type = 'checkbox'; sw.checked = c.on; sw.setAttribute('aria-label', c.title + ' 켜기');
+    sw.addEventListener('change', function () { c.on = sw.checked; renderRules(); });
+    r1.appendChild(sw); r1.appendChild(el('span', 'ktitle', c.title));
+    if (na) r1.appendChild(el('span', 'kna', '이 모델에는 미적용'));
+    var hb = el('button', 'klink', '이력 ' + c.hist.length); hb.setAttribute('aria-expanded', String(c.open));
+    hb.addEventListener('click', function () { c.open = !c.open; renderRules(); });
+    r1.appendChild(hb); k.appendChild(r1);
+    var r2 = el('div', 'krow'), inp = el('input'); inp.type = 'text'; inp.value = cardText(c); inp.placeholder = '지침 내용을 입력'; inp.setAttribute('aria-label', c.title + ' 내용');
+    inp.addEventListener('change', function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); renderRules(); } }); // 고치면 새 버전으로 이력에 남음
+    r2.appendChild(inp);
+    var ms = el('select'); ms.setAttribute('aria-label', c.title + ' 적용 모델');
+    [['', '모든 모델']].concat(MODELS.map(function (m) { return [m, m]; })).forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; ms.appendChild(op); });
+    ms.value = c.model; ms.style.maxWidth = '96px';
+    ms.addEventListener('change', function () { c.model = ms.value; renderRules(); });
+    r2.appendChild(ms); k.appendChild(r2);
+    if (c.open) {
+      var h = el('div', 'khist');
+      c.hist.slice().reverse().forEach(function (v, i) {
+        var n = c.hist.length - i, d = el('div');
+        d.appendChild(el('span', 'v', 'v' + n + ' · ' + v[0])); d.appendChild(el('span', 'tx', v[1] || '(빈 내용)'));
+        if (i === 0) d.appendChild(el('span', 'cur', '현재'));
+        else { var rb = el('button', 'klink', '되돌리기'); rb.addEventListener('click', function () { c.hist.push(['12-10', v[1]]); renderRules(); }); d.appendChild(rb); }
+        h.appendChild(d);
+      });
+      k.appendChild(h);
+    }
+    return k;
+  }
+  function addCard(title, text) {
+    var c = { title: title, on: true, model: '', open: false, hist: [['12-10', text]] };
+    CARDS.push(c); LAYERS.user.open = true; renderRules();
+    return c;
+  }
+  // 층 순서 드래그 (세로). 놓으면 선택한 모델의 프리셋에 저장
+  function dragLayer(list, lay, grip) {
+    grip.addEventListener('pointerdown', function (e) {
+      if (e.button) return; e.preventDefault();
+      var grab = e.clientY - lay.getBoundingClientRect().top;
+      lay.classList.add('dragging'); lay.style.position = 'relative'; lay.style.zIndex = 5;
+      try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+      function move(ev) {
+        lay.style.transform = '';
+        var prev = lay.previousElementSibling, next = lay.nextElementSibling;
+        if (prev) { var pr = prev.getBoundingClientRect(); if (ev.clientY < pr.top + pr.height / 2) list.insertBefore(lay, prev); }
+        if (next) { var nr = next.getBoundingClientRect(); if (ev.clientY > nr.top + nr.height / 2) list.insertBefore(next, lay); }
+        lay.style.transform = 'translateY(' + (ev.clientY - grab - lay.getBoundingClientRect().top) + 'px)';
+      }
+      function up() {
+        grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
+        PRESETS[preset] = Array.prototype.map.call(list.children, function (x) { return x.getAttribute('data-layer'); });
+        renderRules();
+      }
+      grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+    });
+  }
+  renderRules();
+  // 3) 대화에서 바로 저장: 메시지 내용을 새 노하우 카드로 넣고 우측 인포 탭의 지침으로 이동
+  document.querySelectorAll('[data-save-rule]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = b.closest('.me-wrap') ? b.closest('.me-wrap').querySelector('.me') : b.parentNode.querySelector('p');
+      var text = src.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 60) text = text.slice(0, 60) + '…';
+      var c = addCard('대화에서 저장한 지침', text);
+      setSide('right', true); document.querySelector('[data-tab="info"]').click();
+      $('rulesBox').closest('details').open = true;
+      c.el.classList.add('flash'); c.el.scrollIntoView({ block: 'center' });
+      var inp = c.el.querySelector('input[type=text]'); inp.focus(); inp.select();
+      b.textContent = '지침으로 저장됨'; setTimeout(function () { b.textContent = '지침으로 저장'; }, 2000);
+    });
+  });
+
   // 우측 정보 검색: 지침/진행상황/스킬 항목과 파일 목록을 글자로 걸러냄
   $('infoSearch').addEventListener('input', function () {
     var q = this.value.trim().toLowerCase(), ctxHits = 0, fileHits = 0;
     document.querySelectorAll('[data-pane="info"] .ctx-sec').forEach(function (sec) {
       var title = sec.querySelector('summary').textContent.toLowerCase();
       var titleHit = q && title.indexOf(q) !== -1, any = false;
-      sec.querySelectorAll('li, tr').forEach(function (item) {
-        var input = item.querySelector('input');
-        var text = (item.textContent + ' ' + (input ? input.value : '')).toLowerCase();
+      sec.querySelectorAll('li, tr, .layer, .kcard').forEach(function (item) {
+        var text = item.textContent;
+        item.querySelectorAll('input[type=text]').forEach(function (inp) { text += ' ' + inp.value; });
+        text = text.toLowerCase();
         var hit = !q || titleHit || text.indexOf(q) !== -1;
         item.classList.toggle('no-hit', !hit); if (hit) any = true;
       });
