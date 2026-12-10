@@ -1153,8 +1153,8 @@ body.resizing{cursor:col-resize;user-select:none}
     '~/simagent/rules/team-doc.md': ['문서 제목은 명사형으로 끝낸다', '표에는 단위를 반드시 적는다', '약어는 처음 나올 때 풀어 쓴다', '날짜는 YYYY-MM-DD로 적는다'],
     '~/simagent/rules/sql-style.md': ['키워드는 대문자로 쓴다', 'SELECT * 는 쓰지 않는다']
   };
-  // 글이 아니라 경로인지 판별: 공백 없이 /, ~/, ./, ../, C:\ 로 시작하거나 폴더 구분자와 확장자가 있는 경우
-  function isPath(t) { t = (t || '').trim(); return !!t && !/\s/.test(t) && (/^(~|\.{1,2})?[\/\\]/.test(t) || /^[A-Za-z]:[\/\\]/.test(t) || /[\/\\][^\/\\]+\.[A-Za-z0-9]{1,8}$/.test(t)); }
+  // 글이 아니라 경로인지 판별: 내용이 / 또는 ~ 로 시작하면 경로로 본다(사용자 확정, 2026-12-10)
+  function isPath(t) { return /^[\/~]/.test((t || '').trim()); }
   // 모델별 프리셋: 층 순서(위가 우선). ''는 모든 모델에 쓰는 기본값
   var PRESETS = { '': ['session', 'folder', 'project', 'user', 'global'], 'GLM-5.3 Flash': ['session', 'user', 'folder', 'project', 'global'], 'GLM-5.3 Flash(DS API)': ['session', 'folder', 'project', 'global', 'user'] };
   var preset = '';
