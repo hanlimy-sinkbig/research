@@ -18,7 +18,13 @@
 방식: 이미 파일이 있는 종목은 최근 7일만 받아 이어 붙이고(빠름),
       파일이 없는 종목(첫 실행·신규 상장)과 최근 분할이 생긴 종목은 2년치를 새로 받습니다(실행당 상한 있음).
 
-사용: python build.py --data _data/data            (시세)
+시장 나눠 받기(2026-12): --market us 는 미국 종목만, kr 은 국내 종목만, all 은 전부.
+  아침 실행(미국 장 마감 뒤)은 us, 오후 실행(한국 장 마감 뒤)은 kr → 실행 시간이 절반쯤으로 줄어듭니다. 환율은 매번 받습니다.
+받지 못하는 종목(2026-12): 새로 받기에 3번 이어 실패한 종목은 data/_skip.json 에 적고 30일 동안 건너뜁니다(상장폐지 등).
+분할(2026-12): 이미 파일에 기록된 분할은 다시 받지 않습니다(예전엔 분할 뒤 7일 동안 실행마다 2년치를 다시 받음).
+정리(2026-12): 수집 대상 목록에서 빠지고 마지막 시세가 30일 넘은 파일은 지웁니다.
+
+사용: python build.py --data _data/data [--market us|kr|all]
 페이지(index.html·app.js·charts.js·style.css)는 이 폴더 그대로 GitHub Pages(main 브랜치)로 게시됩니다.
 """
 from __future__ import annotations
@@ -29,7 +35,6 @@ import io
 import json
 import math
 import re
-import shutil
 import sys
 import time
 from pathlib import Path
@@ -40,6 +45,9 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit
       "Accept": "application/json, text/plain, */*", "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"}
 HIST_DAYS = 760          # 보관하는 일별 종가 기간(약 2년)
 SEED = ["005930", "000660", "LRCX", "SNDK"]   # 샘플 매매일지 종목은 첫 실행부터 바로 채우기
+SKIP_AFTER = 3           # 새로 받기에 이만큼 이어 실패하면
+SKIP_DAYS = 30           # 이 기간 동안 건너뜀
+PRUNE_DAYS = 30          # 목록에서 빠진 종목 파일을 지우기까지
 
 
 def log(msg: str) -> None:
@@ -236,7 +244,12 @@ def save(path: Path, js: dict) -> None:
     path.write_text(json.dumps(js, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250) -> dict:
+def in_market(v: list, market: str) -> bool:
+    """수집 대상 한 줄(v[3] = 통화)이 이번 실행의 시장에 드는지"""
+    return market == "all" or (v[3] == "KRW") == (market == "kr")
+
+
+def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250, market: str = "all") -> dict:
     data.mkdir(parents=True, exist_ok=True)
     uf = data / "_universe.json"
     prev = json.loads(uf.read_text(encoding="utf-8")) if uf.exists() else {}
@@ -244,11 +257,17 @@ def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250
     save(uf, uni)
     log(f"수집 대상 {len(uni)}개")
     have = {p.stem for p in data.glob("*.json") if not p.stem.startswith("_")}
-    stats = {"updated": 0, "new": 0, "failed": 0, "refetch": 0, "missed": 0}
-    cutoff = (dt.date.today() - dt.timedelta(days=HIST_DAYS)).isoformat()
+    stats = {"updated": 0, "new": 0, "failed": 0, "refetch": 0, "missed": 0, "skipped": 0, "pruned": 0, "market": market}
+    today = dt.date.today()
+    cutoff = (today - dt.timedelta(days=HIST_DAYS)).isoformat()
+    sf = data / "_skip.json"
+    try:
+        skip = json.loads(sf.read_text(encoding="utf-8")) if sf.exists() else {}
+    except Exception:  # noqa: BLE001
+        skip = {}
 
     # 2-1. 기존 파일: 최근 7일 이어 붙이기
-    olds = [k for k in uni if k in have]
+    olds = [k for k in uni if k in have and in_market(uni[k], market)]
     refetch = []
     for i in range(0, len(olds), chunk_upd):
         keys = olds[i:i + chunk_upd]
@@ -260,11 +279,12 @@ def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250
                 stats["missed"] += 1          # 이번에 못 받음 → 기존 파일(지난 종가) 그대로, 화면에 '기준일' 경고
                 continue
             nd, nc, nv, nsp = to_series(sub)
-            if nsp:                       # 분할 발생 → 과거 종가 전체가 바뀌므로 다시 받기
-                refetch.append(k)
-                continue
             js = json.loads((data / f"{k}.json").read_text(encoding="utf-8"))
             d, c, v, sp = unpack(js)
+            known = {x[0] for x in sp}
+            if any(x[0] not in known for x in nsp):   # 새 분할 → 과거 종가 전체가 바뀌므로 다시 받기 (기록된 분할은 이미 반영됨)
+                refetch.append(k)
+                continue
             vol = dict(zip(d[-len(v):], v)) if v else {}          # 거래량은 최근 25일만 보관
             vol.update(zip(nd, nv))
             keep = [j for j, x in enumerate(d) if x < nd[0] and x >= cutoff]
@@ -278,7 +298,13 @@ def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250
     stats["refetch"] = len(refetch)
 
     # 2-2. 새 종목·분할 종목: 2년치 받기 (우선순위: 샘플 종목 → 분할 → 국내 주식·미국 대형주 → ETF → 나머지)
-    news = [k for k in uni if k not in have]
+    def skipped(k: str) -> bool:
+        o = skip.get(k)
+        return bool(o and o.get("n", 0) >= SKIP_AFTER and (today - dt.date.fromisoformat(o["last"])).days < SKIP_DAYS)
+
+    news = [k for k in uni if k not in have and in_market(uni[k], market)]
+    stats["skipped"] = sum(1 for k in news if skipped(k))
+    news = [k for k in news if not skipped(k)]
     news.sort(key=lambda k: (0 if k in SEED else 1, uni[k][4]))
     todo = refetch + news[:max(0, backfill_cap - len(refetch))]
     for i in range(0, len(todo), chunk_new):
@@ -289,13 +315,35 @@ def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250
             sub = fr.get(uni[k][0])
             if sub is None:
                 stats["failed"] += 1
+                if k not in have:          # 분할로 다시 받는 종목(파일 있음)은 건너뛰기 목록에 넣지 않음
+                    o = skip.get(k, {})
+                    n = 1 if o.get("n", 0) >= SKIP_AFTER else o.get("n", 0) + 1   # 30일 뒤 다시 실패하면 1부터
+                    skip[k] = {"n": n, "last": today.isoformat()}
                 continue
             d, c, v, sp = to_series(sub)
             save(data / f"{k}.json", pack(uni[k], d, c, v, sp))
+            skip.pop(k, None)
             stats["new"] += 1
         log(f"신규 {min(i + chunk_new, len(todo))}/{len(todo)} (실패 누적 {stats['failed']})")
         time.sleep(2)
     stats["pending"] = max(0, len(news) - (len(todo) - len(refetch)))
+
+    skip = {k: o for k, o in skip.items() if k in uni}
+    save(sf, skip)
+
+    # 2-2b. 수집 대상에서 빠진 종목(상장폐지 등): 마지막 시세가 PRUNE_DAYS 넘게 지났으면 파일 삭제
+    if len(uni) >= 1000:                   # 목록 받기가 크게 실패한 날에는 지우지 않음
+        old_day = (today - dt.timedelta(days=PRUNE_DAYS)).isoformat()
+        for k in sorted(have - set(uni)):
+            p = data / f"{k}.json"
+            try:
+                if json.loads(p.read_text(encoding="utf-8")).get("u", "9999") < old_day:
+                    p.unlink()
+                    stats["pruned"] += 1
+            except Exception:  # noqa: BLE001
+                pass
+        if stats["pruned"]:
+            log(f"목록에서 빠진 종목 파일 {stats['pruned']}개 삭제")
 
     # 2-3. 환율
     fr = frames(download(["KRW=X"], period="10y"), ["KRW=X"])   # 매매일지가 2년보다 길 수 있어 환율은 넉넉히
@@ -306,7 +354,7 @@ def run(data: Path, backfill_cap: int, chunk_new: int = 80, chunk_upd: int = 250
     stats["total"] = sum(1 for p in data.glob("*.json") if not p.stem.startswith("_"))
     stats["universe"] = len(uni)
     stats["generated"] = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
-    if olds and stats["updated"] == 0:
+    if olds and stats["updated"] == 0 and not refetch:
         # 하나도 못 받음 = 야후 차단/장애. _meta를 덮어쓰지 않아야 화면의 '시세 갱신' 시각이 거짓이 되지 않음
         log("기존 종목 시세를 하나도 받지 못했습니다 → _meta.json 유지, 실패로 종료")
         raise SystemExit(1)
@@ -319,9 +367,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", help="시세 폴더 (market-data 브랜치의 data/)")
     ap.add_argument("--backfill", type=int, default=4000, help="한 번에 새로 받을 종목 수 상한")
+    ap.add_argument("--market", choices=("all", "us", "kr"), default="all", help="이번에 받을 시장 (기본: 전부)")
     a = ap.parse_args()
     if a.data:
-        run(Path(a.data), a.backfill)
+        run(Path(a.data), a.backfill, market=a.market)
     return 0
 
 
