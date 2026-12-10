@@ -24,6 +24,11 @@ html body .areas button:focus-visible,html body #tabs.tabs button:focus-visible{
 html body .areas button.on,html body #tabs.tabs button[aria-selected=true]{background:var(--card);border:0;color:var(--ink);font-weight:650;
  box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
 
+/* 폰: 중간탭·제목 위 여백을 줄여 본문을 위로 (2026-12) */
+@media (max-width:520px){html body .areas,html body #tabs.tabs{margin-top:10px}
+ html body>header:not(.hero):not(.top){padding-top:8px}html body .hero{padding-top:8px}
+ html body>header h1,html body .hero h1{font-size:21px}html body .upd{margin-top:8px}html body .secnav,html body nav.nav{margin-top:8px}}
+
 /* 2. 제목·메타 — 제목 24px, 그 아래 13px 한 줄 */
 html body>header:not(.hero):not(.top){max-width:1180px;margin:0 auto;padding:12px var(--top-px) 0}
 html body .hero{padding-top:12px;padding-bottom:0}

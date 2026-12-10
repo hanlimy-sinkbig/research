@@ -41,6 +41,8 @@ main{flex:1;position:relative;min-height:0}
 /* 숨긴 탭도 크기를 유지해야 지도(Leaflet·구글)가 다시 볼 때 깨지지 않아 display 대신 visibility 로 숨김 */
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);visibility:hidden}
 iframe.on{visibility:visible;z-index:1}
+/* 폰: 탭의 작은 설명 줄을 숨기고 여백을 줄여 본문을 위로 (2026-12) */
+@media (max-width:520px){.top{padding:6px 14px 0}nav button{padding:7px 10px 8px}nav button small{display:none}}
 </style></head>
 <body>
 <header>
@@ -52,11 +54,11 @@ iframe.on{visibility:visible;z-index:1}
 <script>
 // [폴더, 탭 이름, 아이콘, 작은 설명]
 const TABS = [
-  ["git-history", "커밋 기록", "🌿", "reports·research"],
   ["portfolio-dashboard", "포트폴리오", "💼", "평일 시세 자동"],
   ["high-school", "고교 진학", "🏫", "양천구·잠원동"],
   ["living", "생활정보", "🏘️", "신정동·잠원동"],
   ["trip-advisor", "여행 계획", "✈️", "비밀번호 잠금"],
+  ["git-history", "커밋 기록", "🌿", "reports·research"],
   ["simagent-ui", "UI 시안", "🎨", "SimAgent 하단 중심"],
 ].map(([id, label, icon, note]) => ({id, label, icon, note}));
 

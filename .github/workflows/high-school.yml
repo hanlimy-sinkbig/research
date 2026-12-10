@@ -23,11 +23,11 @@ jobs:
       TZ: Asia/Seoul
       REPORT: high-school
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main   # 대기 후 실행돼도 버튼 누른 시점이 아닌 최신 main에서 시작
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -38,7 +38,7 @@ jobs:
 
       - name: 한글(HWP) 해석 도구 설치 (자사고 경쟁률용, 실패해도 계속)
         continue-on-error: true
-        run: pip install -q pyhwp
+        run: pip install -q pyhwp six   # pyhwp 가 six 를 쓰는데 같이 설치되지 않아 hwp5html 이 죽었음(2026-12)
 
       - name: 기본 정보·경쟁률 받기
         env:

@@ -60,7 +60,9 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 .badge{font-size:.74rem;border-radius:6px;padding:1px 7px;color:#fff;font-weight:700}
 .name{font-weight:700;font-size:1.02rem}.cat{color:var(--sub);font-size:.8rem}
 .add{position:absolute;top:10px;right:10px;font-size:.78rem;padding:4px 9px}
-.star-t{position:absolute;top:40px;right:12px;border:0;background:none;font-size:1.25rem;color:#e0a800;cursor:pointer;line-height:1}
+.star-t{position:absolute;top:32px;right:4px;min-width:38px;min-height:38px;border:0;background:none;font-size:1.25rem;color:#e0a800;cursor:pointer;line-height:1}
+/* 전화·지도 링크: 줄 높이는 그대로 두고 누르는 범위만 넓힘 */
+.det a{display:inline-block;padding:9px 4px;margin:-9px -4px}
 .add.inplan{background:var(--acc2);border-color:var(--acc2);color:#fff}
 .stats{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;margin:5px 0}
 .star{color:var(--acc2);font-weight:700}.low{color:var(--warn)}
@@ -228,7 +230,7 @@ window.FitBox=(()=>{const L=new Set();
  addEventListener('load',all);if(document.fonts)document.fonts.ready.then(all);
  return{fit,reveal,all}})();
 </script>
-<link rel="stylesheet" href="../shared/top.css?v=20261208c">
+<link rel="stylesheet" href="../shared/top.css?v=20261210a">
 <script src="../shared/top.js?v=20261208b" defer></script>
 </head>
 <body>

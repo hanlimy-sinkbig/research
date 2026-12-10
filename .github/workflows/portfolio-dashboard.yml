@@ -2,19 +2,25 @@
 #  - 코스피·코스닥·국내 ETF·미국 상장 주식/ETF 전체 시세를 받아 market-data 브랜치에 저장
 #    (페이지는 사용자가 고른 매매일지에 있는 종목 파일만 골라 읽음 → 사용자는 매매일지.csv만 고치면 됨)
 #  - 페이지 자체는 main 브랜치의 portfolio-dashboard/ 폴더가 GitHub Pages로 바로 게시됨
-#  - 평일 07:20 KST(미국 장 마감 후)·16:10 KST(한국 장 마감 후) 예약, 수동 실행
+#  - 평일 06:35 KST(미국 장 마감 후, 미국 종목만)·15:40 KST(한국 장 마감 후, 국내 종목만) 예약, 수동 실행은 전부
+#    (GitHub 예약 실행이 40분~2시간 늦게 시작해 2026-12 에 45분·30분 당김)
 #  - 암호화된 매매일지·목표가격은 비공개 portfolio-data 저장소의 Actions(publish)가 journal 브랜치에 올림
 name: portfolio-dashboard
 
 on:
   schedule:
-    - cron: "20 22 * * 0-4"   # UTC 일~목 22:20 = KST 월~금 07:20
-    - cron: "10 7 * * 1-5"    # UTC 월~금 07:10 = KST 월~금 16:10
+    - cron: "35 21 * * 0-4"   # UTC 일~목 21:35 = KST 월~금 06:35 → 미국 종목 (아래 MARKET 의 시각과 같아야 함)
+    - cron: "40 6 * * 1-5"    # UTC 월~금 06:40 = KST 월~금 15:40 → 국내 종목
   workflow_dispatch:
     inputs:
       backfill:
         description: "이번 실행에서 새로 받을 종목 수 상한"
         default: "4000"
+      market:
+        description: "받을 시장 (all 전부 / us 미국 / kr 국내)"
+        type: choice
+        options: [all, us, kr]
+        default: all
 
 permissions:
   contents: write
@@ -27,15 +33,17 @@ jobs:
     env:
       TZ: Asia/Seoul
       REPORT: portfolio-dashboard
+      # 예약 실행: 아침은 미국만, 오후는 국내만. 수동 실행은 고른 값(기본 전부)
+      MARKET: ${{ github.event.schedule == '35 21 * * 0-4' && 'us' || github.event.schedule == '40 6 * * 1-5' && 'kr' || inputs.market || 'all' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: 지난 시세 가져오기
         run: |
           git clone --depth 1 --branch market-data "https://github.com/${GITHUB_REPOSITORY}.git" _data \
             && rm -rf _data/.git || mkdir -p _data/data
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -47,7 +55,7 @@ jobs:
       - name: 전 종목 시세 받기
         run: |
           python "$REPORT/build.py" --data _data/data \
-            --backfill "${{ inputs.backfill || '4000' }}"
+            --backfill "${{ inputs.backfill || '4000' }}" --market "$MARKET"
           printf '# market-data\n자동 생성되는 시세 저장 브랜치입니다 (portfolio-dashboard). 직접 고치지 마세요.\n' > _data/README.md
 
       - name: 시세 저장 (market-data 브랜치, 이력 없이 덮어쓰기)
