@@ -134,19 +134,22 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 @keyframes kflash{0%,40%{background:rgba(92,200,190,.18)}100%{background:transparent}}
 .krow{display:flex;align-items:center;gap:6px;font-size:12px}
 .ktitle{flex:1;min-width:0;height:24px;line-height:24px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:4px}
-.kfile{font-size:11px;color:var(--muted);background:#1F1F1E;padding:6px 8px;display:flex;flex-direction:column;gap:2px}
-.kfile .kf-head{display:flex;align-items:center;gap:6px;color:var(--text-2)}
-.kfile .kf-head svg{flex:none;color:#5CC8BE}
-.kfile.miss .kf-head,.kfile.miss .kf-head svg{color:#E08A7A}
-.kfile .kf-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.krow{position:relative}
+.kcard input.miss{color:#F08A80}
+.kpath{flex:1;min-width:0;height:28px;padding:0 8px;text-align:left;background:#1F1F1E;color:#6CB4F5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.kpath:hover{text-decoration:underline}
+.kerr{font-size:10px;line-height:1.3;color:#F08A80;padding-left:8px}
+.kbtn{flex:none;height:24px;padding:0 8px;border-radius:6px;font-size:11px;color:var(--text-2);background:#262624}
+.kbtn:hover{color:var(--text);background:#30302E}
+.krow .ctx{top:26px;right:0;width:120px}
 .sw{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:14px;border-radius:7px;background:#3A3A37;position:relative;cursor:pointer;margin:0;outline:none}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#A3A29C;transition:left .15s}
 .sw:checked{background:#2F7D5B}
 .sw:checked::after{left:14px;background:#EFFFF6}
 .klink{flex:none;height:24px;padding:0 6px;border-radius:6px;font-size:11px;color:var(--muted)}
 .klink:hover{background:#262624;color:var(--text)}
-.khist{display:flex;flex-direction:column;gap:2px;margin-top:2px}
-.khist div{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.khist{display:flex;flex-direction:column;gap:2px;margin-top:2px;max-height:128px;overflow-y:auto}
+.khist div{flex:none;min-height:24px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .khist .v{flex:none;color:var(--faint);font-variant-numeric:tabular-nums}
 .khist .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .khist .cur{flex:none;color:#5BD08A;padding:0 6px}
@@ -694,7 +697,7 @@ body.resizing{cursor:col-resize;user-select:none}
     });
     row.appendChild(m); row.classList.add('menu-on'); openCtx = { row: row, menu: m };
     // 아래쪽 행에서는 메뉴가 잘리지 않게 위로 띄움
-    var box = row.closest('.lview').getBoundingClientRect();
+    var box = (row.closest('.lview') || row.closest('.pane-wrap') || document.body).getBoundingClientRect();
     if (m.getBoundingClientRect().bottom > box.bottom) { m.style.top = 'auto'; m.style.bottom = '30px'; }
   }
   document.addEventListener('click', function (e) {
@@ -1002,7 +1005,11 @@ body.resizing{cursor:col-resize;user-select:none}
     { name: '분기보고서_초안.docx', meta: '업로드한 파일', code: false, text: ['분기 보고서 초안', '', '1. 개요', '[보고서 개요 문단]', '', '2. 주요 실적', '[주요 실적 문단]', '', '3. 다음 분기 계획', '[계획 문단]'].join('\n') }
   ];
   var openFiles = [], activeFile = null;
-  function fileByName(n) { return FILES.filter(function (f) { return f.name === n; })[0]; }
+  function fileByName(n) {
+    var f = FILES.filter(function (f) { return f.name === n; })[0];
+    if (!f && typeof RULE_FILES !== 'undefined' && RULE_FILES[n]) f = { name: n, code: true, text: RULE_FILES[n].join('\n') }; // 지침 카드의 경로 파일
+    return f;
+  }
   function openFile(name) {
     if (openFiles.indexOf(name) === -1) openFiles.push(name);
     activeFile = name;
@@ -1125,9 +1132,8 @@ body.resizing{cursor:col-resize;user-select:none}
   //  2) 사용자 지침은 "노하우 카드" 여러 개: 카드마다 켜기/끄기, 수정 이력, 이전 버전으로 되돌리기
   //  3) 대화의 "지침으로 저장" 버튼으로 카드를 바로 추가
   //  4) 모델별로 층 순서를 따로 저장(프리셋)
-  //  5) 카드 내용이 글이 아니라 파일 경로이면 그 파일을 불러와 적용(시안에서는 RULE_FILES 예시로 미리보기)
+  //  5) 카드 내용이 글이 아니라 파일 경로이면 "확인"으로 존재 여부를 검사(파랑=있음, 빨강=없음). 있는 경로는 누르면 파일 탭에서 열림
   var MODELS = ['GLM-5.3 Flash', 'GLM-5.3 Flash(DS API)'];
-  var FILEI = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>';
   var LOCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   var LAYERS = {
     session: { name: '세션', text: '수정 제안은 원문과 함께 표시' },
@@ -1137,9 +1143,9 @@ body.resizing{cursor:col-resize;user-select:none}
     global: { name: '전역', text: '한국어 존댓말로 간결하게 답변', locked: ['사내 보안 규정을 따른다', '개인정보는 가린 뒤 처리한다'] }
   };
   var CARDS = [
-    { title: '보고서 요약 형식', on: true, open: false, hist: [['11-18', '요약은 5줄 이내'], ['11-27', '요약은 3줄, 결론 먼저'], ['12-08', '요약은 3줄, 결론 먼저, 수치는 원문 그대로']] },
+    { title: '보고서 요약 형식', on: true, open: false, hist: [['11-04', '요약은 짧게'], ['11-10', '요약은 10줄 이내'], ['11-14', '요약은 7줄 이내'], ['11-18', '요약은 5줄 이내'], ['11-21', '요약은 5줄, 결론 먼저'], ['11-27', '요약은 3줄, 결론 먼저'], ['12-08', '요약은 3줄, 결론 먼저, 수치는 원문 그대로']] },
     { title: 'SQL 답변 방식', on: true, open: false, hist: [['12-02', '쿼리는 실행 계획 설명과 함께 제시']] },
-    { title: '팀 문서 규칙', on: true, open: false, hist: [['12-09', '~/simagent/rules/team-doc.md']] },
+    { title: '팀 문서 규칙', on: true, open: false, chk: 'ok', hist: [['12-09', '~/simagent/rules/team-doc.md']] },
     { title: '영문 용어 표기', on: false, open: false, hist: [['11-30', '설비 용어는 영문 원어를 괄호로 병기']] }
   ];
   // 경로로 적은 지침이 가리키는 파일(예시). 실제로는 서버가 해당 경로의 파일을 읽어 옴
@@ -1206,19 +1212,32 @@ body.resizing{cursor:col-resize;user-select:none}
     sw.addEventListener('change', function () { c.on = sw.checked; renderRules(); });
     var kt = el('span', 'ktitle', c.title); kt.setAttribute('aria-label', c.title + ' (끌어서 순서 변경)');
     r1.appendChild(sw); r1.appendChild(kt);
-    var hb = el('button', 'klink', '이력 ' + c.hist.length); hb.setAttribute('aria-expanded', String(c.open));
-    hb.addEventListener('click', function () { c.open = !c.open; renderRules(); });
+    var hb = el('button', 'klink', '…'); hb.setAttribute('aria-label', c.title + ' 메뉴'); hb.setAttribute('aria-haspopup', 'menu');
+    hb.addEventListener('click', function () {
+      showCtx(r1, [
+        [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }],
+        ['삭제', 'danger', function () { CARDS.splice(CARDS.indexOf(c), 1); renderRules(); }]
+      ]);
+    });
     r1.appendChild(hb); k.appendChild(r1);
-    var r2 = el('div', 'krow'), inp = el('input'); inp.type = 'text'; inp.value = cardText(c); inp.placeholder = '지침 내용 또는 파일 경로'; inp.setAttribute('aria-label', c.title + ' 내용');
-    inp.addEventListener('change', function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); renderRules(); } }); // 고치면 새 버전으로 이력에 남음
-    r2.appendChild(inp); k.appendChild(r2);
-    if (isPath(cardText(c))) { // 내용이 경로이면 그 파일을 불러와 적용
-      var lines = RULE_FILES[cardText(c).trim()], f = el('div', 'kfile' + (lines ? '' : ' miss')), fh = el('div', 'kf-head');
-      fh.innerHTML = FILEI; fh.appendChild(el('span', '', lines ? '파일 적용 · ' + lines.length + '줄' : '파일을 찾을 수 없음'));
-      f.appendChild(fh);
-      if (lines) lines.slice(0, 3).forEach(function (t) { f.appendChild(el('div', 'kf-line', t)); });
-      if (lines && lines.length > 3) f.appendChild(el('div', 'kf-line', '외 ' + (lines.length - 3) + '줄'));
-      k.appendChild(f);
+    // 내용 줄. 경로 확인 상태 c.chk: 'ok'(있음, 파랑) / 'miss'(없음, 빨강) / 없음(아직 확인 안 함)
+    var r2 = el('div', 'krow');
+    if (c.chk === 'ok') {
+      var pb = el('button', 'kpath', cardText(c)); pb.title = '파일 탭에서 열기';
+      pb.addEventListener('click', function () { openFile(cardText(c).trim()); });
+      var eb = el('button', 'kbtn', '수정');
+      eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input[type=text]'); i.focus(); i.select(); });
+      r2.appendChild(pb); r2.appendChild(eb); k.appendChild(r2);
+    } else {
+      var inp = el('input', c.chk === 'miss' ? 'miss' : ''); inp.type = 'text'; inp.value = cardText(c); inp.placeholder = '지침 내용 또는 파일 경로'; inp.setAttribute('aria-label', c.title + ' 내용');
+      var ok = el('button', 'kbtn', '확인'); ok.hidden = !isPath(inp.value);
+      var err = el('div', 'kerr', '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = c.chk !== 'miss';
+      var commit = function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); c.chk = ''; return true; } return false; }; // 고치면 새 버전으로 이력에 남음
+      inp.addEventListener('input', function () { ok.hidden = !isPath(inp.value); inp.classList.remove('miss'); err.hidden = true; });
+      inp.addEventListener('change', function () { if (commit() && c.open) setTimeout(renderRules, 200); }); // 바로 다시 그리면 확인 버튼 누름이 사라지므로 조금 늦춤
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !ok.hidden) ok.click(); });
+      ok.addEventListener('click', function () { commit(); c.chk = RULE_FILES[cardText(c).trim()] ? 'ok' : 'miss'; renderRules(); });
+      r2.appendChild(inp); r2.appendChild(ok); k.appendChild(r2); k.appendChild(err);
     }
     dragSort(cs, k, kt, 'kcard', function () {
       CARDS = Array.prototype.filter.call(cs.children, function (x) { return x.card; }).map(function (x) { return x.card; });
