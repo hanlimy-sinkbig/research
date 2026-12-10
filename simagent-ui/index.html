@@ -274,6 +274,8 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 #left,#leftRail{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #left input{-webkit-user-select:text;user-select:text}
 #left .rz{right:-3px}
+.row-drag{background:var(--side);box-shadow:0 4px 12px rgba(0,0,0,.45);border-radius:6px}
+.row-drag,.row-drag *{cursor:grabbing!important}
 #right .rz{left:-3px}
 body.resizing{cursor:col-resize;user-select:none}
 .no-hit{display:none !important}
@@ -728,6 +730,52 @@ body.resizing{cursor:col-resize;user-select:none}
     r.appendChild(a);
     return r;
   }
+  // 한 줄 항목의 순서 변경: 줄 자체를 누른 채 끌면 같은 묶음(data-grp)의 이웃과 자리를 바꿈
+  // 마우스는 6px 넘게 움직이면 드래그, 터치는 0.35초 누르고 있으면 드래그(그 전에 움직이면 목록 스크롤)
+  // 끌고 있는 요소를 다시 끼우면 포인터 캡처가 풀리므로 이웃 요소를 옮긴다
+  function dragRow(list, item, handle, grp, done) {
+    item.setAttribute('data-grp', grp);
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.button || (e.target.closest && e.target.closest('.acts'))) return;
+      var y0 = e.clientY, x0 = e.clientX, grab = y0 - item.getBoundingClientRect().top, on = false, dead = false, touch = e.pointerType === 'touch', timer = null;
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+      function start() { on = true; closeCtx(); item.classList.add('row-drag'); item.style.position = 'relative'; item.style.zIndex = 5; }
+      if (touch) timer = setTimeout(start, 350);
+      function ok(x) { return x && x.getAttribute('data-grp') === grp; }
+      function move(ev) {
+        if (dead) return;
+        if (!on) {
+          if (Math.abs(ev.clientY - y0) < 6 && Math.abs(ev.clientX - x0) < 6) return;
+          if (touch) { dead = true; clearTimeout(timer); return; }
+          start();
+        }
+        item.style.transform = '';
+        var prev = item.previousElementSibling, next = item.nextElementSibling;
+        if (ok(prev)) { var pr = prev.getBoundingClientRect(); if (ev.clientY < pr.top + pr.height / 2) list.insertBefore(prev, item.nextSibling); }
+        if (ok(next)) { var nr = next.getBoundingClientRect(); if (ev.clientY > nr.top + nr.height / 2) list.insertBefore(next, item); }
+        item.style.transform = 'translateY(' + (ev.clientY - grab - item.getBoundingClientRect().top) + 'px)';
+      }
+      function tmove(ev) { if (on) ev.preventDefault(); } // 드래그 중에는 화면이 같이 밀리지 않게
+      function eat(ev) { ev.stopPropagation(); ev.preventDefault(); }
+      function up() {
+        clearTimeout(timer);
+        handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.removeEventListener('touchmove', tmove);
+        if (!on) return;
+        handle.addEventListener('click', eat, true);            // 끌고 난 뒤의 누름(펼치기, 열기)은 무시
+        setTimeout(function () { handle.removeEventListener('click', eat, true); done(); }, 0);
+      }
+      handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+      handle.addEventListener('touchmove', tmove, { passive: false });
+    });
+  }
+  // 사용자가 바꾼 순서(브라우저에 저장). 목록에 없는 항목은 원래 순서대로 뒤에 붙음
+  function loadOrder(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (err) { return []; } }
+  function saveOrder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) {} }
+  function byOrder(arr, order, key) {
+    return arr.map(function (x, i) { var n = order.indexOf(key(x)); return [n < 0 ? 1e6 + i : n, x]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+  }
+  function domKeys(list) { return Array.prototype.map.call(list.querySelectorAll(':scope > [data-key]'), function (x) { return x.getAttribute('data-key'); }); }
+  var pinOrder = loadOrder('simagent.pinOrder'), projOrder = loadOrder('simagent.projOrder');
   function projBlock(p) {
     var wrap = el('div', 'proj' + (p.open ? ' open' : '')), row = el('div', 'proj-row'), name = el('button', 'name');
     wrap.setAttribute('data-pid', p.id);
@@ -780,15 +828,21 @@ body.resizing{cursor:col-resize;user-select:none}
     var pv = document.querySelector('[data-lview="project"]'), keepTop = pv.scrollTop, inner = {};
     document.querySelectorAll('#projects .proj').forEach(function (w) { var sc = w.querySelector('.sess-scroll'); if (sc) inner[w.getAttribute('data-pid')] = sc.scrollTop; });
     var box = $('projects'); box.textContent = ''; closeCtx();
-    var shown = PROJECTS.filter(function (p) { return p.pinned; });                       // 고정이 맨 위
-    SHOWN.forEach(function (id) { var p = PROJECTS[id - 1]; if (shown.indexOf(p) < 0) shown.push(p); });
-    shown.forEach(function (p) { box.appendChild(projBlock(p)); });
+    var pkey = function (p) { return 'p' + p.id; };
+    var saveProj = function () { projOrder = domKeys(box).concat(projOrder.filter(function (k) { return !box.querySelector(':scope > [data-key="' + k + '"]'); })); saveOrder('simagent.projOrder', projOrder); renderProjects(); };
+    var put = function (p, grp) { // grp: pin(고정), rest(전체)는 그 묶음 안에서 끌어 순서 변경. recent(최근)는 시간순이라 고정
+      var w = projBlock(p); w.setAttribute('data-key', pkey(p)); box.appendChild(w);
+      if (grp !== 'recent') dragRow(box, w, w.querySelector('.proj-row > .name'), grp, saveProj);
+    };
+    var shown = byOrder(PROJECTS.filter(function (p) { return p.pinned; }), projOrder, pkey);  // 고정이 맨 위
+    shown.forEach(function (p) { put(p, 'pin'); });
+    SHOWN.forEach(function (id) { var p = PROJECTS[id - 1]; if (shown.indexOf(p) < 0) { shown.push(p); put(p, 'recent'); } });
     var t = el('button', 'gtoggle'); t.innerHTML = CHEV;
     t.appendChild(el('span', '', allOpen ? '전체 프로젝트 접기' : '전체 프로젝트 (' + PROJECTS.length + ')'));
     t.setAttribute('aria-expanded', String(allOpen));
     t.addEventListener('click', function () { allOpen = !allOpen; renderProjects(); });
     box.appendChild(t); // 나머지는 이 한 줄 아래로 펼쳐짐
-    if (allOpen) PROJECTS.forEach(function (p) { if (shown.indexOf(p) < 0) box.appendChild(projBlock(p)); });
+    if (allOpen) byOrder(PROJECTS.filter(function (p) { return shown.indexOf(p) < 0; }), projOrder, pkey).forEach(function (p) { put(p, 'rest'); });
     box.querySelectorAll('.proj').forEach(function (w) { var sc = w.querySelector('.sess-scroll'), k = w.getAttribute('data-pid'); if (sc && inner[k]) sc.scrollTop = inner[k]; });
     pv.scrollTop = keepTop;
   }
@@ -810,14 +864,20 @@ body.resizing{cursor:col-resize;user-select:none}
   function renderHome() {
     var hv = document.querySelector('[data-lview="home"]'), keepTop = hv.scrollTop;
     var box = $('pinned'); box.textContent = '';
-    // 고정한 프로젝트: 탭을 옮기지 않고 제자리에서 바로 아래에 세션이 펼쳐짐 (프로젝트 탭과 같은 동작)
-    PROJECTS.forEach(function (p) { if (p.pinned) box.appendChild(projBlock(p)); });
-    // 고정한 세션: 탭을 옮기지 않고 그 세션을 엶
-    PROJECTS.forEach(function (p) { p.sessions.forEach(function (s) {
-      if (!s.pinned) return;
-      var b = el('button', s === selSess ? 'sel' : ''); b.appendChild(el('span', 'nm', s.title)); b.appendChild(el('span', 'pj', p.name));
-      b.addEventListener('click', function () { openSession(s); }); box.appendChild(b);
-    }); });
+    // 고정한 프로젝트(제자리에서 세션이 펼쳐짐)와 고정한 세션(누르면 그 세션을 엶)을 한 목록에 두고, 줄을 끌어 순서 변경
+    var items = [];
+    PROJECTS.forEach(function (p) { if (p.pinned) items.push({ key: 'p' + p.id, p: p }); });
+    PROJECTS.forEach(function (p) { p.sessions.forEach(function (s, i) { if (s.pinned) items.push({ key: 's' + p.id + '-' + i, p: p, s: s }); }); });
+    var savePin = function () { pinOrder = domKeys(box); saveOrder('simagent.pinOrder', pinOrder); renderHome(); };
+    byOrder(items, pinOrder, function (x) { return x.key; }).forEach(function (it) {
+      var node, handle;
+      if (it.s) {
+        node = handle = el('button', it.s === selSess ? 'sel' : ''); node.appendChild(el('span', 'nm', it.s.title)); node.appendChild(el('span', 'pj', it.p.name));
+        node.addEventListener('click', function () { openSession(it.s); });
+      } else { node = projBlock(it.p); handle = node.querySelector('.proj-row > .name'); }
+      node.setAttribute('data-key', it.key); box.appendChild(node);
+      dragRow(box, node, handle, 'pin', savePin);
+    });
     if (!box.firstChild) box.appendChild(el('div', 'note', '고정한 항목이 없습니다.'));
     hv.scrollTop = keepTop;
   }
