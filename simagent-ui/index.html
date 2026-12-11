@@ -296,6 +296,11 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 #right .rz{left:-3px}
 body.resizing{cursor:col-resize;user-select:none}
 .no-hit{display:none !important}
+.file-list .nofile,.steps .nostep,.nohit-msg{padding:6px 8px;font-size:12px;color:var(--faint)}
+.steps .nostep{padding:0}
+.undo{flex:none;display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding:5px 8px;border-radius:6px;background:#30302E;font-size:12px;color:var(--text-2)}
+.undo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undo button{flex:none;color:#6CB4F5;font-size:12px}
 .brand{display:inline-flex;align-items:center;gap:8px;padding:0 4px;font-size:14px;font-weight:700;color:var(--text);flex:none}
 .logo{flex:none;display:block}
 #left .head{gap:4px}
@@ -513,16 +518,7 @@ body.d2 .raw{padding:1px 0}
   <main>
     <div class="head">분기 보고서 초안 검토</div>
     <div class="grow msgs">
-      <div class="thread">
-        <div class="me-wrap"><div class="me">첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.</div>
-          <button class="btn sm save-rule" data-save-rule>지침으로 저장</button></div>
-        <div>
-          <p>초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다.</p>
-          <p>1. [핵심 요약 1]<br>2. [핵심 요약 2]<br>3. [핵심 요약 3]</p>
-          <p style="margin:0">수정이 필요한 문장은 <b>수정 제안</b> 문서로 정리해 두었습니다. 오른쪽 패널의 컨텍스트와 파일 탭에서 확인할 수 있습니다.</p>
-          <button class="btn sm save-rule" data-save-rule style="margin-top:6px">지침으로 저장</button>
-        </div>
-      </div>
+      <div class="thread" id="thread"></div>
     </div>
     <div class="composer-wrap">
       <div class="composer-inner">
@@ -559,14 +555,9 @@ body.d2 .raw{padding:1px 0}
           <!-- 지침: 층(우선순위 순서) + 사용자 노하우 카드. 내용은 아래 스크립트가 그림 -->
           <div id="rulesBox"></div></details>
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>진행상황</summary>
-          <ul class="steps">
-            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BD08A" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>초안 파일 읽기</li>
-            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BD08A" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>핵심 내용 요약</li>
-            <li class="now"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5CC8BE" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>문장 수정 제안 정리 중</li>
-            <li class="todo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>최종 검토</li>
-          </ul></details>
+          <ul class="steps" id="steps"></ul></details>
         <details class="ctx-sec" open><summary><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>스킬</summary>
-          <ul class="steps skills">
+          <ul class="steps skills" id="skills">
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">문서 요약</span><span class="used">사용함</span></li>
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">문체 교정</span><span class="used">사용함</span></li>
             <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A29C" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">사내 문서 검색</span><span class="avail">사용 가능</span></li>
@@ -578,31 +569,7 @@ body.d2 .raw{padding:1px 0}
         <div class="file-list" id="fileList"></div>
         <div class="file-view" id="fileView" hidden></div>
       </div>
-      <div data-pane="context" hidden>
-        <table class="kv"><tbody><tr><th scope="row">세션</th><td>분기 보고서 초안 검토</td></tr><tr><th scope="row">메시지</th><td>12</td></tr><tr><th scope="row">공급자</th><td>SimAgent LLM</td></tr><tr><th scope="row">모델</th><td>GLM-5.3 Flash</td></tr><tr><th scope="row">컨텍스트 제한</th><td>200,000</td></tr><tr><th scope="row">총 토큰</th><td>84,312</td></tr><tr><th scope="row">사용량</th><td>42%</td></tr><tr><th scope="row">입력 토큰</th><td>61,480</td></tr><tr><th scope="row">출력 토큰</th><td>9,214</td></tr><tr><th scope="row">추론 토큰</th><td>3,870</td></tr><tr><th scope="row">캐시 토큰</th><td>9,748</td></tr><tr><th scope="row">사용자 메시지</th><td>6</td></tr><tr><th scope="row">어시스턴트 메시지</th><td>6</td></tr><tr><th scope="row">총 비용</th><td>$0.00</td></tr><tr><th scope="row">세션 생성됨</th><td>2026-12-10 09:12</td></tr><tr><th scope="row">최근 활동</th><td>2026-12-10 10:58</td></tr></tbody></table>
-        <h3 class="sec-h">원시 메시지</h3>
-          <div class="raw"><div class="raw-h"><b>user</b><span>msg_0001</span><span class="t">09:12:04</span></div><pre>{
-  &quot;role&quot;: &quot;user&quot;,
-  &quot;content&quot;: &quot;첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.&quot;,
-  &quot;attachments&quot;: [&quot;분기보고서_초안.docx&quot;]
-}</pre></div>
-          <div class="raw"><div class="raw-h"><b>assistant</b><span>msg_0002</span><span class="t">09:12:31</span></div><pre>{
-  &quot;role&quot;: &quot;assistant&quot;,
-  &quot;model&quot;: &quot;GLM-5.3 Flash&quot;,
-  &quot;tool_calls&quot;: [{ &quot;name&quot;: &quot;read_file&quot;, &quot;path&quot;: &quot;분기보고서_초안.docx&quot; }],
-  &quot;usage&quot;: { &quot;input&quot;: 10240, &quot;output&quot;: 412, &quot;reasoning&quot;: 620 }
-}</pre></div>
-          <div class="raw"><div class="raw-h"><b>tool</b><span>msg_0003</span><span class="t">09:12:33</span></div><pre>{
-  &quot;role&quot;: &quot;tool&quot;,
-  &quot;name&quot;: &quot;read_file&quot;,
-  &quot;content&quot;: &quot;[파일 내용 18,204자]&quot;
-}</pre></div>
-          <div class="raw"><div class="raw-h"><b>assistant</b><span>msg_0004</span><span class="t">09:13:02</span></div><pre>{
-  &quot;role&quot;: &quot;assistant&quot;,
-  &quot;content&quot;: &quot;초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다. ...&quot;,
-  &quot;usage&quot;: { &quot;input&quot;: 15830, &quot;output&quot;: 1548, &quot;reasoning&quot;: 910, &quot;cache_read&quot;: 9748 }
-}</pre></div>
-      </div>
+      <div data-pane="context" id="ctxPane" hidden></div>
       <div data-pane="monitor" hidden>
         <table class="kv"><tbody><tr><th scope="row">GPU 사용률</th><td>73%</td></tr><tr><th scope="row">GPU 메모리</th><td>61.2 / 80 GB</td></tr><tr><th scope="row">대기 중인 요청</th><td>4</td></tr><tr><th scope="row">평균 응답 속도</th><td>256 tok/s</td></tr><tr><th scope="row">동시 사용자</th><td>10명</td></tr><tr><th scope="row">서버 상태</th><td>정상</td></tr></tbody></table>
       </div>
@@ -713,9 +680,7 @@ body.d2 .raw{padding:1px 0}
   function newSession() {
     var f = RECENTS.filter(function (x) { return x.fresh; })[0];
     if (!f) { f = { title: '새 세션', group: 'today', age: '방금', proj: null, sid: 'new', fresh: true }; RECENTS.unshift(f); }
-    selSess = f; refreshLeft();
-    document.querySelector('main .head').textContent = '새 세션';
-    document.querySelector('main .thread').hidden = true; // 새 세션은 빈 대화로 시작
+    selSess = f; refreshLeft(); showConv(f); // 새 세션은 빈 대화로 시작(우측 파일·진행상황·컨텍스트도 비움)
     document.querySelector('[data-lview="home"]').scrollTop = 0;
   }
   [$('leftIcons'), $('leftRailItems')].forEach(function (box) {
@@ -821,7 +786,7 @@ body.d2 .raw{padding:1px 0}
   function sessRow(s) {
     var r = el('div', 'sess-row' + (s.group === 'arch' ? ' arch' : '') + (s === selSess ? ' sel' : ''));
     var n = el('button', 'name', s.title); n.title = s.title + ' · ' + (s.proj ? s.proj.name : '프로젝트 없음');
-    n.addEventListener('click', function () { openSession(s); if (s.fresh) document.querySelector('main .head').textContent = '새 세션'; });
+    n.addEventListener('click', function () { openSession(s); });
     r.appendChild(n);
     if (s.group === 'run') { var lv = el('span', 'live'); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', '응답 진행 중'); lv.title = '응답 진행 중'; r.appendChild(lv); }
     var a = el('button', 'age'); a.setAttribute('aria-label', '마지막 활동 ' + s.age + ', 세션 추가 명령');
@@ -830,7 +795,7 @@ body.d2 .raw{padding:1px 0}
       e.stopPropagation();
       showCtx(r, s.group === 'arch'
         ? [['보관 해제', '', function () { s.group = s.prev || 'older'; refreshLeft(); }], ['삭제', 'danger']]
-        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }], [s.proj ? '프로젝트 이동' : '프로젝트에 넣기', '', function () { pickProject(r, s); }], ['공유'], ['보관', '', function () { s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); }], ['삭제', 'danger']]);
+        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }], [s.proj ? '프로젝트 이동' : '프로젝트에 넣기', '', function () { pickProject(r, s); }], ['공유'], ['보관', '', function () { var pin = s.pinned; s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); undoToast('left', '보관함으로 옮겼습니다.', function () { s.group = s.prev; s.pinned = pin; refreshLeft(); }); }], ['삭제', 'danger']]);
     });
     r.appendChild(a);
     return r;
@@ -983,7 +948,7 @@ body.d2 .raw{padding:1px 0}
     if (sess) {
       var list = p.sessions.filter(function (x) { return x.group !== 'arch'; });
       if (sess.group === 'arch') p.arch = true; else if (list.indexOf(sess) >= SESS_SHOW) p.all = true;
-      document.querySelector('main .head').textContent = sess.title;
+      showConv(sess);
     }
     if (!p.pinned && SHOWN.indexOf(p.id) < 0) allOpen = true;
     setLeftView('project'); renderProjects();
@@ -1014,7 +979,7 @@ body.d2 .raw{padding:1px 0}
   }
   // 세션 열기: 화면(탭)은 그대로 두고 가운데 대화만 그 세션으로 바꿈
   function openSession(s) {
-    selSess = s; document.querySelector('main .head').textContent = s.title;
+    selSess = s; showConv(s);
     refreshLeft();
   }
 
@@ -1035,6 +1000,7 @@ body.d2 .raw{padding:1px 0}
     var projs = PROJECTS.filter(function (p) { return p.name.toLowerCase().indexOf(q) >= 0; });
     var sess = [];
     PROJECTS.forEach(function (p) { p.sessions.forEach(function (s) { if (s.title.toLowerCase().indexOf(q) >= 0) sess.push(s); }); });
+    RECENTS.forEach(function (s) { if (!s.proj && s.title.toLowerCase().indexOf(q) >= 0) sess.unshift(s); }); // 프로젝트에 속하지 않은 세션도 찾음
     var MAX = 30, list = el('div', 'list'); list.id = 'srList';
     var lab = el('div', 'label', '검색 결과 · 프로젝트 ' + projs.length + '개, 세션 ' + sess.length + '개'); lab.style.paddingTop = '4px'; v.appendChild(lab);
     if (!projs.length && !sess.length) { v.appendChild(el('div', 'note', '일치하는 프로젝트나 세션이 없습니다.')); v.lastChild.style.padding = '8px 16px'; }
@@ -1045,8 +1011,8 @@ body.d2 .raw{padding:1px 0}
     });
     sess.slice(0, MAX).forEach(function (s) {
       var b = el('button'); b.appendChild(hl(s.title, q));
-      b.appendChild(el('span', 'pj', s.proj.name + (s.group === 'arch' ? ' · 보관' : '')));
-      b.addEventListener('click', function () { goProject(s.proj, s); });
+      b.appendChild(el('span', 'pj', (s.proj ? s.proj.name : '프로젝트 없음') + (s.group === 'arch' ? ' · 보관' : '')));
+      b.addEventListener('click', function () { if (s.proj) goProject(s.proj, s); else { setLeftView('home'); openSession(s); } });
       list.appendChild(b);
     });
     if (sess.length > MAX) list.appendChild(el('div', 'note', '세션은 최근 ' + MAX + '개만 표시합니다. 검색어를 더 입력해 보세요.'));
@@ -1126,8 +1092,20 @@ body.d2 .raw{padding:1px 0}
   // 최근 대화 목록
   // 최근 항목: 5개만 보이고 나머지는 맨 아래 "더보기"로 펼침. 줄 모양은 프로젝트 안 세션과 같음(오른쪽 시간, 마우스를 올리면 …)
   // proj 0 = 어느 프로젝트에도 속하지 않은 세션
-  RECENTS = [['사내 API 문서 요약', 1, '2h'], ['회의록 액션 아이템 정리', 0, '5h'], ['SQL 쿼리 최적화', 2, '9h'], ['신규 입사자 온보딩 FAQ', 3, '1d'], ['보안 정책 문서 번역', 0, '2d'], ['데이터 파이프라인 오류 분석', 1, '3d'], ['주간 업무 보고 작성', 3, '5d'], ['고객 문의 답변 초안', 2, '6d']]
+  RECENTS = [['분기 보고서 초안 검토', 1, '1m'], ['사내 API 문서 요약', 1, '2h'], ['회의록 액션 아이템 정리', 0, '5h'], ['SQL 쿼리 최적화', 2, '9h'], ['신규 입사자 온보딩 FAQ', 3, '1d'], ['보안 정책 문서 번역', 0, '2d'], ['데이터 파이프라인 오류 분석', 1, '3d'], ['주간 업무 보고 작성', 3, '5d'], ['고객 문의 답변 초안', 2, '6d']]
     .map(function (t, i) { return { title: t[0], group: 'week', age: t[2], proj: t[1] ? PROJECTS[t[1] - 1] : null, sid: 'r' + i }; });
+  function ageMin(a) { var m = /^(\d+)(mo|m|h|d|w)$/.exec(a); return m ? +m[1] * { m: 1, h: 60, d: 1440, w: 10080, mo: 43200 }[m[2]] : 0; }
+  // 최근 항목의 세션은 소속 프로젝트의 세션 목록에도 같은 세션으로 들어감(같은 제목의 예시 세션 하나를 대신함)
+  RECENTS.forEach(function (s) {
+    if (/[mh]$/.test(s.age)) s.group = 'today';
+    var p = s.proj; if (!p) return;
+    var dup = p.sessions.filter(function (x) { return x.title === s.title && x.group !== 'arch'; })[0];
+    if (dup) { s.pinned = dup.pinned; p.sessions.splice(p.sessions.indexOf(dup), 1); }
+    var at = 0; while (at < p.sessions.length && (p.sessions[at].group === 'run' || ageMin(p.sessions[at].age) <= ageMin(s.age))) at++; // 진행 중 다음, 최근 순 자리
+    p.sessions.splice(at, 0, s);
+  });
+  PROJECTS.forEach(function (p) { if (sessOrder[p.id]) p.sessions = byOrder(p.sessions, sessOrder[p.id], function (x) { return x.sid; }); });
+  var FIRST = RECENTS[0]; // 처음 열려 있는 세션
   RECENTS = byOrder(RECENTS, loadOrder('simagent.recOrder'), function (x) { return x.sid; });
   var RECENT_SHOW = 5, recOpen = false;
   function renderRecents() {
@@ -1144,7 +1122,7 @@ body.d2 .raw{padding:1px 0}
       });
     });
     if (list.length > RECENT_SHOW) {
-      var mb = el('button', 'more-btn', recOpen ? '접기' : '더보기 (' + (list.length - RECENT_SHOW) + ')'); mb.setAttribute('aria-expanded', String(recOpen));
+      var mb = el('button', 'more-btn', recOpen ? '접기' : '펼치기 (' + (list.length - RECENT_SHOW) + '개 더)'); mb.setAttribute('aria-expanded', String(recOpen));
       mb.addEventListener('click', function () { recOpen = !recOpen; renderRecents(); });
       box.appendChild(mb);
     }
@@ -1158,6 +1136,7 @@ body.d2 .raw{padding:1px 0}
     t.addEventListener('click', function () {
       curTab = t.getAttribute('data-tab');
       $('rightTitle').textContent = TAB_TITLES[curTab]; // 상단 제목은 누른 탭 이름으로 바뀜
+      document.querySelectorAll('.nohit-msg').forEach(function (x) { x.remove(); });
       document.querySelectorAll('[data-tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
       document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== curTab; });
       renderFiles();
@@ -1238,16 +1217,22 @@ body.d2 .raw{padding:1px 0}
       t.appendChild(nm); t.appendChild(x); bar.appendChild(t);
     });
   }
-  FILES.forEach(function (f) {
-    var c = document.createElement('button');
-    var n = document.createElement('span'); n.className = 'nm'; n.textContent = f.name;
-    var m = document.createElement('span'); m.className = 'meta'; m.textContent = f.meta;
-    c.appendChild(n); c.appendChild(m);
-    c.addEventListener('click', function () { openFile(f.name); });
-    $('fileList').appendChild(c);
-  });
-  document.querySelectorAll('[data-file-count]').forEach(function (b) { b.textContent = FILES.length; });
-  renderFiles();
+  // 세션마다 파일 목록이 다름. 세션을 바꾸면 목록과 배지, 열린 파일 탭을 그 세션 것으로 바꿈
+  function setFiles(list) {
+    FILES = list; openFiles = []; activeFile = null;
+    var box = $('fileList'); box.textContent = '';
+    FILES.forEach(function (f) {
+      var c = document.createElement('button');
+      var n = document.createElement('span'); n.className = 'nm'; n.textContent = f.name;
+      var m = document.createElement('span'); m.className = 'meta'; m.textContent = f.meta;
+      c.appendChild(n); c.appendChild(m);
+      c.addEventListener('click', function () { openFile(f.name); });
+      box.appendChild(c);
+    });
+    if (!FILES.length) box.appendChild(el('div', 'nofile', '아직 파일이 없습니다.'));
+    document.querySelectorAll('[data-file-count]').forEach(function (b) { b.textContent = FILES.length || ''; });
+    renderFiles();
+  }
 
   // 아이콘을 끌어서 순서 변경 (Pointer Events, 순서는 localStorage에 저장)
   function makeSortable(box, attr, storeKey, onChange) {
@@ -1292,7 +1277,6 @@ body.d2 .raw{padding:1px 0}
   });
 
   // 원시 메시지: 기본은 한 줄, 누르면 전체 내용을 펼침
-  document.querySelectorAll('.raw').forEach(function (r) { r.addEventListener('click', function () { r.classList.toggle('open'); }); });
 
   // Job 탭: 실행중인 작업의 경과 시간을 1초마다 올림
   setInterval(function () {
@@ -1368,7 +1352,7 @@ body.d2 .raw{padding:1px 0}
       // 접기 버튼(꺾쇠 + 요약). 아래 항목을 접고 폄
       var sum = el('button', 'lsum'); sum.innerHTML = CHEV;
       // 요약은 짧게: 전역은 자물쇠 + 개수, 프로젝트·사용자는 "켜짐/전체"
-      var onN = L.cards ? L.cards.filter(function (c) { return c.on; }).length : 0, st = el('span', 'lstat');
+      var onN = L.cards ? L.cards.filter(function (c) { return c.on && c.chk === 'ok'; }).length : 0, st = el('span', 'lstat');
       if (L.locked) { st.innerHTML = LOCK; st.appendChild(document.createTextNode(L.locked.length)); sum.title = '잠금 항목 ' + L.locked.length + '개'; }
       else { st.textContent = onN + '/' + L.cards.length; sum.title = '켜짐 ' + onN + '개 / 전체 ' + L.cards.length + '개'; }
       sum.setAttribute('aria-label', L.name + ' 지침, ' + sum.title); sum.appendChild(st);
@@ -1424,6 +1408,9 @@ body.d2 .raw{padding:1px 0}
       inp.addEventListener('input', function () { inp.classList.remove('miss'); err.hidden = true; });
       inp.addEventListener('change', function () { if (commit() && c.open) setTimeout(renderRules, 200); }); // 바로 다시 그리면 확인 버튼 누름이 사라지므로 조금 늦춤
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
+      inp.addEventListener('blur', function () { // 아무것도 넣지 않고 벗어난 새 줄은 지움
+        setTimeout(function () { if (!inp.value.trim() && c.hist.length === 1 && L.cards.indexOf(c) >= 0 && document.activeElement !== inp) { L.cards.splice(L.cards.indexOf(c), 1); renderRules(); } }, 200);
+      });
       ok.addEventListener('click', function () { commit(); var t = cardText(c).trim(); var d = dirKey(t); c.chk = !isPath(t) ? 'bad' : d ? (RULE_DIRS[d].length ? 'ok' : 'empty') : (RULE_FILES[t] ? 'ok' : 'miss'); if (c.chk === 'ok' && d) c.fold = true; renderRules(); });
       r.appendChild(inp); r.appendChild(ok);
     }
@@ -1431,7 +1418,7 @@ body.d2 .raw{padding:1px 0}
     hb.addEventListener('click', function () {
       showCtx(r, [
         [c.open ? '이력 닫기' : '이력 (' + c.hist.length + ')', '', function () { c.open = !c.open; renderRules(); }]
-        ,['삭제', 'danger', function () { L.cards.splice(L.cards.indexOf(c), 1); renderRules(); }]
+        ,['삭제', 'danger', function () { var at = L.cards.indexOf(c); L.cards.splice(at, 1); renderRules(); undoToast('right', '지침을 삭제했습니다.', function () { L.cards.splice(at, 0, c); renderRules(); }); }]
       ]);
     });
     r.appendChild(hb); k.appendChild(r); if (err) k.appendChild(err);
@@ -1467,8 +1454,9 @@ body.d2 .raw{padding:1px 0}
   renderRules();
   // 3) 대화에서 바로 저장: 메시지 내용을 새 지침 파일로 만들고(예시 경로) 그 경로를 사용자 지침에 추가
   var savedN = 0;
-  document.querySelectorAll('[data-save-rule]').forEach(function (b) {
-    b.addEventListener('click', function () {
+  $('thread').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-save-rule]'); if (!b) return;
+    {
       var src = b.closest('.me-wrap') ? b.closest('.me-wrap').querySelector('.me') : b.parentNode.querySelector('p');
       var path = '~/simagent/rules/saved-' + (++savedN) + '.md';
       RULE_FILES[path] = [src.textContent.replace(/\s+/g, ' ').trim()];
@@ -1477,8 +1465,98 @@ body.d2 .raw{padding:1px 0}
       $('rulesBox').closest('details').open = true;
       c.el.classList.add('flash'); c.el.scrollIntoView({ block: 'center' });
       b.textContent = '지침으로 저장됨'; setTimeout(function () { b.textContent = '지침으로 저장'; }, 2000);
-    });
+    }
   });
+
+  // ===== 세션별 예시 내용 =====
+  // 세션을 바꾸면 가운데 대화와 우측의 진행상황, 스킬, 파일, 컨텍스트가 함께 바뀜. 예시는 세 벌(처음 세션 / 진행 중 / 끝난 세션) + 빈 새 세션
+  var SAVE_BTN = '<button class="btn sm save-rule" data-save-rule>지침으로 저장</button>';
+  var CONV_A = {
+    me: '첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.',
+    ai: '<p>초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다.</p><p>1. [핵심 요약 1]<br>2. [핵심 요약 2]<br>3. [핵심 요약 3]</p><p style="margin:0">수정이 필요한 문장은 <b>수정 제안</b> 문서로 정리해 두었습니다. 오른쪽 패널의 컨텍스트와 파일 탭에서 확인할 수 있습니다.</p>',
+    done: true, steps: [['ok', '초안 파일 읽기'], ['ok', '핵심 내용 요약'], ['ok', '문장 수정 제안 정리'], ['ok', '최종 검토']],
+    skills: ['문서 요약', '문체 교정'], files: FILES, tok: [61480, 9214, 3870, 9748], created: '2026-12-10 09:12', last: '2026-12-10 09:13',
+    raw: [['user', '09:12:04', '{\n  "role": "user",\n  "content": "첨부한 보고서 초안에서 핵심 내용을 요약하고, 표현이 어색한 문장을 찾아줘.",\n  "attachments": ["분기보고서_초안.docx"]\n}'],
+      ['assistant', '09:12:31', '{\n  "role": "assistant",\n  "model": "@MODEL@",\n  "tool_calls": [{ "name": "read_file", "path": "분기보고서_초안.docx" }],\n  "usage": { "input": 24650, "output": 1412, "reasoning": 1620 }\n}'],
+      ['tool', '09:12:33', '{\n  "role": "tool",\n  "name": "read_file",\n  "content": "[파일 내용 18,204자]"\n}'],
+      ['assistant', '09:13:02', '{\n  "role": "assistant",\n  "content": "초안을 검토했습니다. 핵심 내용은 세 가지로 정리됩니다. ...",\n  "usage": { "input": 36830, "output": 7802, "reasoning": 2250, "cache_read": 9748 }\n}']]
+  };
+  function convFor(s) {
+    if (s.conv) return s.conv;
+    if (s.fresh) return (s.conv = { steps: [], skills: [], files: [], tok: [0, 0, 0, 0], created: '방금', last: '방금', raw: [] });
+    var t = s.title;
+    if (s.group === 'run') return (s.conv = { // 응답 진행 중인 세션
+      me: t + ' 건을 이어서 진행해줘. 지난번에 정리한 내용부터 확인해.', ai: '<p style="margin:0">지난 작업 내용을 확인하고 있습니다.</p>',
+      steps: [['ok', '이전 대화 확인'], ['now', '관련 파일 읽는 중'], ['todo', '결과 정리']], skills: ['사내 문서 검색'],
+      files: [{ name: '작업 메모.md', meta: '업로드한 파일', code: true, text: '# 작업 메모\n\n- [지난번 정리 내용 1]\n- [지난번 정리 내용 2]' }],
+      tok: [31200, 640, 980, 3180], created: '2026-12-10 13:40', last: '2026-12-10 14:02',
+      raw: [['user', '14:01:48', '{\n  "role": "user",\n  "content": "' + t + ' 건을 이어서 진행해줘. ..."\n}'],
+        ['assistant', '14:02:05', '{\n  "role": "assistant",\n  "model": "@MODEL@",\n  "tool_calls": [{ "name": "read_file", "path": "작업 메모.md" }],\n  "usage": { "input": 31200, "output": 640, "reasoning": 980, "cache_read": 3180 }\n}'],
+        ['tool', '14:02:06', '{\n  "role": "tool",\n  "name": "read_file",\n  "content": "[파일 내용 2,310자]"\n}']] });
+    return (s.conv = { // 끝난 세션
+      me: t + ' 결과를 한 페이지로 정리해줘.', ai: '<p>정리했습니다. 결과는 <b>정리 결과</b> 문서에 담았습니다.</p><p style="margin:0">1. [정리 항목 1]<br>2. [정리 항목 2]</p>',
+      done: true, steps: [['ok', '요청 내용 확인'], ['ok', '결과 문서 작성']], skills: ['문서 요약'],
+      files: [{ name: '정리 결과.md', meta: '생성된 문서', code: true, text: '# ' + t + '\n\n1. [정리 항목 1]\n2. [정리 항목 2]' }],
+      tok: [11800, 1650, 550, 0], created: '2026-12-08 10:20', last: '2026-12-08 10:21',
+      raw: [['user', '10:20:41', '{\n  "role": "user",\n  "content": "' + t + ' 결과를 한 페이지로 정리해줘."\n}'],
+        ['assistant', '10:21:12', '{\n  "role": "assistant",\n  "model": "@MODEL@",\n  "content": "정리했습니다. 결과는 정리 결과 문서에 담았습니다. ...",\n  "usage": { "input": 11800, "output": 1650, "reasoning": 550 }\n}']] });
+  }
+  var STEP_ICON = { ok: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BD08A" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    now: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5CC8BE" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+    todo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>' };
+  var curConv = null, curSess = null;
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function renderContext() {
+    var c = curConv; if (!c) return;
+    var total = c.tok[0] + c.tok[1] + c.tok[2] + c.tok[3], pct = Math.round(total / 2000);
+    var cnt = function (r) { return c.raw.filter(function (x) { return x[0] === r; }).length; };
+    var rows = [['세션', curSess.title], ['메시지', c.raw.length], ['공급자', $('modelSub').textContent.replace(/^\/\s*/, '')], ['모델', $('modelName').textContent], ['컨텍스트 제한', '200,000'],
+      ['총 토큰', num(total)], ['사용량', pct + '%'], ['입력 토큰', num(c.tok[0])], ['출력 토큰', num(c.tok[1])], ['추론 토큰', num(c.tok[2])], ['캐시 토큰', num(c.tok[3])],
+      ['사용자 메시지', cnt('user')], ['어시스턴트 메시지', cnt('assistant')], ['도구 메시지', cnt('tool')], ['총 비용', '$0.00'], ['세션 생성됨', c.created], ['최근 활동', c.last]];
+    var pane = $('ctxPane'); pane.textContent = '';
+    var tb = el('tbody'); rows.forEach(function (r) { var tr = el('tr'), th = el('th', '', r[0]); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', '', String(r[1]))); tb.appendChild(tr); });
+    var table = el('table', 'kv'); table.appendChild(tb); pane.appendChild(table);
+    pane.appendChild(el('h3', 'sec-h', '원시 메시지'));
+    if (!c.raw.length) pane.appendChild(el('div', 'nohit-keep nofile', '아직 메시지가 없습니다.'));
+    c.raw.forEach(function (m, i) {
+      var r = el('div', 'raw'), h = el('div', 'raw-h');
+      h.appendChild(el('b', '', m[0])); h.appendChild(el('span', '', 'msg_' + ('000' + (i + 1)).slice(-4))); h.appendChild(el('span', 't', m[1]));
+      r.appendChild(h); r.appendChild(el('pre', '', m[2].replace('@MODEL@', $('modelName').textContent)));
+      r.addEventListener('click', function () { r.classList.toggle('open'); });
+      pane.appendChild(r);
+    });
+    document.querySelectorAll('[data-tab="context"], [data-rail-tab="context"]').forEach(function (b) {
+      b.setAttribute('aria-label', '컨텍스트 사용량 ' + pct + '%'); b.setAttribute('data-tip', '컨텍스트 사용량 ' + pct + '%');
+      b.querySelector('.donut-fill').setAttribute('stroke-dashoffset', (47.12 * (1 - pct / 100)).toFixed(2));
+    });
+  }
+  function showConv(s) {
+    var c = convFor(s); curConv = c; curSess = s;
+    document.querySelector('main .head').textContent = s.title;
+    var th = $('thread'); th.innerHTML = '';
+    if (c.me) {
+      var mw = el('div', 'me-wrap'); mw.appendChild(el('div', 'me', c.me)); mw.insertAdjacentHTML('beforeend', SAVE_BTN); th.appendChild(mw);
+      var ai = el('div'); ai.innerHTML = c.ai + (c.done ? SAVE_BTN.replace('data-save-rule', 'data-save-rule style="margin-top:6px"') : ''); th.appendChild(ai);
+    }
+    var st = $('steps'); st.textContent = '';
+    c.steps.forEach(function (x) { var li = el('li', x[0] === 'ok' ? '' : x[0]); li.innerHTML = STEP_ICON[x[0]]; li.appendChild(document.createTextNode(x[1])); st.appendChild(li); });
+    if (!c.steps.length) st.appendChild(el('li', 'nostep', '아직 진행상황이 없습니다.'));
+    document.querySelectorAll('#skills li').forEach(function (li) {
+      var used = c.skills.indexOf(li.querySelector('.nm').textContent) >= 0, tag = li.querySelector('.used, .avail');
+      tag.className = used ? 'used' : 'avail'; tag.textContent = used ? '사용함' : '사용 가능';
+    });
+    setFiles(c.files); renderContext();
+    if ($('infoSearch').value) { $('infoSearch').value = ''; $('infoSearch').dispatchEvent(new Event('input')); }
+  }
+  // 삭제·보관 뒤 잠깐 보이는 되돌리기 줄(패널 아래쪽, 6초 뒤 사라짐)
+  function undoToast(side, msg, undo) {
+    var old = $(side).querySelector('.undo'); if (old) old.remove();
+    var t = el('div', 'undo'); t.appendChild(el('span', '', msg));
+    var b = el('button', '', '되돌리기'); b.addEventListener('click', function () { t.remove(); undo(); }); t.appendChild(b);
+    $(side).insertBefore(t, $(side).querySelector('.dock'));
+    setTimeout(function () { t.remove(); }, 6000);
+  }
+
 
   // 우측 정보 검색: 지침/진행상황/스킬 항목과 파일 목록을 글자로 걸러냄
   $('infoSearch').addEventListener('input', function () {
@@ -1501,14 +1579,24 @@ body.d2 .raw{padding:1px 0}
       var hit = !q || fileTitleHit || b.textContent.toLowerCase().indexOf(q) !== -1;
       b.classList.toggle('no-hit', !hit); if (q && hit) fileHits++;
     });
-    var none = $('fileList').querySelector('.none');
-    if (q && !fileHits) { if (!none) { none = document.createElement('div'); none.className = 'none'; none.textContent = '맞는 파일이 없습니다'; $('fileList').appendChild(none); } }
-    else if (none) none.remove();
+    // Job, 모니터, 컨텍스트, 더보기 탭의 줄도 같은 글자로 걸러냄
+    var count = function (pane, sel) {
+      var n = 0;
+      document.querySelectorAll('[data-pane="' + pane + '"] ' + sel).forEach(function (it) {
+        var hit = !q || it.textContent.toLowerCase().indexOf(q) !== -1;
+        it.classList.toggle('no-hit', !hit); if (q && hit) n++;
+      });
+      return n;
+    };
+    var hits = { info: ctxHits, files: fileHits, jobs: count('jobs', 'li'), monitor: count('monitor', 'tr'), context: count('context', 'tr, .raw'), more: count('more', 'button') };
+    document.querySelectorAll('.nohit-msg').forEach(function (x) { x.remove(); });
     if (!q) return;
-    // 파일 탭에서 검색하면 목록을 보여 주고, 다른 탭에서는 맞는 쪽 탭으로 이동
-    if (curTab === 'files' && (fileHits || !ctxHits)) { if (activeFile) { activeFile = null; renderFiles(); } }
-    else if (curTab !== 'files' && !ctxHits && fileHits) { activeFile = null; document.querySelector('[data-tab="files"]').click(); }
-    else if (curTab !== 'info') document.querySelector('[data-tab="info"]').click();
+    // 지금 탭에 맞는 내용이 있으면 그대로, 없으면 맞는 내용이 있는 탭으로 이동, 어디에도 없으면 지금 탭에 안내 한 줄
+    if (hits[curTab]) { if (curTab === 'files' && activeFile) { activeFile = null; renderFiles(); } return; }
+    var go = Array.prototype.map.call(document.querySelectorAll('.icon-tabs [data-tab]'), function (t) { return t.getAttribute('data-tab'); }).filter(function (k) { return hits[k]; })[0];
+    if (go) { document.querySelector('[data-tab="' + go + '"]').click(); return; }
+    if (curTab === 'files' && activeFile) { activeFile = null; renderFiles(); }
+    document.querySelector('[data-pane="' + curTab + '"]').appendChild(el('div', 'nohit-msg', '맞는 내용이 없습니다.'));
   });
 
   // 위로 열리는 선택 메뉴 (모드 / 모델)
@@ -1529,6 +1617,7 @@ body.d2 .raw{padding:1px 0}
           label.textContent = name;
           var subLabel = document.getElementById(nameId.replace('Name', 'Sub'));
           if (subLabel && sub) subLabel.textContent = '/ ' + sub;
+          if (btnId === 'modelBtn') renderContext(); // 컨텍스트 탭의 공급자·모델도 함께 바뀜
           set(false);
         });
         menu.appendChild(b);
@@ -1544,8 +1633,9 @@ body.d2 .raw{padding:1px 0}
   var pickers = [];
   function closeAll() { pickers.forEach(function (set) { set(false); }); }
   pickers.push(makePicker('modeBtn', 'modeMenu', 'modeName', ['Auto', 'Build', 'Plan']));
-  pickers.push(makePicker('levelBtn', 'levelMenu', 'levelName', ['MAX', 'High', 'Low', 'Default']));
+  pickers.push(makePicker('levelBtn', 'levelMenu', 'levelName', ['Default', 'Low', 'High', 'Max']));
   pickers.push(makePicker('modelBtn', 'modelMenu', 'modelName', [['SimAgent LLM', 'GLM-5.3 Flash'], ['DS Assistant API', 'GLM-5.3 Flash(DS API)']]));
+  selSess = FIRST; FIRST.conv = CONV_A; showConv(FIRST); refreshLeft();
   fitSides(); // 처음 열 때 창 폭에 맞춤
 })();
 </script>
