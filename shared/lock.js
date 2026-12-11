@@ -2,10 +2,11 @@
    GitHub Pages 는 접속 제한이 없어서, 지킬 내용은 암호문(*.enc.json)으로만 올리고 브라우저에서 비밀번호로 풉니다.
    형식은 portfolio-data 매매일지 암호화와 같음: PBKDF2-SHA256(비밀번호, salt, iter) 64바이트 → 앞 32 암호 키 · 뒤 32 검증 키,
    HMAC-SHA256(암호 키, nonce‖블록번호) 키 스트림 XOR, tag = HMAC-SHA256(검증 키, nonce‖ct), gz=1 이면 gzip.
-   비밀번호는 포트폴리오 매매일지와 같은 것 하나. 한 번 열면 이 기기 브라우저(localStorage pf_pw_v1)에 기억해
-   포트폴리오·고교 진학·여행 계획이 함께 바로 열립니다. */
+   비밀번호는 포트폴리오 매매일지와 같은 것 하나(비번1). 한 번 열면 이 기기 브라우저(localStorage pf_pw_v1)에 기억해
+   포트폴리오·고교 진학이 함께 바로 열립니다. 여행 계획은 따로(비번2, trip_pw_v1). */
 window.ResearchLock=(()=>{
-  const SAVE='pf_pw_v1', KEYS=[SAVE,'trip_pw_v1'];
+  // 비번1(민감: 포트폴리오·고교 진학)만. 여행 계획 비번2(trip_pw_v1, 외부 공유용)는 읽지 않음
+  const SAVE='pf_pw_v1', KEYS=[SAVE];
   const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
   const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const supported=()=>!!(window.crypto&&crypto.subtle&&typeof DecompressionStream!=='undefined');
