@@ -1,12 +1,19 @@
-# 고등학교 진학 가이드 (페이지: https://hanlimy-sinkbig.github.io/research/high-school/)
-#  NEIS 오픈 API로 기본 정보(주소·남녀 구분·학급 수·학사일정)를, 교육청 보도자료에서 자사고 경쟁률을 다시 받아
-#  high-school/ 폴더의 schools.json·status.json·competition.json 을 main 브랜치에 커밋합니다(→ Pages 자동 반영).
-#  - 예약 실행 없음. 페이지의 [업데이트] 버튼(또는 Actions 탭 → high-school → Run workflow)으로 수동 실행
-#  - 저장소 Secrets: NEIS_API_KEY(권장), SCHOOLINFO_API_KEY(선택)
+# 고등학교 진학 가이드 (페이지: https://hanlimy-sinkbig.github.io/research/high-school/ · 🔒 비밀번호로 잠김)
+#  암호문(page.enc.json)을 풀어 NEIS 오픈 API로 기본 정보(주소·남녀 구분·학급 수·학사일정)를, 교육청 보도자료에서
+#  자사고 경쟁률을 다시 받은 뒤 다시 암호화해 page.enc.json 만 main 브랜치에 커밋합니다(→ Pages 자동 반영).
+#  평문(page.html·*.json)과 경쟁률 수집 원본(raw_comp/)은 커밋하지 않습니다. raw_comp/ 는 실행 결과 Artifacts 에 7일 보관.
+#  - 예약 실행 없음. 페이지의 [업데이트] 버튼(또는 Actions 탭 → high-school → Run workflow)으로 수동 실행.
+#    이 파일이나 hscrypt.py 를 main 에 push 해도 한 번 돕니다(처음 잠글 때 저장소에 있던 평문을 암호화하고 지움).
+#  - 저장소 Secrets: NEIS_API_KEY(권장), SCHOOLINFO_API_KEY(선택),
+#    JOURNAL_PASSWORD = 페이지 비밀번호 = portfolio-data 의 JOURNAL_PASSWORD 와 같은 값
+#    (없으면 TRIP_PASSWORD 를 씀. 어느 쪽이든 포트폴리오 매매일지가 그 비밀번호로 풀리는지 먼저 확인하고, 아니면 멈춤)
 name: high-school
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/high-school.yml", "high-school/hscrypt.py"]
 
 permissions:
   contents: write
@@ -40,16 +47,41 @@ jobs:
         continue-on-error: true
         run: pip install -q pyhwp six   # pyhwp 가 six 를 쓰는데 같이 설치되지 않아 hwp5html 이 죽었음(2026-12)
 
+      - name: 암호화된 페이지·자료 풀기
+        env:
+          PAGE_PASSWORD: ${{ secrets.JOURNAL_PASSWORD || secrets.TRIP_PASSWORD }}
+        run: python "$REPORT/hscrypt.py" unpack
+
       - name: 기본 정보·경쟁률 받기
         env:
           NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
           SCHOOLINFO_API_KEY: ${{ secrets.SCHOOLINFO_API_KEY }}
         run: python "$REPORT/update.py"
 
+      - name: 다시 암호화
+        env:
+          PAGE_PASSWORD: ${{ secrets.JOURNAL_PASSWORD || secrets.TRIP_PASSWORD }}
+        run: python "$REPORT/hscrypt.py" pack
+
+      - name: 경쟁률 수집 원본 보관 (Artifacts, 7일)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: high-school-raw
+          path: |
+            ${{ env.REPORT }}/raw_comp/
+            ${{ env.REPORT }}/raw_schoolinfo/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: main 브랜치에 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 평문은 커밋하지 않음 (처음 잠글 때 저장소에 있던 것을 지움, .gitignore 에도 있음)
+          git rm -r -q --cached --ignore-unmatch "$REPORT/page.html" "$REPORT"/curated.json "$REPORT"/schools.json \
+            "$REPORT"/status.json "$REPORT"/competition.json "$REPORT/raw_comp" "$REPORT/raw_schoolinfo"
           git add -A "$REPORT"
           if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git commit -q -m "high-school: 자료 업데이트 $(date '+%Y-%m-%d %H:%M')"

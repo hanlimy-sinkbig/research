@@ -1,4 +1,4 @@
-"""고등학교 진학 가이드(양천구 · 잠원동 탭) — 오픈 API로 기본 정보 갱신 + 페이지 게시
+"""고등학교 진학 가이드 — 오픈 API로 기본 정보 갱신 (페이지는 비밀번호로 잠김, hscrypt.py)
 
 가져오는 것 (NEIS 교육정보 개방 포털, https://open.neis.go.kr)
   - 학교기본정보(schoolInfo): 도로명주소·전화·홈페이지·남녀공학 구분·설립 구분·고교 유형·개교일
@@ -12,12 +12,12 @@
 
 손으로 관리하는 자료(서울대 실적·평가·입시 성향 등)는 curated.json 에 있습니다.
 
-출력 (이 폴더, 워크플로가 main 브랜치에 커밋 → GitHub Pages로 게시)
-  index.html, curated.json   페이지와 수동 자료 (손으로 고침)
+출력 (이 폴더의 평문 작업 파일 — 커밋하지 않음. 워크플로가 hscrypt.py pack 으로 page.enc.json 에 암호화해 커밋)
+  page.html, curated.json    페이지와 수동 자료 (손으로 고침, hscrypt.py unpack 으로 풂)
   schools.json               API로 받은 기본 정보 (이번에 하나도 못 받으면 지난 파일 유지)
   status.json                마지막 시도 시각·성공 여부·실패 항목 (페이지 경고 표시용)
   competition.json           자사고·특목고 최근 3년 경쟁률 (competition.py, 교육청 보도자료 첨부 HWP)
-  raw_comp/                  경쟁률 수집 때 본 원본·진단 정보
+  raw_comp/                  경쟁률 수집 때 본 원본·진단 정보 (커밋하지 않고 Actions 실행 결과 Artifacts 로 7일 보관)
 
 사용: python update.py            (기본 출력 = 이 폴더)
 """
@@ -193,7 +193,7 @@ def main() -> int:
     site = Path(a.site)
     site.mkdir(parents=True, exist_ok=True)
     if site.resolve() != HERE:                       # 다른 곳에 시험 출력할 때만 페이지 복사
-        for f in ("index.html", "curated.json"):
+        for f in ("page.html", "curated.json"):
             shutil.copy2(HERE / f, site / f)
 
     curated = json.loads((HERE / "curated.json").read_text(encoding="utf-8"))
