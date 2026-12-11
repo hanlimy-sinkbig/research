@@ -64,7 +64,7 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 .sw{display:inline-block;width:22px;height:4px;border-radius:2px}
 .sw.base{opacity:.45;background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px);background-color:transparent;height:4px}
 .toggle{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--sub);cursor:pointer}
-.stop{display:grid;grid-template-columns:22px 24px 1fr auto;gap:2px 8px;border-top:1px solid var(--line);padding:7px 4px;align-items:center;background:var(--card);position:relative;border-radius:8px}
+.stop{display:grid;grid-template-columns:22px 24px 1fr auto;gap:2px 8px;border-top:1px solid var(--line);padding:5px 4px;align-items:center;background:var(--card);position:relative;border-radius:8px}
 .stop .grip{cursor:grab;color:#b0aba3;font-size:1rem;letter-spacing:-3px;touch-action:none;user-select:none;text-align:center;padding:4px 0}
 .stop.dragging{z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:.95}.stop.dragging .grip{cursor:grabbing}
 .stop.dropbefore{box-shadow:inset 0 3px 0 var(--pA)}.stop.dropafter{box-shadow:inset 0 -3px 0 var(--pA)}
@@ -79,7 +79,11 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 #slist>.stop:first-child.gs{margin-top:22px}
 #slist{user-select:none}
 .stop:first-child{border-top:0}
-.stop .nm{font-weight:700;font-size:.92rem}
+/* 한 줄 카드: 이름 → 표시(추가·교체) → 설명(끼니·지역·종류). 넘치면 설명부터 …로 줄이고, 전체는 마우스를 올리면(title) 보임 */
+.stop .sinfo{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+.stop .nm{font-weight:700;font-size:.92rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.stop .sinfo .tag{flex:none;margin-left:0}
+.stop .sinfo .sm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .stop .ctl{display:flex;gap:2px}
 .stop .ctl button{border:0;background:var(--soft);border-radius:6px;width:24px;height:24px;cursor:pointer;color:var(--sub);font-size:.85rem;line-height:1}
 .stop .ctl button:hover{background:var(--line)}
@@ -594,8 +598,8 @@ function renderStops(){
   const slotsBase=Object.fromEntries(baseRoute(DAY).filter(id=>BY[id].slot).map(id=>[BY[id].slot,id]));
   const btns=`<div class="row" style="margin-top:8px"><button class="btn sm2" id="pReset" title="일정표 기반 동선으로 되돌리기">↺ 일정표대로 리셋</button><button class="btn sm2" id="pClear">모두 지우기</button></div>`;
   const gpos={}; clusters(arr).forEach(c=>{ for(let i=c.s;i<=c.e;i++) gpos[i]={c, k:i===c.s?'gs':(i===c.e?'ge':'gm')}; });
-  $('#stops').innerHTML = (arr.length ? `<div id="slist">`+arr.map((id,i)=>{ const p=BY[id]; const isNew=!base.has(id); const rep = isNew && p.slot && slotsBase[p.slot]; const g=gpos[i];
-    return `<div class="stop ${isNew?'new':''}${g?' g '+g.k:''}" data-i="${i}"${g?` style="--gc:${dc}"`:''}${g&&g.k==='gs'?` data-gl="🚶 ${esc(g.c.label)} · 도보 묶음"`:''}><span class="grip" title="끌어서 순서 바꾸기">⋮⋮</span><span class="num ${isNew?'':'base'}" style="background:${isNew?MY.color:dc}">${i+1}</span><div class="sinfo"><div class="nm">${CATS[p.cat][0]} ${esc(p.name)}${rep?`<span class="tag rep">교체 ← ${esc(BY[rep].name)}</span>`:isNew?'<span class="tag add">추가</span>':''}</div><div class="sm">${esc(p.sub||'')} · ${esc(p.area||'')}${p.slot?' · '+esc(p.slot):''}</div></div>
+  $('#stops').innerHTML = (arr.length ? `<div id="slist">`+arr.map((id,i)=>{ const p=BY[id]; const isNew=!base.has(id); const rep = isNew && p.slot && slotsBase[p.slot]; const g=gpos[i]; const info=[p.slot,p.area,p.sub].filter(Boolean).join(' · ');
+    return `<div class="stop ${isNew?'new':''}${g?' g '+g.k:''}" data-i="${i}"${g?` style="--gc:${dc}"`:''}${g&&g.k==='gs'?` data-gl="🚶 ${esc(g.c.label)} · 도보 묶음"`:''}><span class="grip" title="끌어서 순서 바꾸기">⋮⋮</span><span class="num ${isNew?'':'base'}" style="background:${isNew?MY.color:dc}">${i+1}</span><div class="sinfo" title="${esc(p.name)}${rep?' (교체 ← '+esc(BY[rep].name)+')':''} · ${esc(info)}"><span class="nm">${CATS[p.cat][0]} ${esc(p.name)}</span>${rep?'<span class="tag rep">교체</span>':isNew?'<span class="tag add">추가</span>':''}<span class="sm">${esc(info)}</span></div>
      <button class="x" data-rm="${i}" title="빼기">×</button></div>`; }).join('')+`</div>`
     : `<div class="empty">동선이 비어 있어요. 지도의 점이나 아래 장소 카드를 누르면 순서대로 추가돼요.</div>`) + btns;
   $$('[data-rm]').forEach(b=>b.onclick=()=>removeAt(+b.dataset.rm));
