@@ -8,7 +8,7 @@
   리서치 통합 페이지 — 상단 탭으로 각 폴더의 index.html 을 iframe 으로 띄웁니다.
   각 페이지의 디자인·스크립트는 그대로이고, 옛 주소(/research/<폴더>/)도 단독 페이지로 그대로 열립니다.
   탭 추가: 아래 TABS 에 한 줄 추가.
-  커밋 기록(git-history)은 탭 줄이 아니라 상단 "리서치" 옆 🌿 버튼으로 엽니다 (데일리 리포트 쪽 버튼도 여기 #git-history 로 옴).
+  커밋 기록(git-history)은 탭 줄이 아니라 상단 "리서치" 옆 🌿 버튼으로 엽니다 (리포트·업무_공개 쪽 버튼도 여기 #git-history/<저장소> 로 옴).
   주소: /research/#<폴더>  또는 페이지 안 탭까지 /research/#<폴더>/<안쪽 탭>  (예: #living/jamwon)
 -->
 <style>
@@ -21,7 +21,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{flex:none;background:var(--card);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
 .top{display:flex;align-items:baseline;gap:10px;padding:10px 16px 4px}
 .top h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
-/* 사이트 전환 "데일리 리포트 | 리서치 | 업무_공개" (reports 저장소 daily_digest/digest.py 와 같은 모양) */
+/* 사이트 전환 "리포트 | 리서치 | 업무_공개" (reports 저장소 daily_digest/digest.py 와 같은 모양) */
 .site{display:flex;align-items:baseline;gap:8px}
 .site .cur{color:var(--fg)}
 .top .site a{color:var(--sub);font-size:17px;font-weight:600;padding:6px 0;margin:-6px 0}
@@ -33,6 +33,13 @@ header{flex:none;background:var(--card);border-bottom:1px solid var(--line);padd
 .top .gh:hover,.top .gh:active{border-color:var(--sub)}
 .top .gh.on{border-color:var(--acc);background:rgba(122,162,255,.15)}
 @media print{.site,.top .gh{display:none}}
+/* 최종 갱신 시각 — 세 사이트(리포트·리서치·업무_공개) 같은 모양. 폰에서는 "갱신"·요일을 빼고 날짜/시각 두 줄로, 사이트 이름도 조금 작게 (2026-12) */
+.top .upd{align-self:center;color:var(--sub);font-size:13px;white-space:nowrap}
+.top .upd .l{margin-right:4px}
+.top .upd .hm{margin-left:4px}
+@media (max-width:520px){.top{gap:8px}.top .site{gap:6px}.top h1,.top .site a{font-size:16px}
+  .top .upd{font-size:10.5px;line-height:1.15;text-align:center}.top .upd .l,.top .upd .wd{display:none}.top .upd .hm{display:block;margin:0}}
+@media print{.top .upd{display:none}}
 .top .sp{flex:1}
 .top a{color:var(--acc);font-size:13px;text-decoration:none;white-space:nowrap}
 nav{display:flex;gap:4px;overflow-x:auto;padding:4px 10px 0;scrollbar-width:none}
@@ -54,8 +61,8 @@ iframe.on{visibility:visible;z-index:1}
 </style></head>
 <body>
 <header>
-  <div class="top"><h1 class="site"><a href="https://hanlimy-sinkbig.github.io/reports/">데일리 리포트</a><span class="bar" aria-hidden="true">|</span><span class="cur" aria-current="page">리서치</span><span class="bar" aria-hidden="true">|</span><a href="https://hanlimy-sinkbig.github.io/work_public/">업무_공개</a></h1>
-    <a class="gh" id="gh" href="#git-history" title="커밋 기록 (reports·research)" aria-label="커밋 기록">🌿</a><span class="sp"></span>
+  <div class="top"><h1 class="site"><a href="https://hanlimy-sinkbig.github.io/reports/">리포트</a><span class="bar" aria-hidden="true">|</span><span class="cur" aria-current="page">리서치</span><span class="bar" aria-hidden="true">|</span><a href="https://hanlimy-sinkbig.github.io/work_public/">업무_공개</a></h1>
+    <a class="gh" id="gh" href="#git-history/research" title="커밋 기록 (research)" aria-label="커밋 기록">🌿</a><span class="upd" id="upd" title="이 사이트 저장소(main·시세·매매일지)의 마지막 커밋 시각"></span><span class="sp"></span>
     <a href="#" id="solo" target="_blank" rel="noopener">새 창</a></div>
   <nav id="tabs"></nav>
 </header>
@@ -133,5 +140,25 @@ const p0 = parse(location.hash);
 if (p0.id === "simagent-ui") location.replace("https://hanlimy-sinkbig.github.io/work_public/#simagent-ui");
 if (store("research-tab") === "simagent-ui") store("research-tab", "living");
 show(p0.id || store("research-tab") || TABS[0].id, p0.sub);
+
+// 최종 갱신: research 저장소 main·market-data(시세)·journal(매매일지) 중 가장 최근 커밋 시각 (GitHub 공개 API, 10분 동안 기억. 실패하면 이 파일의 게시 시각)
+(async () => {
+  const el = document.getElementById("upd"), K = "site-upd-research", TTL = 10 * 60 * 1000;
+  const W = ["일","월","화","수","목","금","토"], p = n => String(n).padStart(2, "0");
+  const put = iso => { const t = new Date(iso); if (isNaN(t)) return;
+    el.innerHTML = `<span class="l">갱신</span>${t.getMonth()+1}/${t.getDate()}<span class="wd">(${W[t.getDay()]})</span><span class="hm">${p(t.getHours())}:${p(t.getMinutes())}</span>`; };
+  let c = null; try { c = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  if (c && c.d) put(c.d); else put(document.lastModified);
+  if (c && Date.now() - c.t < TTL) return;
+  try {
+    const ds = await Promise.all(["main", "market-data", "journal"].map(b =>
+      fetch(`https://api.github.com/repos/hanlimy-sinkbig/research/commits?sha=${b}&per_page=1`, {headers: {Accept: "application/vnd.github+json"}})
+        .then(r => r.ok ? r.json() : []).then(j => j[0]?.commit?.committer?.date).catch(() => null)));
+    const d = ds.filter(Boolean).sort().pop();
+    if (!d) return;
+    try { localStorage.setItem(K, JSON.stringify({t: Date.now(), d})); } catch (e) {}
+    put(d);
+  } catch (e) {}
+})();
 </script>
 </body></html>
