@@ -238,7 +238,7 @@ def sync_trip(folder: Path, data: dict) -> dict:
                 row["sum"], row["det"] = r["sum"], r["det"]
             rows.append(row)
         key = old["key"] if old else f"d{i + 1}"
-        color = old["color"] if old else ["#2b8a3e", "#e67700", "#1971c2", "#862e9c", "#c2255c", "#0c8599", "#5f3dc4"][i % 7]
+        color = old["color"] if old else ["#1971c2", "#2b8a3e", "#6741d9", "#0c8599", "#5c940d", "#495057", "#1864ab"][i % 7]  # 페이지는 template.html DAY_COLORS로 덮어씀
         date = old["date"] if old else ""
         new_days.append({"key": key, "date": date, "label": d["label"], "title": d["title"] or (old or {}).get("title", ""), "color": color, "rows": rows})
     removed = sum(len(o["rows"]) for o in old_days) - sum(len(d["rows"]) for d in new_days)
