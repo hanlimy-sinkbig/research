@@ -81,7 +81,7 @@ const PAGES = TABS.concat(EXTRA);
 
 const nav = document.getElementById("tabs"), main = document.getElementById("main");
 const frames = {};
-let cur = null;
+let cur = null, lastTab = null;   // lastTab: 마지막으로 본 리서치 탭 (커밋 기록에서 돌아갈 곳)
 
 TABS.forEach((t, i) => {
   if (!t.lock && i && TABS[i - 1].lock) {   // 잠긴 탭 | 잠기지 않은 탭 사이 구분선
@@ -129,10 +129,22 @@ function show(id, sub, user) {
   const nb = nav.querySelector(`button[data-id="${id}"]`);
   if (nb) nb.scrollIntoView({block: "nearest", inline: "nearest"});
   EXTRA.forEach(x => document.getElementById(x.btn).classList.toggle("on", x.id === id));
+  // 커밋 기록처럼 탭 줄에 없는 페이지를 볼 때는 리서치 탭 줄을 숨김 (2026-12)
+  const inTabs = TABS.some(x => x.id === id);
+  nav.style.display = inTabs ? "" : "none";
+  if (inTabs) lastTab = id;
   document.title = `${t.label} · 리서치`;
   if (user) store("research-tab", id);
   sync();
 }
+
+// 🌿 를 커밋 기록에서 다시 누르면 보던 리서치 탭으로 돌아감
+EXTRA.forEach(x => document.getElementById(x.btn).addEventListener("click", e => {
+  if (cur !== x.id) return;
+  e.preventDefault();
+  const back = lastTab || store("research-tab");
+  show(TABS.some(t => t.id === back) ? back : TABS[0].id, null, false);
+}));
 
 window.addEventListener("hashchange", () => { const p = parse(location.hash); if (p.id !== cur || p.sub !== innerHash(cur)) show(p.id, p.sub); });
 const p0 = parse(location.hash);
