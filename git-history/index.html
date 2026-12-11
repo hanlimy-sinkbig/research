@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
-<title>커밋 기록 · reports·research</title>
+<title>커밋 기록 · reports·research·work_public</title>
 <!--
-  커밋 기록 — reports·research 저장소의 main 커밋을 브랜치·합침 선이 있는 그래프로 보여 줍니다.
+  커밋 기록 — reports·research·work_public 저장소의 main 커밋을 브랜치·합침 선이 있는 그래프로 보여 줍니다.
   자료: 브라우저에서 GitHub 공개 API(api.github.com)를 바로 읽습니다. 서버·워크플로 없음.
     - commits?sha=main (최대 300개) + pulls?state=all (PR 번호·브랜치·갈라진 지점)
     - 이 기기에 10분 동안 저장해 두고, 그 뒤에 열거나 [새로고침]을 누르면 다시 읽습니다.
@@ -102,7 +102,7 @@ a{color:var(--acc)}
 <script>
 const OWNER = "hanlimy-sinkbig";
 // [저장소, 탭 이름]
-const REPOS = [["reports", "📰 데일리 리포트"], ["research", "🔎 리서치"]].map(([id, label]) => ({id, label}));
+const REPOS = [["reports", "📰 리포트"], ["research", "🔎 리서치"], ["work_public", "💼 업무_공개"]].map(([id, label]) => ({id, label}));
 const MAX_PAGES = 3, TTL = 10 * 60 * 1000, API = "https://api.github.com";
 const PAL = ["#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]; // 브랜치 선 색 (main 은 --main)
 const LW = 14, NY = 19, CY = 36; // 선 간격, 점 높이, 갈라지는 곡선 끝
