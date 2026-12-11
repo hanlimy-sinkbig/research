@@ -8,6 +8,7 @@
   리서치 통합 페이지 — 상단 탭으로 각 폴더의 index.html 을 iframe 으로 띄웁니다.
   각 페이지의 디자인·스크립트는 그대로이고, 옛 주소(/research/<폴더>/)도 단독 페이지로 그대로 열립니다.
   탭 추가: 아래 TABS 에 한 줄 추가.
+  커밋 기록(git-history)은 탭 줄이 아니라 상단 "리서치" 옆 🌿 버튼으로 엽니다 (데일리 리포트 쪽 버튼도 여기 #git-history 로 옴).
   주소: /research/#<폴더>  또는 페이지 안 탭까지 /research/#<폴더>/<안쪽 탭>  (예: #living/jamwon)
 -->
 <style>
@@ -26,7 +27,12 @@ header{flex:none;background:var(--card);border-bottom:1px solid var(--line);padd
 .top .site a{color:var(--sub);font-size:17px;font-weight:600;padding:6px 0;margin:-6px 0}
 .top .site a:hover,.top .site a:active{color:var(--fg)}
 .site .bar{color:var(--line);font-weight:400}
-@media print{.site{display:none}}
+/* 🌿 커밋 기록 버튼 — 사이트 전환 옆 (reports digest.py 와 같은 모양, 2026-12) */
+.top .gh{align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 6px;margin:-4px 0;
+  border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1;color:var(--sub);text-decoration:none}
+.top .gh:hover,.top .gh:active{border-color:var(--sub)}
+.top .gh.on{border-color:var(--acc);background:rgba(122,162,255,.15)}
+@media print{.site,.top .gh{display:none}}
 .top .sp{flex:1}
 .top a{color:var(--acc);font-size:13px;text-decoration:none;white-space:nowrap}
 nav{display:flex;gap:4px;overflow-x:auto;padding:4px 10px 0;scrollbar-width:none}
@@ -46,7 +52,8 @@ iframe.on{visibility:visible;z-index:1}
 </style></head>
 <body>
 <header>
-  <div class="top"><h1 class="site"><a href="https://hanlimy-sinkbig.github.io/reports/">데일리 리포트</a><span class="bar" aria-hidden="true">|</span><span class="cur" aria-current="page">리서치</span></h1><span class="sp"></span>
+  <div class="top"><h1 class="site"><a href="https://hanlimy-sinkbig.github.io/reports/">데일리 리포트</a><span class="bar" aria-hidden="true">|</span><span class="cur" aria-current="page">리서치</span></h1>
+    <a class="gh" id="gh" href="#git-history" title="커밋 기록 (reports·research)" aria-label="커밋 기록">🌿</a><span class="sp"></span>
     <a href="#" id="solo" target="_blank" rel="noopener">새 창</a></div>
   <nav id="tabs"></nav>
 </header>
@@ -58,9 +65,11 @@ const TABS = [
   ["high-school", "고교 진학", "🏫", "양천구·잠원동"],
   ["living", "생활정보", "🏘️", "신정동·잠원동"],
   ["trip-advisor", "여행 계획", "✈️", "비밀번호 잠금"],
-  ["git-history", "커밋 기록", "🌿", "reports·research"],
   ["simagent-ui", "UI 시안", "🎨", "SimAgent 하단 중심"],
 ].map(([id, label, icon, note]) => ({id, label, icon, note}));
+// 탭 줄에는 없고 상단 버튼으로 여는 페이지 (주소 #git-history 는 그대로 동작)
+const EXTRA = [{id: "git-history", label: "커밋 기록", btn: "gh"}];
+const PAGES = TABS.concat(EXTRA);
 
 const nav = document.getElementById("tabs"), main = document.getElementById("main");
 const frames = {};
@@ -87,7 +96,7 @@ function sync() {
 }
 
 function show(id, sub, user) {
-  const t = TABS.find(x => x.id === id) || TABS[0];
+  const t = PAGES.find(x => x.id === id) || TABS[0];
   id = t.id;
   if (!frames[id]) {
     const f = document.createElement("iframe");
@@ -106,7 +115,9 @@ function show(id, sub, user) {
   cur = id;
   for (const k in frames) frames[k].classList.toggle("on", k === id);
   nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
-  nav.querySelector(`button[data-id="${id}"]`).scrollIntoView({block: "nearest", inline: "nearest"});
+  const nb = nav.querySelector(`button[data-id="${id}"]`);
+  if (nb) nb.scrollIntoView({block: "nearest", inline: "nearest"});
+  EXTRA.forEach(x => document.getElementById(x.btn).classList.toggle("on", x.id === id));
   document.title = `${t.label} · 리서치`;
   if (user) store("research-tab", id);
   sync();
