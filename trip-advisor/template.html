@@ -143,7 +143,7 @@ details.key .row input{flex:1;min-width:200px;font-size:.8rem}
 .det{font-size:.84rem;color:#3a3f45}.det div{margin:2px 0}.det a{color:var(--acc)}
 .slot{background:#fff4e6;color:#a35a00;border-radius:6px;padding:1px 7px;font-size:.76rem;font-weight:600}
 .pin{color:#fff;border-radius:12px;min-width:24px;height:24px;line-height:20px;padding:0 4px;box-sizing:border-box;text-align:center;white-space:nowrap;font-weight:700;font-size:.74rem;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.pin.base{opacity:.5;min-width:20px;height:20px;line-height:16px;border-radius:10px;padding:0 3px;font-size:.68rem}
+.pin.base{opacity:.85;min-width:20px;height:20px;line-height:16px;border-radius:10px;padding:0 3px;font-size:.68rem}
 .popbtn{margin-top:6px;border:0;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.8rem;margin-right:4px}
 .upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:.88rem}
 .upd #syncBtn{margin-left:auto}.upd #syncBtn:disabled{opacity:.6;cursor:wait}
@@ -394,6 +394,8 @@ let toastT; function toast(t){ const e=$('#toast'); e.textContent=t; e.classList
 let T, S, P, DAYS, BY={}, ALL=[];
 let DAY=0, F1=new Set(Object.keys(CATS)), F2='all', SORT='sched';
 const MY = {name:'내 동선', color:'#d6336c'};
+// 날짜 색: '전체 일정'에서 날짜별 동선을 겹쳐 볼 때 구분용. 밝은 지도 위에서 잘 보이는 진한 색만, 내 동선(분홍)·노랑·주황은 뺌. 시트 자료의 color보다 우선
+const DAY_COLORS = ['#1971c2','#2b8a3e','#6741d9','#0c8599','#5c940d','#495057','#1864ab'];
 const K = s => 'trip-advisor-'+T+'-'+s;
 const getRoutes = () => store.get(K('route'),{});
 // 저장된 동선이 없으면 일정표 기반 기본 동선
@@ -492,8 +494,8 @@ function googleEngine(){
     name:'Google 지도',
     dot(o){ return mk(o,{path:google.maps.SymbolPath.CIRCLE,scale:o.r||7,fillColor:o.color,fillOpacity:.9,strokeColor:'#fff',strokeWeight:1.5}); },
     pin(o){ const lb=String(o.label); if(lb.length>2){ const h=o.base?20:24, w=pinW(lb,o.base), r=h/2, x=w/2-r, y=h/2;
-        return mk(o,{path:`M ${-x} ${-y} L ${x} ${-y} A ${r} ${r} 0 0 1 ${x} ${y} L ${-x} ${y} A ${r} ${r} 0 0 1 ${-x} ${-y} Z`,scale:1,fillColor:o.color,fillOpacity:o.base?.5:1,strokeColor:'#fff',strokeWeight:2},{text:lb,color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); }
-      return mk(o,{path:google.maps.SymbolPath.CIRCLE,scale:o.base?10:12,fillColor:o.color,fillOpacity:o.base?.5:1,strokeColor:'#fff',strokeWeight:2},{text:String(o.label),color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); },
+        return mk(o,{path:`M ${-x} ${-y} L ${x} ${-y} A ${r} ${r} 0 0 1 ${x} ${y} L ${-x} ${y} A ${r} ${r} 0 0 1 ${-x} ${-y} Z`,scale:1,fillColor:o.color,fillOpacity:o.base?.85:1,strokeColor:'#fff',strokeWeight:2},{text:lb,color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); }
+      return mk(o,{path:google.maps.SymbolPath.CIRCLE,scale:o.base?10:12,fillColor:o.color,fillOpacity:o.base?.85:1,strokeColor:'#fff',strokeWeight:2},{text:String(o.label),color:'#fff',fontSize:o.base?'10px':'11px',fontWeight:'700'}); },
     line(pts,o){ const path=pts.map(p=>({lat:p.lat,lng:p.lng}));
       const l = o.dash ? new google.maps.Polyline({path,map,strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:o.op,strokeColor:o.color,scale:o.w},offset:'0',repeat:'14px'}]})
                        : new google.maps.Polyline({path,map,strokeColor:o.color,strokeOpacity:o.op,strokeWeight:o.w});
@@ -522,7 +524,7 @@ function drawRoutes(){
   const days = DAY<0 ? DAYS.map((_,i)=>i) : [DAY];
   // 일정표 기본 동선: 흐린 점선
   if(vis.base) days.forEach(di=>{ const ids=baseRoute(di), pts=ids.map(id=>BY[id]), c=DAYS[di].color;
-    ROUTE.push(M.line(pts,{color:c,w:4,op:.38,dash:true}));
+    ROUTE.push(M.line(pts,{color:c,w:4,op:.6,dash:true}));
     if(DAY<0||!vis.my) visitPins(ids).forEach(v=>ROUTE.push(M.pin({lat:v.p.lat,lng:v.p.lng,color:c,label:v.label,base:true,z:500,pop:popHtml(v.p)}))); });
   // 내 동선: 진한 실선 (일정표와 같은 지점은 연하게, 더한 지점은 진하게)
   if(DAY>=0 && vis.my){ const ids=routeOf(DAY), base=new Set(baseRoute(DAY)), pts=ids.map(id=>BY[id]);
@@ -811,7 +813,7 @@ $('#gkeySave').onclick=()=>{ store.set('trip-advisor-gkey',$('#gkey').value.trim
 $('#gkeyDel').onclick=()=>{ store.set('trip-advisor-gkey',''); location.reload(); };
 function loadTrip(key){
   if(!TRIPS[key]) key=store.get('trip-advisor-last',Object.keys(TRIPS)[0]); if(!TRIPS[key]) key=Object.keys(TRIPS)[0];
-  T=key; OPEN.clear(); S=TRIPS[key].schedule; P=TRIPS[key].places; DAYS=S.days; store.set('trip-advisor-last',key);
+  T=key; OPEN.clear(); S=TRIPS[key].schedule; P=TRIPS[key].places; DAYS=S.days; DAYS.forEach((d,i)=>d.color=DAY_COLORS[i%DAY_COLORS.length]); store.set('trip-advisor-last',key);
   $$('#trips button').forEach(b=>b.classList.toggle('on',b.dataset.t===key));
   document.title=`여행 계획 · ${S.trip.title}`;
   $('#tmeta').textContent=`${S.trip.title} · ${S.trip.dates} · ${S.trip.people} · 장소 ${P.places.length}곳 · 갱신 ${P.updated}`;
