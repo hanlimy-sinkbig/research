@@ -21,7 +21,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{flex:none;background:var(--card);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
 .top{display:flex;align-items:baseline;gap:10px;padding:10px 16px 4px}
 .top h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
-/* 사이트 전환 "데일리 리포트 | 리서치" (reports 저장소 daily_digest/digest.py 와 같은 모양) */
+/* 사이트 전환 "데일리 리포트 | 리서치 | 업무_공개" (reports 저장소 daily_digest/digest.py 와 같은 모양) */
 .site{display:flex;align-items:baseline;gap:8px}
 .site .cur{color:var(--fg)}
 .top .site a{color:var(--sub);font-size:17px;font-weight:600;padding:6px 0;margin:-6px 0}
@@ -54,7 +54,7 @@ iframe.on{visibility:visible;z-index:1}
 </style></head>
 <body>
 <header>
-  <div class="top"><h1 class="site"><a href="https://hanlimy-sinkbig.github.io/reports/">데일리 리포트</a><span class="bar" aria-hidden="true">|</span><span class="cur" aria-current="page">리서치</span></h1>
+  <div class="top"><h1 class="site"><a href="https://hanlimy-sinkbig.github.io/reports/">데일리 리포트</a><span class="bar" aria-hidden="true">|</span><span class="cur" aria-current="page">리서치</span><span class="bar" aria-hidden="true">|</span><a href="https://hanlimy-sinkbig.github.io/work_public/">업무_공개</a></h1>
     <a class="gh" id="gh" href="#git-history" title="커밋 기록 (reports·research)" aria-label="커밋 기록">🌿</a><span class="sp"></span>
     <a href="#" id="solo" target="_blank" rel="noopener">새 창</a></div>
   <nav id="tabs"></nav>
@@ -67,7 +67,6 @@ const TABS = [
   ["high-school", "고교 진학", "🏫", "비밀번호 잠금", true],
   ["trip-advisor", "여행 계획", "✈️", "비밀번호 잠금", true],
   ["living", "생활정보", "🏘️", "신정동·잠원동", false],
-  ["simagent-ui", "UI 시안", "🎨", "SimAgent 하단 중심", false],
 ].map(([id, label, icon, note, lock]) => ({id, label, icon, note, lock}));
 // 탭 줄에는 없고 상단 버튼으로 여는 페이지 (주소 #git-history 는 그대로 동작)
 const EXTRA = [{id: "git-history", label: "커밋 기록", btn: "gh"}];
@@ -130,6 +129,9 @@ function show(id, sub, user) {
 
 window.addEventListener("hashchange", () => { const p = parse(location.hash); if (p.id !== cur || p.sub !== innerHash(cur)) show(p.id, p.sub); });
 const p0 = parse(location.hash);
+// UI 시안은 업무_공개(work_public)로 옮김 (2026-12-11)
+if (p0.id === "simagent-ui") location.replace("https://hanlimy-sinkbig.github.io/work_public/#simagent-ui");
+if (store("research-tab") === "simagent-ui") store("research-tab", "living");
 show(p0.id || store("research-tab") || TABS[0].id, p0.sub);
 </script>
 </body></html>

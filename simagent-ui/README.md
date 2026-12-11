@@ -1,13 +1,4 @@
-# simagent-ui — SimAgent 하단 중심 UI 시안
+# simagent-ui — 옮김
 
-채팅 입력창이 하단에 있으므로 좌/우 패널의 주요 버튼도 하단에 모은 화면 시안입니다. 들어 있는 대화·프로젝트·사용량 값은 모두 예시입니다.
-
-- 웹페이지: https://hanlimy-sinkbig.github.io/research/simagent-ui/
-- 순수 HTML + CSS + 바닐라 JS 파일 하나, 외부 라이브러리·웹폰트·외부 주소 없음
-- 원본: work 저장소(비공개) `simagent-ui/index.html` — 시안을 고치면 이 폴더에도 같이 올립니다.
-
-## 눌러 볼 수 있는 것
-- 좌/우 패널 접기·펼치기, 경계선을 끌어 폭 조절(더블클릭하면 기본 폭)
-- 프로젝트 트리 펼치기, … 추가 명령, + 안내말, 세션 시간 → …
-- 입력창의 모드(Auto/Build/Plan)·모델·응답 수준 선택, 사용량 정보창
-- 우측 아이콘 탭(컨텍스트/파일/더보기), 섹션 접기, 정보 검색
+SimAgent UI 시안은 2026-12-11 업무_공개로 옮겼습니다: https://hanlimy-sinkbig.github.io/work_public/#simagent-ui
+이 폴더의 index.html 은 새 주소로 넘겨주는 페이지입니다.
