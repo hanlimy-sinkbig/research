@@ -159,6 +159,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .kcard.off .kfiles{opacity:.5}
 .kerr{font-size:10px;line-height:1.3;color:#F08A80;padding-left:8px}
 .kbtn{flex:none;height:24px;padding:0 8px;border-radius:6px;font-size:11px;color:var(--text-2);background:#262624}
+.kbtn.kico{width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .kbtn:hover{color:var(--text);background:#30302E}
 .krow .ctx{top:26px;right:0;width:120px}
 .sw{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:14px;border-radius:7px;background:#3A3A37;position:relative;cursor:pointer;margin:0;outline:none}
@@ -1409,7 +1410,7 @@ body.d2 .raw{padding:1px 0}
       pb.appendChild(el('span', 'kp-dir', path.slice(0, cut))); pb.appendChild(el('span', 'kp-name', path.slice(cut)));
       if (dk) pb.appendChild(el('span', 'kp-cnt', 'md ' + RULE_DIRS[dk].length));
       pb.addEventListener('click', function () { if (dk) { c.fold = !c.fold; renderRules(); } else openFile(cardText(c).trim()); });
-      var eb = el('button', 'kbtn', '수정');
+      var eb = el('button', 'kbtn kico'); eb.title = '수정'; eb.setAttribute('aria-label', '수정'); eb.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
       eb.addEventListener('click', function () { c.chk = ''; renderRules(); var i = c.el.querySelector('input.kbody'); i.focus(); i.select(); });
       r.appendChild(pb); r.appendChild(eb);
       dragSort(cs, k, pb, 'kcard', function () {
@@ -1417,7 +1418,7 @@ body.d2 .raw{padding:1px 0}
       });
     } else {
       var inp = el('input', 'kbody' + (c.chk ? ' miss' : '')); inp.type = 'text'; inp.value = path; inp.placeholder = '파일 또는 폴더 경로 ( / 또는 ~ 로 시작 )'; inp.setAttribute('aria-label', '지침 파일 또는 폴더 경로');
-      var ok = el('button', 'kbtn', '확인');
+      var ok = el('button', 'kbtn kico'); ok.title = '확인'; ok.setAttribute('aria-label', '확인'); ok.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
       err = el('div', 'kerr', c.chk === 'bad' ? '파일이나 폴더 경로만 넣을 수 있습니다. / 또는 ~ 로 시작해야 합니다.' : c.chk === 'empty' ? '폴더에 .md 파일이 없습니다.' : '경로를 찾을 수 없습니다. 경로를 다시 확인해 주세요.'); err.hidden = !c.chk;
       var commit = function () { if (inp.value !== cardText(c)) { c.hist.push(['12-10', inp.value]); c.chk = ''; return true; } return false; }; // 경로를 바꾸면 이력에 남음
       inp.addEventListener('input', function () { inp.classList.remove('miss'); err.hidden = true; });
