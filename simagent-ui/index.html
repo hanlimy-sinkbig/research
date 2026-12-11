@@ -107,6 +107,7 @@ main .head{justify-content:center;font-weight:600;color:var(--text-2)}
 .me-wrap .me{max-width:100%}
 .save-rule{font-size:11px;color:var(--faint);padding:0 6px;margin-left:-6px}
 .me-wrap .save-rule{margin:0 -6px 0 0}
+.save-rule.done{color:#6CB4F5}
 .rule-top{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:6px}
 .rule-top select{height:24px;border:0;border-radius:6px;background:#262624;color:var(--text-2);font:inherit;font-size:11px;padding:0 4px;outline:none;min-width:0}
 .layer{border-radius:6px;padding:2px 0;background:var(--panel)}
@@ -298,6 +299,43 @@ body.resizing{cursor:col-resize;user-select:none}
 .no-hit{display:none !important}
 .file-list .nofile,.steps .nostep,.nohit-msg{padding:6px 8px;font-size:12px;color:var(--faint)}
 .steps .nostep{padding:0}
+#mainMenu .mm{display:flex;align-items:center;gap:8px;color:var(--text-2)}
+#mainMenu .mm svg{flex:none;color:var(--muted)}
+.info-list button{display:flex;align-items:baseline;gap:8px}
+.info-list .pj{margin-left:auto;font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
+.help-body{padding:6px 16px;font-size:12px;line-height:1.6;color:var(--text-2)}
+.help-body p{margin:0 0 6px}
+.form{display:flex;flex-direction:column;gap:8px;padding:8px 16px;font-size:12px;color:var(--muted)}
+.form label{display:flex;flex-direction:column;gap:3px}
+.form label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--text-2)}
+.form select,.form input[type=text]{height:28px;border:0;border-radius:6px;background:#262624;color:var(--text);font:inherit;font-size:12px;padding:0 8px;outline:none}
+.form input[type=text]:focus,.form select:focus{box-shadow:0 0 0 1px #4A4A47}
+.btn.primary{align-self:flex-start;background:#3A3A37;color:var(--text);padding:0 12px}
+.btn.primary:hover{background:#4A4A47}
+.tool-head{display:flex;align-items:center;gap:4px;padding:4px 8px 2px;font-size:12px;font-weight:700;color:var(--text)}
+.tool-head button{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;color:var(--muted)}
+.tool-head button:hover{background:#262624;color:var(--text)}
+.tool-res button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:normal}
+.tool-res .pj{font-size:11px;color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:2px 2px 4px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 4px 0 8px;border-radius:6px;background:#30302E;font-size:11px;color:var(--text-2)}
+.chip button{width:16px;height:16px;border-radius:4px;color:var(--muted);line-height:16px}
+.chip button:hover{background:#3A3A37;color:var(--text)}
+.me-files{font-size:11px;color:var(--muted)}
+.rename{flex:1;min-width:0;height:24px;margin:0 4px;border:0;border-radius:6px;background:#262624;color:var(--text);font:inherit;font-size:12px;padding:0 8px;outline:none;box-shadow:0 0 0 1px #4A4A47}
+#left .head{position:relative}
+#left .head>.ctx{top:38px;right:8px;width:190px}
+.ctx .who{padding:6px 10px 8px;font-size:12px;color:var(--text);border-bottom:1px solid #333331;margin-bottom:4px}
+.ctx .who span{display:block;font-size:11px;color:var(--faint)}
+.pane-wrap>[data-pane="more"]{display:flex;flex-direction:column}
+#moreSub{flex:1}
+#moreSub:empty{display:none}
+#moreSub:not(:empty)+.more-list{display:none}
+#moreSub .form{padding:4px 0}
+.more-list{display:flex;flex-direction:column;margin-top:auto}
+.more-list button{text-align:left;border-radius:6px;padding:4px 10px;color:var(--text-2)}
+.more-list button:hover{background:#262624;color:var(--text)}
+.typing{color:var(--faint)}
 .undo{flex:none;display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding:5px 8px;border-radius:6px;background:#30302E;font-size:12px;color:var(--text-2)}
 .undo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo button{flex:none;color:#6CB4F5;font-size:12px}
@@ -447,9 +485,9 @@ body.d2 .raw{padding:1px 0}
       <section class="lsec" data-sec="menu">
       <div class="label">주요 메뉴</div>
       <div class="list" id="mainMenu">
-        <button class="todo-menu"><span class="nm">메뉴 1</span><span class="pj">미정</span></button>
-        <button class="todo-menu"><span class="nm">메뉴 2</span><span class="pj">미정</span></button>
-        <button class="todo-menu"><span class="nm">메뉴 3</span><span class="pj">미정</span></button>
+        <button class="mm" data-tool="docs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg><span class="nm">사내 문서 검색</span></button>
+        <button class="mm" data-tool="skills"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="nm">스킬 목록</span></button>
+        <button class="mm" data-tool="job"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg><span class="nm">Job 제출</span></button>
       </div>
       </section>
       <section class="lsec" data-sec="pinned">
@@ -470,12 +508,26 @@ body.d2 .raw{padding:1px 0}
     <div class="lview" data-lview="search" hidden><div id="srView"></div></div>
     <div class="lview" data-lview="help" hidden>
       <div class="label" style="padding-top:4px">도움말</div>
-      <div class="empty">아직 내용이 없습니다.</div>
+      <div class="list info-list">
+        <button data-help="start">시작하기<span class="pj">세션, 프로젝트, 우측 패널</span></button>
+        <button data-help="rules">지침 사용법<span class="pj">전역 · 프로젝트 · 사용자</span></button>
+        <button data-help="keys">단축키<span class="pj">Ctrl K, Enter, Shift+Enter</span></button>
+        <button data-help="ask">문의하기<span class="pj">사내 메신저 #simagent</span></button>
+      </div>
+      <div class="help-body" id="helpBody"></div>
     </div>
     <div class="lview" data-lview="settings" hidden>
       <div class="label" style="padding-top:4px">설정</div>
-      <div class="empty">아직 내용이 없습니다.</div>
+      <div class="form">
+        <label>화면 테마<select><option>다크</option><option>시스템 따라가기</option></select></label>
+        <label>언어<select><option>한국어</option><option>English</option></select></label>
+        <label>새 세션 기본 모델<select><option>GLM-5.3 Flash</option><option>GLM-5.3 Flash(DS API)</option></select></label>
+        <label class="chk"><input type="checkbox" checked>응답이 끝나면 알림</label>
+        <label class="chk"><input type="checkbox" checked>Enter로 보내기 (Shift+Enter 줄바꿈)</label>
+        <button class="btn sm primary" data-save-set>저장</button>
+      </div>
     </div>
+    <div class="lview" data-lview="tool" hidden><div id="toolView"></div></div>
     <div class="dock">
       <label class="search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -523,9 +575,10 @@ body.d2 .raw{padding:1px 0}
     <div class="composer-wrap">
       <div class="composer-inner">
         <div class="composer">
+          <div class="chips" id="chips" hidden></div>
           <textarea aria-label="메시지 입력" placeholder="SimAgent에게 메시지 보내기"></textarea>
           <div class="bar">
-            <button class="btn sm icon" aria-label="파일 첨부" data-tip="파일 첨부"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <span class="pick"><input type="file" id="fileInput" multiple hidden><div class="menu" id="attachMenu" hidden></div><button class="btn sm icon" id="attachBtn" aria-label="파일 첨부" aria-haspopup="true" aria-expanded="false" data-tip="파일 첨부"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
             <span class="pick"><button class="btn sm" id="modeBtn" aria-label="모드 선택" aria-haspopup="true" aria-expanded="false"><span id="modeName">Auto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="modeMenu" style="width:160px" hidden></div></span>
             <span class="pick"><button class="btn sm" id="modelBtn" aria-label="모델 선택" aria-haspopup="true" aria-expanded="false" style="white-space:nowrap"><span id="modelName">GLM-5.3 Flash</span><span id="modelSub" style="color:var(--faint)">/ SimAgent LLM</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="modelMenu" style="width:260px" hidden></div></span>
             <span class="pick"><button class="btn sm" id="levelBtn" aria-label="응답 수준 선택" aria-haspopup="true" aria-expanded="false"><span id="levelName">Default</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" id="levelMenu" style="width:140px" hidden></div></span>
@@ -588,7 +641,8 @@ body.d2 .raw{padding:1px 0}
         </ul>
       </div>
       <div data-pane="more" class="list" hidden>
-        <button>에이전트 설정</button><button>대화 내보내기</button><button>대화 공유</button>
+        <div id="moreSub"></div>
+        <div class="more-list"><button data-more="agent">에이전트 설정</button><button data-more="export">대화 내보내기</button><button data-more="share">대화 공유</button></div>
       </div>
     </div>
     <div class="dock">
@@ -677,18 +731,23 @@ body.d2 .raw{padding:1px 0}
   }
   // 새 세션: 최근 목록 맨 위(가장 최근 자리)에 "새 세션" 항목을 만들고 선택 표시.
   // 아직 아무것도 입력하지 않은 새 세션이 이미 있으면 또 만들지 않고 그 항목을 다시 선택.
-  function newSession() {
-    var f = RECENTS.filter(function (x) { return x.fresh; })[0];
-    if (!f) { f = { title: '새 세션', group: 'today', age: '방금', proj: null, sid: 'new', fresh: true }; RECENTS.unshift(f); }
+  var newN = 0;
+  function newSession(p) { // p: 프로젝트 안에 만들 때(프로젝트 옆 +)
+    var f = RECENTS.filter(function (x) { return x.fresh && x.proj === (p || null); })[0];
+    if (!f) {
+      f = { title: '새 세션', group: 'today', age: '방금', proj: p || null, sid: 'new' + (++newN), fresh: true }; RECENTS.unshift(f);
+      if (p) { var at = 0; while (at < p.sessions.length && p.sessions[at].group === 'run') at++; p.sessions.splice(at, 0, f); p.open = true; }
+    }
     selSess = f; refreshLeft(); showConv(f); // 새 세션은 빈 대화로 시작(우측 파일·진행상황·컨텍스트도 비움)
-    document.querySelector('[data-lview="home"]').scrollTop = 0;
+    if (!p) document.querySelector('[data-lview="home"]').scrollTop = 0;
+    document.querySelector('.composer textarea').focus();
   }
   [$('leftIcons'), $('leftRailItems')].forEach(function (box) {
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-key]'); if (!b) return;
       var k = b.getAttribute('data-key'); if (k === 'spacer') return;
       e.preventDefault(); setSide('left', true);
-      if (k === 'newchat') { setLeftView('home'); newSession(); document.querySelector('.composer textarea').focus(); }
+      if (k === 'newchat') { setLeftView('home'); newSession(); }
       else setLeftView(k);
     });
   });
@@ -740,6 +799,7 @@ body.d2 .raw{padding:1px 0}
   })();
   var SHOWN = [7, 12, 1, 2, 3];     // 전체 보기에 항상 보이는 프로젝트: 고정 2개(맨 위) + 최근 3개(가장 최근이 위)
   var allOpen = false, selSess = null, SESS_SHOW = 5, RECENTS = [];
+  var BYID = {}; PROJECTS.forEach(function (p) { BYID[p.id] = p; }); // 삭제해도 번호로 찾을 수 있게
   PROJECTS[0].sessions[2].pinned = true; PROJECTS[2].sessions[0].pinned = true; // 고정한 세션 예시
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -774,7 +834,7 @@ body.d2 .raw{padding:1px 0}
   function pickProject(row, s) {
     var ids = PROJECTS.filter(function (p) { return p.pinned; }).map(function (p) { return p.id; });
     SHOWN.forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-    var items = ids.map(function (id) { return PROJECTS[id - 1]; }).filter(function (p) { return p !== s.proj; }).map(function (p) {
+    var items = ids.map(function (id) { return BYID[id]; }).filter(function (p) { return p !== s.proj; }).map(function (p) {
       return [p.name, '', function () {
         if (s.proj) s.proj.sessions.splice(s.proj.sessions.indexOf(s), 1);
         s.proj = p; p.sessions.unshift(s); refreshLeft();
@@ -794,8 +854,8 @@ body.d2 .raw{padding:1px 0}
     a.addEventListener('click', function (e) {
       e.stopPropagation();
       showCtx(r, s.group === 'arch'
-        ? [['보관 해제', '', function () { s.group = s.prev || 'older'; refreshLeft(); }], ['삭제', 'danger']]
-        : [['이름 변경'], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }], [s.proj ? '프로젝트 이동' : '프로젝트에 넣기', '', function () { pickProject(r, s); }], ['공유'], ['보관', '', function () { var pin = s.pinned; s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); undoToast('left', '보관함으로 옮겼습니다.', function () { s.group = s.prev; s.pinned = pin; refreshLeft(); }); }], ['삭제', 'danger']]);
+        ? [['보관 해제', '', function () { s.group = s.prev || 'older'; refreshLeft(); }], ['삭제', 'danger', function () { delSession(s); }]]
+        : [['이름 변경', '', function () { renameRow(r, s.title, function (v) { s.title = v; if (curSess === s) document.querySelector('main .head').textContent = v; }); }], [s.pinned ? '고정 해제' : '고정', '', function () { s.pinned = !s.pinned; refreshLeft(); }], [s.proj ? '프로젝트 이동' : '프로젝트에 넣기', '', function () { pickProject(r, s); }], ['공유', '', function () { shareNotice(s.title); }], ['보관', '', function () { var pin = s.pinned; s.prev = s.group; s.group = 'arch'; s.pinned = false; refreshLeft(); undoToast('left', '보관함으로 옮겼습니다.', function () { s.group = s.prev; s.pinned = pin; refreshLeft(); }); }], ['삭제', 'danger', function () { delSession(s); }]]);
     });
     r.appendChild(a);
     return r;
@@ -875,8 +935,9 @@ body.d2 .raw{padding:1px 0}
     if (p.open) { // 펼친 프로젝트: … 와 + 표시
       var acts = el('span', 'acts');
       var more = el('button', 'mini', '…'); more.setAttribute('aria-label', '프로젝트 추가 명령');
-      more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row, [['이름 변경'], [p.pinned ? '고정 해제' : '고정', '', function () { p.pinned = !p.pinned; refreshLeft(); }], ['공유'], ['삭제', 'danger']]); });
+      more.addEventListener('click', function (e) { e.stopPropagation(); showCtx(row, [['이름 변경', '', function () { renameRow(row, p.name, function (v) { p.name = v; }); }], [p.pinned ? '고정 해제' : '고정', '', function () { p.pinned = !p.pinned; refreshLeft(); }], ['공유', '', function () { shareNotice(p.name); }], ['삭제', 'danger', function () { delProject(p); }]]); });
       var pw = el('span', 'plus-wrap'), plus = el('button', 'mini'); plus.innerHTML = PLUS; plus.setAttribute('aria-label', '새로운 세션 생성');
+      plus.addEventListener('click', function (e) { e.stopPropagation(); newSession(p); });
       var hint = el('span', 'hint', '새로운 세션 생성'); hint.setAttribute('role', 'tooltip');
       pw.appendChild(plus); pw.appendChild(hint); acts.appendChild(more); acts.appendChild(pw); row.appendChild(acts);
     } else {
@@ -932,7 +993,7 @@ body.d2 .raw{padding:1px 0}
     };
     var shown = byOrder(PROJECTS.filter(function (p) { return p.pinned; }), projOrder, pkey);  // 고정이 맨 위
     shown.forEach(function (p) { put(p, 'pin'); });
-    SHOWN.forEach(function (id) { var p = PROJECTS[id - 1]; if (shown.indexOf(p) < 0) { shown.push(p); put(p, 'recent'); } });
+    SHOWN.forEach(function (id) { var p = BYID[id]; if (shown.indexOf(p) < 0) { shown.push(p); put(p, 'recent'); } });
     var t = el('button', 'gtoggle'); t.innerHTML = CHEV;
     t.appendChild(el('span', '', allOpen ? '전체 프로젝트 접기' : '전체 프로젝트 (' + PROJECTS.length + ')'));
     t.setAttribute('aria-expanded', String(allOpen));
@@ -1111,7 +1172,7 @@ body.d2 .raw{padding:1px 0}
   function renderRecents() {
     var box = $('recents'); if (!box || !RECENTS.length) return;
     box.textContent = '';
-    var list = RECENTS.filter(function (x) { return x.group !== 'arch'; });
+    var list = RECENTS.filter(function (x) { return x.group !== 'arch' && (!x.proj || PROJECTS.indexOf(x.proj) >= 0); });
     list.forEach(function (x, i) {
       var r = sessRow(x); r.setAttribute('data-key', x.sid); r.setAttribute('data-grp', 'rec');
       if (i >= RECENT_SHOW) { r.classList.add('old'); r.hidden = !recOpen; } // 앞의 5개만 기본으로 보임
@@ -1176,6 +1237,7 @@ body.d2 .raw{padding:1px 0}
   function fileByName(n) {
     var f = FILES.filter(function (f) { return f.name === n; })[0];
     if (!f && typeof RULE_FILES !== 'undefined' && RULE_FILES[n]) f = { name: n, code: true, text: RULE_FILES[n].join('\n') }; // 지침 카드의 경로 파일
+    if (!f && typeof DOCS !== 'undefined') DOCS.forEach(function (d) { if (d[0] === n) f = { name: n, code: false, text: n + '\n' + d[1] + '\n\n[사내 문서 내용 미리보기]' }; });
     return f;
   }
   function openFile(name) {
@@ -1453,19 +1515,21 @@ body.d2 .raw{padding:1px 0}
   }
   renderRules();
   // 3) 대화에서 바로 저장: 메시지 내용을 새 지침 파일로 만들고(예시 경로) 그 경로를 사용자 지침에 추가
-  var savedN = 0;
+  var savedN = 0, SAVED = {}; // 저장한 글 → 지침 카드. 같은 글은 한 번만 저장
+  function savedCard(text) { var c = SAVED[text]; return c && LAYERS.user.cards.indexOf(c) >= 0 ? c : null; }
   $('thread').addEventListener('click', function (e) {
     var b = e.target.closest('[data-save-rule]'); if (!b) return;
-    {
-      var src = b.closest('.me-wrap') ? b.closest('.me-wrap').querySelector('.me') : b.parentNode.querySelector('p');
+    var text = b.getAttribute('data-text'), c = savedCard(text);
+    if (!c) {
       var path = '~/simagent/rules/saved-' + (++savedN) + '.md';
-      RULE_FILES[path] = [src.textContent.replace(/\s+/g, ' ').trim()];
-      var c = addCard(path, 'ok');
-      setSide('right', true); document.querySelector('[data-tab="info"]').click();
-      $('rulesBox').closest('details').open = true;
-      c.el.classList.add('flash'); c.el.scrollIntoView({ block: 'center' });
-      b.textContent = '지침으로 저장됨'; setTimeout(function () { b.textContent = '지침으로 저장'; }, 2000);
+      RULE_FILES[path] = [text];
+      c = SAVED[text] = addCard(path, 'ok');
     }
+    setSide('right', true); document.querySelector('[data-tab="info"]').click();
+    LAYERS.user.open = true; renderRules();
+    $('rulesBox').closest('details').open = true;
+    c.el.classList.add('flash'); c.el.scrollIntoView({ block: 'center' });
+    b.textContent = '지침으로 저장됨'; b.classList.add('done'); b.title = '이미 저장한 글입니다. 누르면 그 지침으로 이동합니다.';
   });
 
   // ===== 세션별 예시 내용 =====
@@ -1534,10 +1598,8 @@ body.d2 .raw{padding:1px 0}
     var c = convFor(s); curConv = c; curSess = s;
     document.querySelector('main .head').textContent = s.title;
     var th = $('thread'); th.innerHTML = '';
-    if (c.me) {
-      var mw = el('div', 'me-wrap'); mw.appendChild(el('div', 'me', c.me)); mw.insertAdjacentHTML('beforeend', SAVE_BTN); th.appendChild(mw);
-      var ai = el('div'); ai.innerHTML = c.ai + (c.done ? SAVE_BTN.replace('data-save-rule', 'data-save-rule style="margin-top:6px"') : ''); th.appendChild(ai);
-    }
+    if (c.me) { addMe(c.me, c.att); addAi(c.ai, c.done); }
+    (c.more || []).forEach(function (m) { addMe(m.me, m.att); if (m.ai) addAi(m.ai, true); });
     var st = $('steps'); st.textContent = '';
     c.steps.forEach(function (x) { var li = el('li', x[0] === 'ok' ? '' : x[0]); li.innerHTML = STEP_ICON[x[0]]; li.appendChild(document.createTextNode(x[1])); st.appendChild(li); });
     if (!c.steps.length) st.appendChild(el('li', 'nostep', '아직 진행상황이 없습니다.'));
@@ -1548,6 +1610,220 @@ body.d2 .raw{padding:1px 0}
     setFiles(c.files); renderContext();
     if ($('infoSearch').value) { $('infoSearch').value = ''; $('infoSearch').dispatchEvent(new Event('input')); }
   }
+  function saveBtn(text, ai) {
+    var b = el('button', 'btn sm save-rule', savedCard(text) ? '지침으로 저장됨' : '지침으로 저장');
+    b.setAttribute('data-save-rule', ''); b.setAttribute('data-text', text); if (savedCard(text)) b.classList.add('done');
+    if (ai) b.style.marginTop = '6px';
+    return b;
+  }
+  function addMe(text, att) {
+    var mw = el('div', 'me-wrap'); mw.appendChild(el('div', 'me', text));
+    if (att && att.length) mw.appendChild(el('div', 'me-files', '첨부 ' + att.join(', ')));
+    mw.appendChild(saveBtn(text)); $('thread').appendChild(mw); return mw;
+  }
+  function addAi(html, done) {
+    var ai = el('div'); ai.innerHTML = html;
+    if (done) { var t = el('div'); t.innerHTML = html; ai.appendChild(saveBtn(t.textContent.replace(/\s+/g, ' ').trim(), true)); }
+    $('thread').appendChild(ai); return ai;
+  }
+  // ===== 보내기 (1) =====
+  // Enter 보내기, Shift+Enter 줄바꿈. 보내면 내 말이 붙고 잠시 뒤 예시 답변이 나옴. 진행상황과 컨텍스트 수치도 함께 올라감
+  var ta = document.querySelector('.composer textarea'), attach = [];
+  function send() {
+    var text = ta.value.trim(); if (!text && !attach.length) return;
+    if (!text) text = '첨부한 파일을 확인해줘.';
+    var c = curConv, s = curSess, att = attach.slice();
+    if (s.fresh) { s.fresh = false; s.title = text.length > 24 ? text.slice(0, 24) + '…' : text; document.querySelector('main .head').textContent = s.title; }
+    s.age = '방금'; s.group = 'run';
+    var i = RECENTS.indexOf(s); if (i > 0) { RECENTS.splice(i, 1); RECENTS.unshift(s); } else if (i < 0) RECENTS.unshift(s);
+    c.more = c.more || []; var m = { me: text, att: att }; c.more.push(m);
+    att.forEach(function (n) { c.files.push({ name: n, meta: '업로드한 파일', code: false, text: n + '\n\n[파일 내용 미리보기]' }); });
+    var now = new Date(), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), hms = hm + ':' + ('0' + now.getSeconds()).slice(-2);
+    c.raw.push(['user', hms, JSON.stringify({ role: 'user', content: text, attachments: att.length ? att : undefined }, null, 2)]);
+    c.tok[0] += 800 + text.length * 3; c.last = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2) + ' ' + hm;
+    c.steps = c.steps.map(function (x) { return x[0] === 'now' ? ['ok', x[1].replace(/ 중$/, '')] : x; }).concat([['now', '답변 작성 중']]);
+    ta.value = ''; attach = []; renderChips();
+    addMe(text, att); var typing = addAi('<p class="typing" style="margin:0">답변을 작성하고 있습니다…</p>', false);
+    typing.scrollIntoView({ block: 'end' });
+    refreshLeft(); showSide(c);
+    setTimeout(function () {
+      if (curConv !== c) { finish(); return; }
+      typing.remove(); finish(); addAi(m.ai, true); $('thread').lastChild.scrollIntoView({ block: 'end' }); showSide(c);
+    }, 1200);
+    function finish() {
+      m.ai = '<p style="margin:0">[예시 답변] "' + text.replace(/[<>&]/g, '') + '"에 대한 답변입니다. 실제 서비스에서는 선택한 모델(' + $('modelName').textContent + ')이 지침을 적용해 답합니다.</p>';
+      c.steps = c.steps.map(function (x) { return x[0] === 'now' ? ['ok', '답변 작성'] : x; });
+      c.tok[1] += 600; c.tok[2] += 300; c.tok[3] += 1200;
+      c.raw.push(['assistant', hms, JSON.stringify({ role: 'assistant', model: '@MODEL@', content: '[예시 답변] ...', usage: { input: c.tok[0], output: 600, reasoning: 300 } }, null, 2)]);
+      if (s.group === 'run') s.group = 'today'; refreshLeft();
+    }
+  }
+  function showSide(c) { // 대화는 그대로 두고 우측 진행상황·파일·컨텍스트만 다시 그림
+    var st = $('steps'); st.textContent = '';
+    c.steps.forEach(function (x) { var li = el('li', x[0] === 'ok' ? '' : x[0]); li.innerHTML = STEP_ICON[x[0]]; li.appendChild(document.createTextNode(x[1])); st.appendChild(li); });
+    if (FILES !== c.files || $('fileList').children.length !== c.files.length) setFiles(c.files);
+    renderContext();
+  }
+  ta.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } // 한글 입력 중 Enter는 글자 확정
+  });
+  document.querySelector('.composer .send').addEventListener('click', send);
+  // ===== 파일 첨부 (2) =====
+  var PROJECT_FILES = ['요구사항 정의서.docx', '3분기 실적 데이터.xlsx', '회의록_1205.md'];
+  function renderChips() {
+    var box = $('chips'); box.textContent = ''; box.hidden = !attach.length;
+    attach.forEach(function (n, i) {
+      var c = el('span', 'chip', n), x = el('button', '', '×'); x.setAttribute('aria-label', n + ' 첨부 취소');
+      x.addEventListener('click', function () { attach.splice(i, 1); renderChips(); }); c.appendChild(x); box.appendChild(c);
+    });
+  }
+  function addAttach(n) { if (attach.indexOf(n) < 0) attach.push(n); renderChips(); ta.focus(); }
+  $('fileInput').addEventListener('change', function () { Array.prototype.forEach.call(this.files, function (f) { addAttach(f.name); }); this.value = ''; });
+  (pickers = pickers || []).push((function () {
+    var btn = $('attachBtn'), menu = $('attachMenu'), sub = false;
+    function render() {
+      menu.innerHTML = '';
+      var items = sub ? PROJECT_FILES.map(function (n) { return [n, function () { addAttach(n); }]; }).concat([['← 뒤로', function () { sub = false; render(); return true; }]])
+        : [['내 컴퓨터에서 파일 올리기', function () { $('fileInput').click(); }], ['프로젝트 파일에서 고르기', function () { sub = true; render(); return true; }]];
+      items.forEach(function (it) { var b = el('button', '', it[0]); b.addEventListener('click', function (e) { e.stopPropagation(); if (!it[1]()) set(false); }); menu.appendChild(b); });
+    }
+    function set(open) { if (open) { closeAll(); sub = false; render(); } menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function () { set(menu.hidden); });
+    return set;
+  })());
+  document.addEventListener('click', function (e) { if (!e.target.closest('.pick')) closeAll(); }); // 바깥을 누르면 위로 열린 메뉴를 닫음
+  // ===== 안내 한 줄 (공유 등) =====
+  function notice(side, msg) {
+    var old = $(side).querySelector('.undo'); if (old) old.remove();
+    var t = el('div', 'undo'); t.appendChild(el('span', '', msg)); $(side).insertBefore(t, $(side).querySelector('.dock'));
+    setTimeout(function () { t.remove(); }, 3500);
+  }
+  function shareNotice(name, side) {
+    try { navigator.clipboard.writeText('https://simagent.example/share/' + encodeURIComponent(name)); } catch (err) {}
+    notice(side || 'left', '"' + name + '" 링크를 복사했습니다. 사내 사용자 누구나 열 수 있습니다.');
+  }
+  // ===== 이름 변경, 삭제 (4) =====
+  function renameRow(row, cur, save) {
+    var name = row.querySelector('.name'), inp = el('input', 'rename'); inp.type = 'text'; inp.value = cur; inp.setAttribute('aria-label', '새 이름');
+    name.hidden = true; row.insertBefore(inp, name); inp.focus(); inp.select();
+    var done = false, end = function (ok) { if (done) return; done = true; var v = inp.value.trim(); if (ok && v && v !== cur) save(v); refreshLeft(); };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) end(true); else if (e.key === 'Escape') end(false); });
+    inp.addEventListener('blur', function () { end(true); });
+    ['pointerdown', 'click'].forEach(function (t) { inp.addEventListener(t, function (e) { e.stopPropagation(); }); });
+  }
+  function delSession(s) {
+    var p = s.proj, pi = p ? p.sessions.indexOf(s) : -1, ri = RECENTS.indexOf(s);
+    if (pi >= 0) p.sessions.splice(pi, 1); if (ri >= 0) RECENTS.splice(ri, 1);
+    refreshLeft();
+    undoToast('left', '"' + s.title + '" 세션을 삭제했습니다.', function () { if (pi >= 0) p.sessions.splice(pi, 0, s); if (ri >= 0) RECENTS.splice(ri, 0, s); refreshLeft(); });
+  }
+  function delProject(p) {
+    var i = PROJECTS.indexOf(p), si = SHOWN.indexOf(p.id);
+    PROJECTS.splice(i, 1); if (si >= 0) SHOWN.splice(si, 1);
+    refreshLeft();
+    undoToast('left', '"' + p.name + '" 프로젝트와 세션 ' + live(p) + '개를 삭제했습니다.', function () { PROJECTS.splice(i, 0, p); if (si >= 0) SHOWN.splice(si, 0, p.id); refreshLeft(); });
+  }
+  // ===== 계정 메뉴 (3) =====
+  document.querySelector('#left .head .user').addEventListener('click', function (e) {
+    e.stopPropagation(); var head = this.parentNode;
+    if (openCtx && openCtx.row === head) { closeCtx(); return; }
+    showCtx(head, [['내 사용량', '', function () { setSide('right', true); document.querySelector('[data-tab="context"]').click(); }],
+      ['설정', '', function () { setLeftView('settings'); }], ['로그아웃', 'danger', function () { notice('left', '로그아웃은 시안에서 동작하지 않습니다.'); }]]);
+    var who = el('div', 'who', '씽크빅'); who.appendChild(el('span', '', '사내 계정 · 예시 소속'));
+    openCtx.menu.insertBefore(who, openCtx.menu.firstChild);
+  });
+  // ===== 주요 메뉴, 설정, 도움말 (6) =====
+  var DOCS = [['보안 정책 v3.pdf', '정보보안팀 · 2026-11'], ['신규 입사자 가이드.docx', '인사팀 · 2026-10'], ['배포 절차서.md', '플랫폼팀 · 2026-12'], ['API 설계 규칙.md', '플랫폼팀 · 2026-09']];
+  var SKILLS = [['문서 요약', '긴 문서를 핵심 몇 줄로 요약'], ['문체 교정', '어색한 문장과 맞춤법을 고침'], ['사내 문서 검색', '사내 문서에서 근거를 찾아 인용'], ['표 데이터 추출', '문서 속 표를 CSV로 뽑음'], ['번역', '한국어와 영어를 서로 번역']];
+  function toolView(kind) {
+    var v = $('toolView'); v.textContent = '';
+    var h = el('div', 'tool-head'), back = el('button'); back.innerHTML = BACK; back.setAttribute('aria-label', '기본 화면으로');
+    back.addEventListener('click', function () { setLeftView('home'); });
+    h.appendChild(back); h.appendChild(el('span', '', { docs: '사내 문서 검색', skills: '스킬 목록', job: 'Job 제출' }[kind])); v.appendChild(h);
+    if (kind === 'docs') {
+      var f = el('div', 'form'), q = el('input'); q.type = 'text'; q.placeholder = '문서 이름이나 내용 검색'; f.appendChild(q); v.appendChild(f);
+      var res = el('div', 'list tool-res'); v.appendChild(res);
+      var draw = function () {
+        res.textContent = ''; var k = q.value.trim().toLowerCase();
+        DOCS.filter(function (d) { return !k || d[0].toLowerCase().indexOf(k) >= 0; }).forEach(function (d) {
+          var b = el('button'); b.appendChild(el('span', '', d[0])); b.appendChild(el('span', 'pj', d[1]));
+          b.addEventListener('click', function () { setSide('right', true); openFile(d[0]); }); res.appendChild(b);
+        });
+        if (!res.firstChild) res.appendChild(el('div', 'note', '맞는 문서가 없습니다.'));
+      };
+      q.addEventListener('input', draw); draw(); setTimeout(function () { q.focus(); }, 0);
+    } else if (kind === 'skills') {
+      var sl = el('div', 'list tool-res'); v.appendChild(sl);
+      SKILLS.forEach(function (k) {
+        var b = el('button'); b.appendChild(el('span', '', k[0])); b.appendChild(el('span', 'pj', k[1]));
+        b.title = '누르면 입력창에 이 스킬을 쓰는 문장을 넣습니다';
+        b.addEventListener('click', function () { ta.value = '[' + k[0] + '] '; ta.focus(); }); sl.appendChild(b);
+      });
+    } else {
+      var jf = el('div', 'form');
+      jf.innerHTML = '<label>실행 Pool<select><option>gpu-a</option><option>gpu-b</option><option>cpu-std</option></select></label>' +
+        '<label>실행 큐<select><option>train-long</option><option>interactive</option><option>batch</option></select></label>' +
+        '<label>실행 명령<input type="text" placeholder="예: python train.py --epochs 10"></label>';
+      var go = el('button', 'btn sm primary', '제출'); jf.appendChild(go); v.appendChild(jf);
+      go.addEventListener('click', function () {
+        var sel = jf.querySelectorAll('select'), id = 'job-' + (48232 + (++jobN));
+        var li = el('li'); li.innerHTML = '<span class="dot wait"></span><span class="st">대기</span><span class="id"></span><span class="el">00:00:00</span><span class="sub"></span>';
+        li.querySelector('.id').textContent = id; li.querySelector('.sub').textContent = sel[0].value + ' · ' + sel[1].value + ' · 배정 전';
+        document.querySelector('.job-list').insertBefore(li, document.querySelector('.job-list').firstChild);
+        setSide('right', true); document.querySelector('[data-tab="jobs"]').click();
+        li.classList.add('flash'); notice('left', id + ' 을(를) 제출했습니다. 우측 Job 탭에서 볼 수 있습니다.');
+      });
+    }
+    setLeftView('tool');
+  }
+  var jobN = 0;
+  document.querySelectorAll('#mainMenu [data-tool]').forEach(function (b) { b.addEventListener('click', function () { toolView(b.getAttribute('data-tool')); }); });
+  var HELP = { start: ['왼쪽에서 세션을 고르거나 새 세션(+)을 만들고 아래 입력창에 질문합니다.', '세션은 프로젝트로 묶을 수 있고, 오른쪽 패널에서 지침, 진행상황, 파일, 컨텍스트를 봅니다.'],
+    rules: ['지침은 전역(관리자), 프로젝트, 사용자 세 단계이며 위가 우선입니다.', '사용자 지침에는 .md 파일이나 폴더 경로를 넣고 확인을 누릅니다. 대화의 "지침으로 저장"으로도 만들 수 있습니다.'],
+    keys: ['Ctrl K: 프로젝트와 세션 검색', 'Enter: 보내기, Shift+Enter: 줄바꿈', 'Esc: 검색어 지우기, 이름 변경 취소'],
+    ask: ['사내 메신저 #simagent 채널로 문의해 주세요. (예시)'] };
+  document.querySelectorAll('[data-help]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.classList.toggle('on'); document.querySelectorAll('[data-help]').forEach(function (o) { if (o !== b) o.classList.remove('on'); });
+      var box = $('helpBody'); box.textContent = '';
+      if (on) HELP[b.getAttribute('data-help')].forEach(function (t) { box.appendChild(el('p', '', t)); });
+    });
+  });
+  document.querySelector('[data-save-set]').addEventListener('click', function () { notice('left', '설정을 저장했습니다.'); });
+  // ===== 더보기 탭 (5) =====
+  function moreView(kind) {
+    var v = $('moreSub'); v.textContent = '';
+    if (!kind) return;
+    var h = el('div', 'tool-head'), back = el('button'); back.innerHTML = BACK; back.setAttribute('aria-label', '더보기 목록으로');
+    back.addEventListener('click', function () { moreView(''); });
+    h.appendChild(back); h.appendChild(el('span', '', kind === 'agent' ? '에이전트 설정' : '대화 내보내기')); v.appendChild(h);
+    var f = el('div', 'form');
+    if (kind === 'agent') {
+      f.innerHTML = '<label>기본 모델<select><option>GLM-5.3 Flash</option><option>GLM-5.3 Flash(DS API)</option></select></label>' +
+        '<label>기본 모드<select><option>Auto</option><option>Build</option><option>Plan</option></select></label>' +
+        '<label>기본 응답 수준<select><option>Default</option><option>Low</option><option>High</option><option>Max</option></select></label>' +
+        '<label class="chk"><input type="checkbox" checked>사용자 지침 적용</label><label class="chk"><input type="checkbox" checked>사내 문서 검색 스킬 자동 사용</label>';
+      var sv = el('button', 'btn sm primary', '저장'); sv.addEventListener('click', function () { notice('right', '에이전트 설정을 저장했습니다.'); moreView(''); }); f.appendChild(sv);
+    } else {
+      f.innerHTML = '<label>형식<select><option value="md">Markdown (.md)</option><option value="txt">텍스트 (.txt)</option><option value="pdf">PDF (인쇄 창에서 저장)</option></select></label>' +
+        '<label class="chk"><input type="checkbox" checked>진행상황과 사용한 파일 목록 포함</label>';
+      var ex = el('button', 'btn sm primary', '내보내기'); f.appendChild(ex);
+      ex.addEventListener('click', function () {
+        var fmt = f.querySelector('select').value;
+        if (fmt === 'pdf') { window.print(); return; }
+        var out = '# ' + curSess.title + '\n\n';
+        Array.prototype.forEach.call($('thread').children, function (n) { out += (n.classList.contains('me-wrap') ? '**나**: ' + n.querySelector('.me').textContent : '**SimAgent**: ' + Array.prototype.filter.call(n.childNodes, function (x) { return !(x.classList && x.classList.contains('save-rule')); }).map(function (x) { return x.textContent; }).join('\n')) + '\n\n'; });
+        if (f.querySelector('input').checked) out += '## 진행상황\n' + curConv.steps.map(function (x) { return '- ' + x[1]; }).join('\n') + '\n\n## 파일\n' + curConv.files.map(function (x) { return '- ' + x.name; }).join('\n') + '\n';
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+        a.download = curSess.title.replace(/[\\/:*?"<>|]/g, '_') + '.' + fmt; document.body.appendChild(a); a.click(); a.remove();
+        notice('right', a.download + ' 파일을 내려받았습니다.');
+      });
+    }
+    v.appendChild(f);
+  }
+  document.querySelectorAll('[data-more]').forEach(function (b) {
+    b.addEventListener('click', function () { var k = b.getAttribute('data-more'); if (k === 'share') shareNotice(curSess.title, 'right'); else moreView(k); });
+  });
   // 삭제·보관 뒤 잠깐 보이는 되돌리기 줄(패널 아래쪽, 6초 뒤 사라짐)
   function undoToast(side, msg, undo) {
     var old = $(side).querySelector('.undo'); if (old) old.remove();
@@ -1630,7 +1906,7 @@ body.d2 .raw{padding:1px 0}
     btn.addEventListener('click', function () { set(menu.hidden); });
     return set;
   }
-  var pickers = [];
+  var pickers = pickers || [];
   function closeAll() { pickers.forEach(function (set) { set(false); }); }
   pickers.push(makePicker('modeBtn', 'modeMenu', 'modeName', ['Auto', 'Build', 'Plan']));
   pickers.push(makePicker('levelBtn', 'levelMenu', 'levelName', ['Default', 'Low', 'High', 'Max']));
