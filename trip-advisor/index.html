@@ -93,16 +93,17 @@ select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);fon
 .tag{font-size:.7rem;border-radius:5px;padding:0 5px;font-weight:700;margin-left:4px;vertical-align:1px}
 .tag.add{background:#ffe3ec;color:var(--pA)}.tag.rep{background:#e7f0ff;color:var(--pB)}
 .cmp{width:100%;border-collapse:collapse;font-size:.86rem;margin-bottom:8px}
-.cmp th,.cmp td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{white-space:nowrap;padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--sub);font-weight:400}
 .cmp thead th{font-size:.82rem}
 .cmp .better{color:var(--acc);font-weight:700}.cmp .worse{color:var(--warn);font-weight:700}
 .diff{font-size:.82rem;margin:4px 0}
 .diff b{font-weight:700}
 .segs{list-style:none;margin:6px 0 0;padding:0;font-size:.82rem}
-.segs li{padding:3px 0;border-top:1px dashed var(--line);display:flex;gap:6px;align-items:baseline}
+.segs li{padding:3px 0;border-top:1px dashed var(--line);display:flex;gap:6px;align-items:baseline;white-space:nowrap;min-width:0}
+.segs .rt{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .segs li:first-child{border-top:0}
-.segs .mv{color:var(--sub);margin-left:auto;white-space:nowrap}
+.segs .mv{color:var(--sub);margin-left:auto;white-space:nowrap;flex:none}
 .segs li.grp{border:1.5px dashed var(--gc);border-radius:8px;padding:4px 6px;margin:3px 0;background:color-mix(in srgb,var(--gc) 5%,var(--card))}
 .segs li.grp+li{border-top:0}
 .segs .gn{color:var(--sub);font-size:.76rem}
@@ -648,18 +649,18 @@ function renderCmp(){
    <tr><td>길찾기</td><td>${ub?`<a href="${ub}" target="_blank" style="color:${DAYS[DAY].color}">구글 지도</a>`:'—'}</td><td>${um?`<a href="${um}" target="_blank" style="color:${MY.color}">구글 지도</a>`:'—'}</td></tr>
   </tbody></table>`;
   const add=mine.filter(x=>!base.includes(x)), out=base.filter(x=>!mine.includes(x));
-  h+=`<div class="diff">${ed?`${add.length?'<b style="color:'+MY.color+'">＋</b> '+add.map(x=>esc(BY[x].name)).join(', '):''}${add.length&&out.length?' · ':''}${out.length?'<b>－</b> '+out.map(x=>esc(BY[x].name)).join(', '):''}${!add.length&&!out.length?'장소는 같고 순서만 바뀌었어요':''}`:'일정표 기본 동선 그대로예요. 지점을 더하거나 빼면 여기서 차이를 비교해요.'}</div>`;
-  // 가까운 곳 묶음은 한 줄로 접고, 묶음 사이 구간만 따로 보여 줌
+  h+=`<div class="diff">${ed?`${add.length?'<b style="color:'+MY.color+'">＋</b> '+add.map(x=>esc(BY[x].name)).join(', '):''}${add.length&&out.length?' · ':''}${out.length?'<b>－</b> '+out.map(x=>esc(BY[x].name)).join(', '):''}${!add.length&&!out.length?'장소는 같고 순서만 바뀌었어요':''}`:'일정표 기본 동선 그대로예요.'}</div>`;
+  // 가까운 곳 묶음은 한 줄로 접고, 묶음 사이 구간만 따로 보여 줌. 구간 줄은 번호(출발) → 도착만 한 줄로(전체는 title)
   const nb=(t)=>`<span class="sn" style="background:${MY.color}">${t}</span>`;
   const fmtD=d=>d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km';
   const cl=clusters(mine), nodes=[]; for(let i=0;i<mine.length;){ const c=cl.find(c=>c.s===i); if(c){ nodes.push(c); i=c.e+1; } else { nodes.push({s:i,e:i}); i++; } }
   const nm=n=> n.label ? esc(n.label) : esc(BY[mine[n.s]].name);
   const lis=[]; nodes.forEach((n,k)=>{
     if(n.label){ const ss=m.segs.slice(n.s,n.e), wm=ss.reduce((a,s)=>a+s.m,0), wd=ss.reduce((a,s)=>a+s.d,0);
-      lis.push(`<li class="grp" style="--gc:${MY.color}">${nb(`${n.s+1}–${n.e+1}`)}<span>🚶 <b>${esc(n.label)}</b><br><span class="gn">${mine.slice(n.s,n.e+1).map(id=>esc(BY[id].name)).join(' · ')}</span></span><span class="mv">도보 ${wm}분 · ${fmtD(wd)}</span></li>`); }
+      lis.push(`<li class="grp" style="--gc:${MY.color}">${nb(`${n.s+1}–${n.e+1}`)}<span class="rt">🚶 <b>${esc(n.label)}</b> <span class="gn">${mine.slice(n.s,n.e+1).map(id=>esc(BY[id].name)).join(' · ')}</span></span><span class="mv">도보 ${wm}분 · ${fmtD(wd)}</span></li>`); }
     const nx=nodes[k+1]; if(!nx) return; const s=m.segs[n.e];
-    lis.push(`<li>${nb(n.e+1)}${nm(n)} → ${nm(nx)}<span class="mv">${s.mode} ${s.m?s.m+'분':''} · ${fmtD(s.d)}</span></li>`); });
-  h+=`<div class="sm" style="margin-top:8px">구간별 이동 — <b style="color:${MY.color}">내 동선</b>${cl.length?` · 도보 ${CLUSTER_M}m 안쪽으로 이어지는 곳은 한 묶음으로 접었어요`:''}</div><ul class="segs">`+
+    lis.push(`<li title="${nm(n)} → ${nm(nx)}">${nb(n.e+1)}<span class="rt">→ ${nm(nx)}</span><span class="mv">${s.mode} ${s.m?s.m+'분':''} · ${fmtD(s.d)}</span></li>`); });
+  h+=`<div class="sm" style="margin-top:8px">구간별 이동 — <b style="color:${MY.color}">내 동선</b></div><ul class="segs">`+
     ((mine.length>1?lis.join(''):'')||'<li class="sm">지점이 2곳 이상이면 구간이 보여요.</li>')+'</ul>';
   $('#cmp').innerHTML=h;
 }
