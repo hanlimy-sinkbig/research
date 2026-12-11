@@ -67,20 +67,26 @@ window.FitBox=(()=>{const L=new Set();
  addEventListener('load',all);if(document.fonts)document.fonts.ready.then(all);
  return{fit,reveal,all}})();
 </script>
-<link rel="stylesheet" href="../shared/top.css?v=20261210a">
+<link rel="stylesheet" href="../shared/top.css?v=20261211a">
 <script src="../shared/top.js?v=20261208b" defer></script>
+<script src="../shared/lock.js?v=20261211a"></script>
+<style>/* 잠금: 비밀번호를 넣기 전에는 제목과 입력칸만 */
+body.locked .loader,body.locked #asof,body.locked .privacy,body.locked #warn,body.locked #app,body.locked #foot{display:none!important}</style>
 </head>
-<body>
+<body class="locked">
 <header class="top">
   <div>
     <h1>포트폴리오 대시보드</h1>
     <p class="sub" id="asof">매매일지 CSV를 불러오면 분석이 시작됩니다.</p>
+    <form class="rlock" id="rlock" autocomplete="on" hidden>
+      <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" aria-label="포트폴리오 비밀번호">
+      <button type="submit">열기</button>
+      <span class="msg">🔒 비밀번호로 잠긴 페이지예요. 한 번 열면 이 기기 브라우저에 기억해요.</span>
+    </form>
   </div>
   <div class="loader">
     <label class="btn primary">CSV 열기 (매매일지·목표가격)<input type="file" id="file" accept=".csv,text/csv" multiple hidden></label>
     <button class="btn" id="btnSample">샘플로 보기</button>
-    <span class="pwok" id="pwOk" hidden title="누르면 비밀번호를 다시 입력할 수 있습니다"></span>
-    <span class="pwbox" id="pwBox" hidden><input type="password" id="pw" placeholder="대시보드 비밀번호" autocomplete="current-password"><button class="btn primary" id="btnPw">열기</button></span>
     <button class="btn ghost" id="btnForget" hidden>이 기기에서 지우기</button>
   </div>
 </header>
@@ -175,7 +181,7 @@ window.FitBox=(()=>{const L=new Set();
 </main>
 <footer class="foot" id="foot"></footer>
 <script src="charts.js?v=20261208a"></script>
-<script src="app.js?v=20261208a"></script>
+<script src="app.js?v=20261211a"></script>
 <script>document.querySelectorAll('#secnav a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth'})}))</script>
 </body>
 </html>

@@ -969,31 +969,24 @@
     if (!j.gz) return pt.buffer;
     return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   }
-  function showPw(on, msg) { $("#pwBox").hidden = !on; if (on) $("#pwOk").hidden = true; if (msg) showWarn([msg]); if (on) $("#pw").focus(); }
   async function openEncrypted(pw) {
     const text = decode(await decryptJournal(S.enc, pw));
     if (S.tgtEnc) {   // 목표가격.csv: 실패해도 매매일지는 그대로 열기
       try { loadTargetsText(decode(await decryptJournal(S.tgtEnc, pw)), S.tgtEnc.updated); S.tgtWarn = ""; }
       catch (e) { S.tgtWarn = "목표가격 파일을 풀지 못해 매매일지에 적힌 목표가·손절가만 사용합니다."; }
     }
-    pwSet(pw); safeSet(text); showPw(false); showWarn([]);
+    pwSet(pw); safeSet(text); showWarn([]);
     await start(text, true);
     const tg = S.tgtEnc ? (S.tgtWarn ? "목표가격 풀기 실패" : `목표가격 ${S.tgtEnc.updated || "?"}`) : "목표가격 파일 없음";
     $("#asof").textContent = `자동 불러옴 (매매일지 ${S.enc.updated || "?"} · ${tg}) · ` + $("#asof").textContent;
-    const ok = $("#pwOk"); ok.textContent = `🔓 자동 불러오기 켜짐 · 매매일지 ${S.enc.updated || "?"} · ${tg}`; ok.hidden = false;
   }
-  async function tryAuto() {
+  async function fetchEnc() {
     try {
       const r = await fetch(ENC_URL + "?t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) return false;
-      S.enc = await r.json();
-    } catch (e) { return false; }
+      S.enc = r.ok ? await r.json() : null;
+    } catch (e) { S.enc = null; }
     try { const t = await fetch(TGT_URL + "?t=" + Date.now(), { cache: "no-store" }); S.tgtEnc = t.ok ? await t.json() : null; }
     catch (e) { S.tgtEnc = null; }
-    const pw = pwGet();
-    if (!pw) { showPw(true); return false; }
-    try { await openEncrypted(pw); return true; }
-    catch (e) { pwSet(null); showPw(true, "저장된 비밀번호로 열지 못했습니다. 다시 입력하세요."); return false; }
   }
 
   /* ───────── 이벤트 ───────── */
@@ -1024,14 +1017,8 @@
     const r = await fetch("sample.csv", { cache: "no-store" }); await start(decode(await r.arrayBuffer()), false);
     $("#asof").textContent = "샘플 데이터 · " + $("#asof").textContent;
   });
-  $("#btnForget").addEventListener("click", () => { safeSet(null); pwSet(null); tgtSet(null); location.reload(); });
-  const submitPw = async () => {
-    const pw = $("#pw").value; if (!pw || !S.enc) return;
-    try { await openEncrypted(pw); $("#pw").value = ""; } catch (e) { showWarn([e.message]); $("#pw").select(); }
-  };
-  $("#btnPw").addEventListener("click", submitPw);
-  $("#pwOk").addEventListener("click", () => showPw(true));
-  $("#pw").addEventListener("keydown", ev => { if (ev.key === "Enter") submitPw(); });
+  // 이 기기에서 지우기: 불러온 매매일지·목표가격과 기억한 비밀번호를 지우고 다시 잠금
+  $("#btnForget").addEventListener("click", () => { safeSet(null); tgtSet(null); ResearchLock.forgetAll(); location.reload(); });
   ["fMarket", "fTicker", "fSide"].forEach(id => {
     const box = $("#" + id);
     box.addEventListener("change", ev => { if (ev.target.type === "checkbox") { msSummary(id); renderT1(); } });
@@ -1082,11 +1069,18 @@
   window.addEventListener("scroll", () => Charts.hideTip(), { passive: true });
 
   (async function init() {
+    // 잠금: 비밀번호(매매일지 암호화와 같은 것)가 맞아야 화면이 열림. 한 번 열면 이 기기에 기억 (shared/lock.js)
+    await fetchEnc();
+    let pw = null;
+    await ResearchLock.gate($("#rlock"), async p => {
+      if (!S.enc) { const e = new Error("암호화된 매매일지를 불러오지 못해 비밀번호를 확인할 수 없어요. 잠시 뒤 새로고침해 주세요."); e.offline = true; throw e; }
+      await decryptJournal(S.enc, p); pw = p;
+    });
+    document.body.classList.remove("locked");
     const m = await getJSON("_meta");
     $("#foot").textContent = m ? `시세 갱신: ${m.generated} · 수집 종목 ${nf(m.total)}개 (코스피·코스닥·국내 ETF·미국 상장 주식/ETF, 평일 2회)${m.pending ? ` · 처음 채우는 중, 남은 ${nf(m.pending)}개` : ""}${m.missed ? ` · ⚠ 이번 갱신에서 ${nf(m.missed)}개 종목은 받지 못해 지난 종가 유지` : ""}` : "시세 파일이 아직 없습니다. Actions 실행 후 생깁니다.";
     try { const t = JSON.parse(tgtGet() || "null"); if (t && t.text) { S.targets = parseTargets(t.text); S.tgtUpdated = t.updated || ""; } } catch (e) { }
-    const saved = safeGet();
-    if (saved) await start(saved, true);          // 이전 내용 먼저 보여 주고
-    await tryAuto();                               // 최신 암호화 매매일지로 교체
+    try { await openEncrypted(pw); }
+    catch (e) { const saved = safeGet(); if (saved) await start(saved, true); showWarn([`매매일지를 풀지 못했습니다: ${e.message}`]); }
   })();
 })();

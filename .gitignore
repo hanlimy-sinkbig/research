@@ -5,3 +5,11 @@ trip-advisor/*/data/
 high-school/raw_comp/attach.hwp
 high-school/raw_comp/attach.hwpx
 high-school/raw_comp/attach.pdf
+# 고교 진학: 평문은 커밋하지 않음 (page.enc.json 만). hscrypt.py unpack 으로 풀어 작업
+high-school/page.html
+high-school/curated.json
+high-school/schools.json
+high-school/status.json
+high-school/competition.json
+high-school/raw_comp/
+high-school/raw_schoolinfo/
