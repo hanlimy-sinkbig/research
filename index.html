@@ -43,6 +43,8 @@ nav button b{display:block;font-size:15px;font-weight:600}
 nav button small{display:block;font-size:11px;margin-top:2px;opacity:.85}
 nav button.on{color:var(--fg);border-bottom-color:var(--acc)}
 nav button.on b{color:var(--acc)}
+/* 잠긴 탭과 잠기지 않은 탭 사이 흐린 세로선, 그 뒤 탭은 오른쪽 끝으로 */
+nav .div{flex:none;align-self:center;width:13px;height:28px;margin-left:auto;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;opacity:.8}
 main{flex:1;position:relative;min-height:0}
 /* 숨긴 탭도 크기를 유지해야 지도(Leaflet·구글)가 다시 볼 때 깨지지 않아 display 대신 visibility 로 숨김 */
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);visibility:hidden}
@@ -59,14 +61,14 @@ iframe.on{visibility:visible;z-index:1}
 </header>
 <main id="main"></main>
 <script>
-// [폴더, 탭 이름, 아이콘, 작은 설명]
+// [폴더, 탭 이름, 아이콘, 작은 설명, 잠금] — 잠긴 탭은 왼쪽, 잠기지 않은 탭은 흐린 세로선 뒤 오른쪽 끝 (2026-12)
 const TABS = [
-  ["portfolio-dashboard", "포트폴리오", "💼", "비밀번호 잠금"],
-  ["high-school", "고교 진학", "🏫", "비밀번호 잠금"],
-  ["living", "생활정보", "🏘️", "신정동·잠원동"],
-  ["trip-advisor", "여행 계획", "✈️", "비밀번호 잠금"],
-  ["simagent-ui", "UI 시안", "🎨", "SimAgent 하단 중심"],
-].map(([id, label, icon, note]) => ({id, label, icon, note}));
+  ["portfolio-dashboard", "포트폴리오", "💼", "비밀번호 잠금", true],
+  ["high-school", "고교 진학", "🏫", "비밀번호 잠금", true],
+  ["trip-advisor", "여행 계획", "✈️", "비밀번호 잠금", true],
+  ["living", "생활정보", "🏘️", "신정동·잠원동", false],
+  ["simagent-ui", "UI 시안", "🎨", "SimAgent 하단 중심", false],
+].map(([id, label, icon, note, lock]) => ({id, label, icon, note, lock}));
 // 탭 줄에는 없고 상단 버튼으로 여는 페이지 (주소 #git-history 는 그대로 동작)
 const EXTRA = [{id: "git-history", label: "커밋 기록", btn: "gh"}];
 const PAGES = TABS.concat(EXTRA);
@@ -75,7 +77,10 @@ const nav = document.getElementById("tabs"), main = document.getElementById("mai
 const frames = {};
 let cur = null;
 
-TABS.forEach(t => {
+TABS.forEach((t, i) => {
+  if (!t.lock && i && TABS[i - 1].lock) {   // 잠긴 탭 | 잠기지 않은 탭 사이 구분선 (여기서부터 오른쪽 끝으로)
+    const d = document.createElement("span"); d.className = "div"; d.setAttribute("aria-hidden", "true"); nav.appendChild(d);
+  }
   const b = document.createElement("button");
   b.dataset.id = t.id;
   b.innerHTML = `<b>${t.icon} ${t.label}</b><small>${t.note}</small>`;
