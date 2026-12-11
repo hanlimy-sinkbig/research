@@ -8,10 +8,10 @@
 GitHub Pages 와 이 저장소는 공개라서, 페이지와 자료를 통째로 **암호문(`page.enc.json`)으로만** 올립니다.
 
 - `index.html` — 잠금 화면만 있는 껍데기. 비밀번호를 넣으면 브라우저 안에서 `page.enc.json` 을 풀어 그 안의 `page.html` 을 그대로 띄우고, 페이지는 자료(json)도 같은 암호문에서 읽습니다.
-- 비밀번호는 **포트폴리오 대시보드 매매일지와 같은 것**. 한 번 열면 그 기기 브라우저에 기억해서 포트폴리오·여행 계획과 함께 바로 열립니다 (`shared/lock.js`).
+- 비밀번호는 **포트폴리오 대시보드 매매일지와 같은 것**. 한 번 열면 그 기기 브라우저에 기억해서 포트폴리오와 함께 바로 열립니다. 여행 계획은 외부 공유용 다른 비밀번호(`TRIP_PASSWORD`)이고 여기에 쓰이지 않습니다 (`shared/lock.js`).
 - 암호화 방식은 매매일지와 같음 (PBKDF2-SHA256 20만 회 + HMAC 키 스트림, `_shared/pagecrypt.py`).
 - 평문(`page.html`, `curated.json`, `schools.json`, `status.json`, `competition.json`)과 경쟁률 수집 원본(`raw_comp/`)은 `.gitignore` 로 **커밋하지 않습니다**.
-- Actions 는 Secret `JOURNAL_PASSWORD`(portfolio-data 의 것과 같은 값, 없으면 `TRIP_PASSWORD`)로 풀고 다시 잠급니다. 그 비밀번호로 포트폴리오 매매일지(`journal` 브랜치)가 풀리는지 먼저 확인하고, 다르면 멈춥니다.
+- Actions 는 Secret `JOURNAL_PASSWORD`(portfolio-data 의 것과 같은 값)로만 풀고 다시 잠급니다. 그 비밀번호로 포트폴리오 매매일지(`journal` 브랜치)가 풀리는지 먼저 확인하고, 다르면 멈춥니다.
 - 2026-12-11 잠그기 전 커밋 기록에는 예전 평문이 남아 있습니다.
 
 ### 내용 고치기
