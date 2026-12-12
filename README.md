@@ -7,13 +7,14 @@
 |---|---|---|---|
 | 비번1 (민감 정보) | 💼 포트폴리오 · 🏫 고교 진학 | portfolio-data `JOURNAL_PASSWORD`, research `JOURNAL_PASSWORD` (같은 값) | `pf_pw_v1` |
 | 비번2 (외부 공유용) | ✈️ 여행 계획 | research `TRIP_PASSWORD` | `trip_pw_v1` |
+| 비번3 (야구 동호회 공유용) | ⚾ 야구 분석 | 없음 (`baseball/bbcrypt.py` 로 직접 암호화) | `bb_pw_v1` |
 
 - 비번2로는 포트폴리오·고교 진학을 열 수 없고, 그 페이지들은 기기에 기억된 비번2를 읽지도 않습니다. 고교 진학 워크플로도 `JOURNAL_PASSWORD`만 씁니다.
 - 여행 계획은 비번1을 기억한 기기(본인)에서는 비번1로도 한 번 열어 보지만, 열리는 건 비번2로 잠긴 여행 자료뿐이라 비번2가 맞아야 열립니다.
 
 ## 통합 페이지
 
-- https://hanlimy-sinkbig.github.io/research/ — 상단 탭(잠긴 💼 포트폴리오 · 🏫 고교 진학 · ✈️ 여행 계획 │ 🏘️ 생활정보 · ⚾ 야구 분석)으로 각 리포트를 바꿔 봅니다. 🌿 커밋 기록은 맨 위 "데일리 리포트 | 리서치" 옆 🌿 버튼으로 엽니다(데일리 리포트 사이트에도 같은 버튼). 탭은 각 폴더의 `index.html`을 그대로 띄웁니다. 맨 위 탭 아래의 상단(중간탭 → 제목·메타 → 갱신 버튼 → 섹션 탭)은 `shared/top.css`로 데일리 리포트와 같은 모양에 어두운 화면 고정으로 맞춥니다.
+- https://hanlimy-sinkbig.github.io/research/ — 상단 탭(잠긴 💼 포트폴리오 · 🏫 고교 진학 · ✈️ 여행 계획 · ⚾ 야구 분석 │ 🏘️ 생활정보)으로 각 리포트를 바꿔 봅니다. 🌿 커밋 기록은 맨 위 "데일리 리포트 | 리서치" 옆 🌿 버튼으로 엽니다(데일리 리포트 사이트에도 같은 버튼). 탭은 각 폴더의 `index.html`을 그대로 띄웁니다. 맨 위 탭 아래의 상단(중간탭 → 제목·메타 → 갱신 버튼 → 섹션 탭)은 `shared/top.css`로 데일리 리포트와 같은 모양에 어두운 화면 고정으로 맞춥니다.
 - 맨 위 왼쪽 `데일리 리포트 | 리서치`로 두 사이트를 오갑니다(지금 사이트는 밝게, 다른 쪽은 링크). 데일리 리포트 쪽은 reports 저장소 `daily_digest/digest.py`에 같은 모양으로 있습니다.
 - 주소로 탭 지정: `#living`, 페이지 안 탭까지 `#living/jamwon` · `#living/sinjeong` · `#high-school/<지역>` · `#trip-advisor/<여행>` · `#git-history/reports` · `#git-history/research`. 마지막으로 본 탭을 기억합니다.
 - 개별 주소(`/research/living/` 등)도 단독 페이지로 그대로 열립니다. 상단 `새 창`은 지금 탭을 단독으로 엽니다.
@@ -27,7 +28,7 @@
 | [high-school](high-school/) | 고등학교 진학 가이드 — 🔒 비밀번호로 잠김(포트폴리오와 같은 비밀번호), 페이지 [업데이트] 버튼으로 NEIS 오픈 API·자사고 경쟁률 수동 갱신 | 수동 | [탭](https://hanlimy-sinkbig.github.io/research/#high-school) | [열기](https://hanlimy-sinkbig.github.io/research/high-school/) |
 | [living](living/) | 생활정보 — 동네 탭(신정동 87곳 · 잠원동 100곳), 오늘 갈 곳 동선 계산 + 미용실·세탁소·마트·음식점·카페·약국·병원·은행·관공서 지도 | 2026-12-04 | [탭](https://hanlimy-sinkbig.github.io/research/#living) | [열기](https://hanlimy-sinkbig.github.io/research/living/) |
 | [trip-advisor](trip-advisor/) | 여행 계획 — 비밀번호로 잠근 페이지(자료 암호화), 여행 탭, 일정표 + 동선 선택(일정표 동선 흐림·내 동선 진함, 드래그로 순서 변경)·동선 요약 + 맛집·쇼핑·숙박·관광·교통 지도와 장소 카드 | 2026-12-05 | [탭](https://hanlimy-sinkbig.github.io/research/#trip-advisor) | [열기](https://hanlimy-sinkbig.github.io/research/trip-advisor/) |
-| [baseball](baseball/) | 야구 분석 — 사내 야구동호회 오버플로우 2025·2026 정규시즌 기록(`stats.json`, 구글 드라이브 엑셀 옮김)으로 팀 요약·2027 보강 우선순위·타자/투수 표(정렬)·선수별 장단점 | 2026-12-12 | [탭](https://hanlimy-sinkbig.github.io/research/#baseball) | [열기](https://hanlimy-sinkbig.github.io/research/baseball/) |
+| [baseball](baseball/) | 야구 분석 — 🔒 비밀번호로 잠김(비번3), 사내 야구동호회 2025·2026 정규시즌 기록(엑셀을 `page.enc.json` 에 함께 암호화)으로 팀 요약·2027 보강 우선순위·타자/투수 표(정렬)·선수별 장단점 | 2026-12-12 | [탭](https://hanlimy-sinkbig.github.io/research/#baseball) | [열기](https://hanlimy-sinkbig.github.io/research/baseball/) |
 | [git-history](git-history/) | 커밋 기록 — reports·research 저장소 main 커밋을 브랜치·합침 선 그래프로(PR 브랜치는 점선), 최근 30일 막대, 전체·직접 작업·PR 만 보기. 브라우저가 GitHub 공개 API를 바로 읽음(10분 저장) | 자동 | [탭](https://hanlimy-sinkbig.github.io/research/#git-history) | [열기](https://hanlimy-sinkbig.github.io/research/git-history/) |
 
 > UI 시안(simagent-ui)은 2026-12-11 업무_공개 https://hanlimy-sinkbig.github.io/work_public/ 로 옮겼습니다. 옛 주소는 그쪽으로 넘어갑니다.
