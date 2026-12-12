@@ -13,3 +13,6 @@ high-school/status.json
 high-school/competition.json
 high-school/raw_comp/
 high-school/raw_schoolinfo/
+# 야구 분석: 평문은 커밋하지 않음 (page.enc.json 만). bbcrypt.py unpack 으로 풀어 작업
+baseball/page.html
+baseball/stats.json
