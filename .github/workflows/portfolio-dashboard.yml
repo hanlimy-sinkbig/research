@@ -49,11 +49,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # 미국: 가장 최근 06:00 KST 이후 / 국내: 오늘 15:30 KST 이후
+          # 미국: 가장 최근 06:00 KST 이후 / 국내: 가장 최근 15:30 KST 이후 (예약이 자정을 넘겨 와도 같은 날로 봄)
           if [ "$MARKET" = us ]; then
             SINCE=$(date -u -d "$(TZ=Asia/Seoul date -d '-6 hours' +%F) 06:00 +0900" +%FT%TZ)
           else
-            SINCE=$(date -u -d "$(TZ=Asia/Seoul date +%F) 15:30 +0900" +%FT%TZ)
+            SINCE=$(date -u -d "$(TZ=Asia/Seoul date -d '-15 hours -30 minutes' +%F) 15:30 +0900" +%FT%TZ)
           fi
           N=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/portfolio-dashboard.yml/runs?status=success&created=>=${SINCE}&per_page=30" \
                 --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.display_title | test(\"\\\\(($MARKET|all)\\\\)\"))] | length")
