@@ -29,6 +29,7 @@ python3 high-school/hscrypt.py pack          # 다시 암호화 → page.enc.jso
 | 올해 학년별 학급 수, 앞으로 90일 학사일정, 양천구 기타 고교 목록 | `schools.json` | 위와 같음 (**NEIS_API_KEY 필요**) |
 | 학생·교사 수, 진학률, 서울대·의약학 실적, 평가·입시 성향, 고입 일정 | `curated.json`, `page.html` | 위 「내용 고치기」로 풀어서 고친 뒤 다시 암호화해 push |
 | 연·고·성·서·한·KAIST 합격 건수 (`schools[].major`: y·b(기준)·src·u{연,고,서강,성,한,KAIST,POSTECH}·note) | `curated.json` | 학교·언론 공개 자료를 손으로 옮김. 없는 학교는 `major` 생략 → '공개 자료 없음' |
+| 학교 소식·분위기 (`schools[].news`: d·t·u·s, `schools[].mood`: t·u·s = 날짜·글·원문 링크·출처 이름) | `curated.json` | 학교 홈페이지·언론 기사를 손으로 옮김(자동 갱신 아님). 못 찾은 학교는 빈 목록 → '찾지 못했습니다' |
 | 학교알리미 공시 원본(선택) | `raw_schoolinfo/apiType_*.json` | `SCHOOLINFO_API_KEY` 가 있으면 저장만 함 |
 
 ## 자사고·특목고 경쟁률 (competition.py)
